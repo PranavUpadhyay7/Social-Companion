@@ -107,9 +107,9 @@ export default function Navbar({ user = null }) {
               aria-label="Open account menu"
               aria-expanded={accountOpen}
               onClick={() => setAccountOpen((current) => !current)}
-              className="flex h-9 items-center gap-2 rounded-full border border-line bg-surface p-1 pr-3 text-xs font-medium text-ink transition hover:border-silver/60 active:scale-[0.98]"
+              className="flex size-11 items-center justify-center rounded-full border border-line bg-surface p-1 text-xs font-medium text-ink transition hover:border-silver/60 active:scale-[0.98] sm:h-9 sm:w-auto sm:justify-start sm:gap-2 sm:pr-3"
             >
-              <span className="relative h-7 w-7 overflow-hidden rounded-full bg-line">
+              <span className="relative size-8 shrink-0 overflow-hidden sm:size-7 rounded-full bg-line">
                 {accountProfile.image ? (
                   <Image
                     src={accountProfile.image}
