@@ -132,7 +132,7 @@ export default function Events() {
   };
 
   return (
-    <main className="relative min-h-screen overflow-x-hidden bg-black text-white">
+    <main className="relative min-h-screen overflow-x-hidden bg-bg text-ink">
 
       <div className="relative z-10">
         <FeaturedEvent />

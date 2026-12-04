@@ -282,7 +282,7 @@ export function CoverflowCarousel({
               nudge(1);
             }
           }}
-          className="cursor-grab overflow-hidden py-8 outline-none focus-visible:ring-2 focus-visible:ring-[#c58aff] active:cursor-grabbing sm:py-12"
+          className="cursor-grab overflow-hidden py-8 outline-none focus-visible:ring-2 focus-visible:ring-silver active:cursor-grabbing sm:py-12"
           style={{
             perspective: `calc(var(--cf-card) * ${perspective})`,
             touchAction: "pan-y",
@@ -306,7 +306,7 @@ export function CoverflowCarousel({
                 role="group"
                 aria-roledescription="slide"
                 aria-label={`${index + 1} of ${count}`}
-                className={`absolute left-1/2 top-0 aspect-[4/5] cursor-pointer overflow-hidden border border-white/15 bg-zinc-950 shadow-[0_28px_80px_rgba(0,0,0,0.55)] outline-none will-change-transform focus-visible:border-[#c58aff] focus-visible:ring-2 focus-visible:ring-[#c58aff] ${cardClassName}`}
+                className={`absolute left-1/2 top-0 aspect-[4/5] cursor-pointer overflow-hidden border border-line bg-surface shadow-[0_28px_80px_rgba(0,0,0,0.55)] outline-none will-change-transform focus-visible:border-silver focus-visible:ring-2 focus-visible:ring-silver ${cardClassName}`}
                 style={{ width: "var(--cf-card)" }}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -316,12 +316,12 @@ export function CoverflowCarousel({
                   draggable={false}
                   className="h-full w-full select-none object-cover grayscale-[12%]"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black via-black/5 to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-bg via-bg/5 to-transparent" />
                 <div className="absolute inset-x-0 bottom-0 p-5 sm:p-6">
-                  <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#c58aff]">
+                  <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-silver">
                     {slide.kicker}
                   </p>
-                  <p className="mt-2 text-xl font-medium uppercase tracking-[-0.025em] text-white sm:text-2xl">
+                  <p className="mt-2 text-xl font-medium uppercase tracking-[-0.025em] text-ink sm:text-2xl">
                     {slide.title}
                   </p>
                 </div>
@@ -336,7 +336,7 @@ export function CoverflowCarousel({
               type="button"
               aria-label="Previous night"
               onClick={() => nudge(-1)}
-              className="pointer-events-auto grid size-11 place-items-center rounded-full border border-white/20 bg-black/75 text-white backdrop-blur transition hover:border-[#c58aff] hover:bg-[#1a111f] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c58aff] active:scale-95"
+              className="pointer-events-auto grid size-11 place-items-center rounded-full border border-line bg-surface text-ink backdrop-blur transition hover:border-silver hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-silver active:scale-95"
             >
               <ChevronLeft aria-hidden="true" size={18} strokeWidth={1.6} />
             </button>
@@ -344,7 +344,7 @@ export function CoverflowCarousel({
               type="button"
               aria-label="Next night"
               onClick={() => nudge(1)}
-              className="pointer-events-auto grid size-11 place-items-center rounded-full border border-white/20 bg-black/75 text-white backdrop-blur transition hover:border-[#c58aff] hover:bg-[#1a111f] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c58aff] active:scale-95"
+              className="pointer-events-auto grid size-11 place-items-center rounded-full border border-line bg-surface text-ink backdrop-blur transition hover:border-silver hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-silver active:scale-95"
             >
               <ChevronRight aria-hidden="true" size={18} strokeWidth={1.6} />
             </button>
@@ -354,11 +354,11 @@ export function CoverflowCarousel({
 
       {showCaption && active?.title && (
         <div key={selected} className="mx-auto mt-2 max-w-xl px-6 text-center">
-          <p className="text-lg font-medium tracking-[-0.025em] text-white">
+          <p className="text-lg font-medium tracking-[-0.025em] text-ink">
             {active.title}
           </p>
           {active.subtitle && (
-            <p className="mt-2 text-sm leading-6 text-zinc-400">
+            <p className="mt-2 text-sm leading-6 text-muted">
               {active.subtitle}
             </p>
           )}
@@ -366,8 +366,8 @@ export function CoverflowCarousel({
             <dl className="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 font-mono text-[10px] uppercase tracking-[0.12em]">
               {active.meta.map((row) => (
                 <div key={row.label} className="flex gap-2">
-                  <dt className="text-zinc-600">{row.label}</dt>
-                  <dd className="text-zinc-300">{row.value}</dd>
+                  <dt className="text-muted">{row.label}</dt>
+                  <dd className="text-ink">{row.value}</dd>
                 </div>
               ))}
             </dl>
@@ -384,10 +384,10 @@ export function CoverflowCarousel({
               aria-label={`Go to night ${index + 1}`}
               aria-current={index === selected ? "true" : undefined}
               onClick={() => goTo(index)}
-              className={`h-1.5 rounded-full transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c58aff] ${
+              className={`h-1.5 rounded-full transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-silver ${
                 index === selected
-                  ? "w-7 bg-[#a95bf4]"
-                  : "w-1.5 bg-white/25 hover:bg-white/50"
+                  ? "w-7 bg-silver"
+                  : "w-1.5 bg-ink/25 hover:bg-ink/50"
               }`}
             />
           ))}

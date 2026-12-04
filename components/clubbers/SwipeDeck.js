@@ -126,24 +126,24 @@ export default function SwipeDeck({ onMatch, onPass, onMatchChat }) {
         <section aria-label="Clubber profiles" className="mx-auto w-full max-w-[470px]">
           <div className="mb-5 flex items-end justify-between px-1">
             <div>
-              <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#a95bf4] xl:hidden">
+              <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-silver xl:hidden">
                 Clubbers
               </p>
-              <p className="mt-2 text-sm text-zinc-400">
+              <p className="mt-2 text-sm text-muted">
                 {current ? `${orderedClubbers.length - index} people nearby` : "You're all caught up"}
               </p>
             </div>
-            <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-zinc-600">
+            <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
               {String(Math.min(index + 1, orderedClubbers.length)).padStart(2, "0")} / {String(orderedClubbers.length).padStart(2, "0")}
             </p>
           </div>
 
           <div className="relative aspect-[4/5.65] w-full">
             {orderedClubbers[index + 2] && (
-              <div className="absolute inset-x-6 inset-y-3 rounded-[22px] bg-zinc-900 opacity-45" />
+              <div className="absolute inset-x-6 inset-y-3 rounded-[22px] bg-surface opacity-45" />
             )}
             {orderedClubbers[index + 1] && (
-              <div className="absolute inset-x-3 inset-y-1.5 rounded-[22px] bg-zinc-800 opacity-75" />
+              <div className="absolute inset-x-3 inset-y-1.5 rounded-[22px] bg-line opacity-75" />
             )}
 
             <AnimatePresence custom={direction} mode="popLayout">
@@ -175,19 +175,19 @@ export default function SwipeDeck({ onMatch, onPass, onMatchChat }) {
                   key="complete"
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
-                  className="absolute inset-0 flex flex-col items-center justify-center rounded-[22px] border border-white/10 bg-zinc-950 px-8 text-center"
+                  className="absolute inset-0 flex flex-col items-center justify-center rounded-[22px] border border-line bg-surface px-8 text-center"
                 >
-                  <Users size={30} className="text-[#a95bf4]" />
-                  <h2 className="mt-6 text-4xl font-medium tracking-[-0.05em] text-white">
+                  <Users size={30} className="text-silver" />
+                  <h2 className="mt-6 text-4xl font-medium tracking-[-0.05em] text-ink">
                     You&apos;re caught up.
                   </h2>
-                  <p className="mt-4 max-w-[34ch] text-sm leading-6 text-zinc-400">
+                  <p className="mt-4 max-w-[34ch] text-sm leading-6 text-muted">
                     New people appear as they show interest in your events.
                   </p>
                   <button
                     type="button"
                     onClick={restart}
-                    className="mt-7 flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-semibold text-black transition-transform active:scale-[0.98]"
+                    className="mt-7 flex items-center gap-2 rounded-full border border-line bg-surface px-6 py-3 text-sm font-semibold text-ink transition hover:border-silver active:scale-[0.98]"
                   >
                     <RotateCcw size={16} /> Start again
                   </button>
@@ -202,7 +202,7 @@ export default function SwipeDeck({ onMatch, onPass, onMatchChat }) {
               aria-label="Undo last swipe"
               onClick={undo}
               disabled={lastIndex === null || Boolean(match)}
-              className="flex h-12 w-12 items-center justify-center rounded-full border border-white/15 text-zinc-400 transition hover:border-white/40 hover:text-white active:scale-95 disabled:cursor-not-allowed disabled:opacity-25"
+              className="flex h-12 w-12 items-center justify-center rounded-full border border-line text-muted transition hover:border-silver hover:text-ink active:scale-95 disabled:cursor-not-allowed disabled:opacity-25"
             >
               <RotateCcw size={17} />
             </button>
@@ -211,7 +211,7 @@ export default function SwipeDeck({ onMatch, onPass, onMatchChat }) {
               aria-label="Pass on this profile"
               onClick={() => swipe(-1)}
               disabled={!current || Boolean(match)}
-              className="flex h-16 w-16 items-center justify-center rounded-full bg-white text-black shadow-[0_14px_40px_rgba(255,255,255,0.12)] transition hover:scale-105 active:scale-95 disabled:opacity-30"
+              className="flex h-16 w-16 items-center justify-center rounded-full border border-line bg-surface text-ink shadow-[0_14px_40px_rgba(0,0,0,0.4)] transition hover:border-silver hover:scale-105 active:scale-95 disabled:opacity-30"
             >
               <X size={25} strokeWidth={2.4} />
             </button>
@@ -220,7 +220,7 @@ export default function SwipeDeck({ onMatch, onPass, onMatchChat }) {
               aria-label="Like this profile"
               onClick={() => swipe(1)}
               disabled={!current || Boolean(match)}
-              className="flex h-16 w-16 items-center justify-center rounded-full bg-[#a95bf4] text-black shadow-[0_14px_45px_rgba(169,91,244,0.35)] transition hover:scale-105 active:scale-95 disabled:opacity-30"
+              className="flex h-16 w-16 items-center justify-center rounded-full border border-line bg-surface text-ink shadow-[0_14px_45px_rgba(0,0,0,0.35)] transition hover:border-silver hover:scale-105 active:scale-95 disabled:opacity-30"
             >
               <Heart size={24} fill="currentColor" strokeWidth={1.8} />
             </button>

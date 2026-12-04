@@ -4,12 +4,12 @@ export default function FeaturedEvent() {
       <div className="relative min-h-[430px] overflow-hidden sm:min-h-[460px] lg:min-h-[480px]">
         <div className="relative z-10 flex min-h-[430px] items-center sm:min-h-[460px] lg:min-h-[480px]">
           <div className="max-w-3xl">
-            <h1 className="scale-y-[1.12] text-[clamp(4.2rem,7.4vw,9rem)] font-bold uppercase leading-[0.78] tracking-[-0.05em] text-white">
+            <h1 className="scale-y-[1.12] text-[clamp(4.2rem,7.4vw,9rem)] font-bold uppercase leading-[0.78] tracking-[-0.05em] text-ink">
               Enter
               <br />
               The Night
             </h1>
-            <p className="mt-8 max-w-[260px] font-mono text-[9px] uppercase leading-[1.55] tracking-[0.16em] text-zinc-400 sm:text-[10px]">
+            <p className="mt-8 max-w-[260px] font-mono text-[9px] uppercase leading-[1.55] tracking-[0.16em] text-muted sm:text-[10px]">
               Curated nights.
               <br />
               Real people.

@@ -103,22 +103,22 @@ export default function GroupsExplorer() {
       <section className="mx-auto max-w-[1500px] px-5 pb-14 pt-10 sm:px-8 sm:pt-14 lg:px-10">
         <div className="grid gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:items-end">
           <div>
-            <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#a95bf4]">
+            <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-silver">
               Groups in your city
             </p>
-            <h1 className="mt-5 max-w-[820px] text-5xl font-medium leading-[0.88] tracking-[-0.055em] text-white sm:text-7xl lg:text-[6.5rem]">
+            <h1 className="mt-5 max-w-[820px] text-5xl font-medium leading-[0.88] tracking-[-0.055em] text-ink sm:text-7xl lg:text-[6.5rem]">
               The night is better with a crew.
             </h1>
           </div>
           <div className="lg:pb-2">
-            <p className="max-w-[52ch] text-base leading-8 text-zinc-400">
+            <p className="max-w-[52ch] text-base leading-8 text-muted">
               Find small groups built around the events you already want to
               attend. Join the plan, meet in chat and arrive together.
             </p>
             <button
               type="button"
               onClick={() => setCreateOpen(true)}
-              className="mt-7 flex h-12 items-center gap-2 rounded-full bg-white px-6 text-sm font-semibold text-black transition-transform hover:scale-[1.02] active:scale-[0.98]"
+              className="mt-7 flex h-12 items-center gap-2 rounded-full border border-line bg-surface px-6 text-sm font-semibold text-ink transition hover:border-silver active:scale-[0.98]"
             >
               <Plus size={17} /> Create a group
             </button>
@@ -127,7 +127,7 @@ export default function GroupsExplorer() {
       </section>
 
       <section className="mx-auto max-w-[1500px] px-5 sm:px-8 lg:px-10">
-        <article className="relative min-h-[480px] overflow-hidden rounded-[22px] bg-zinc-950 sm:min-h-[540px]">
+        <article className="relative min-h-[480px] overflow-hidden rounded-[22px] bg-surface sm:min-h-[540px]">
           <Image
             src={featured.cover}
             alt={`${featured.event} crowd`}
@@ -136,18 +136,18 @@ export default function GroupsExplorer() {
             sizes="(min-width: 1536px) 1420px, 100vw"
             className="object-cover"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-black via-black/65 to-black/10" />
+          <div className="absolute inset-0 bg-gradient-to-r from-bg via-bg/65 to-bg/10" />
           <div className="relative flex min-h-[480px] max-w-[720px] flex-col justify-end p-6 sm:min-h-[540px] sm:p-10 lg:p-14">
-            <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#c58aff]">
+            <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-silver">
               Featured crew / {featured.date}
             </p>
-            <h2 className="mt-4 text-4xl font-medium leading-[0.9] tracking-[-0.045em] text-white sm:text-6xl">
+            <h2 className="mt-4 text-4xl font-medium leading-[0.9] tracking-[-0.045em] text-ink sm:text-6xl">
               {featured.name}
             </h2>
-            <p className="mt-5 max-w-[52ch] text-sm leading-7 text-zinc-300 sm:text-base">
+            <p className="mt-5 max-w-[52ch] text-sm leading-7 text-ink sm:text-base">
               {featured.description}
             </p>
-            <div className="mt-6 flex flex-wrap gap-x-6 gap-y-3 font-mono text-[9px] uppercase tracking-[0.13em] text-zinc-300">
+            <div className="mt-6 flex flex-wrap gap-x-6 gap-y-3 font-mono text-[9px] uppercase tracking-[0.13em] text-ink">
               <span className="flex items-center gap-2">
                 <MapPin size={13} /> {featured.venue}
               </span>
@@ -163,8 +163,8 @@ export default function GroupsExplorer() {
               onClick={() => toggleJoin(featured.id)}
               className={`mt-8 flex h-12 w-fit items-center gap-2 rounded-full px-6 text-sm font-semibold transition-transform active:scale-[0.98] ${
                 featuredJoined
-                  ? "bg-white text-black"
-                  : "bg-[#a95bf4] text-black hover:scale-[1.02]"
+                  ? "bg-silver text-bg"
+                  : "border border-line bg-surface text-ink hover:border-silver"
               }`}
             >
               {featuredJoined && <Check size={16} />}
@@ -183,7 +183,7 @@ export default function GroupsExplorer() {
                 type="button"
                 onClick={() => setView("event-chats")}
                 className={`text-3xl font-medium tracking-[-0.04em] transition sm:text-5xl ${
-                  view === "event-chats" ? "text-white" : "text-zinc-700 hover:text-zinc-400"
+                  view === "event-chats" ? "text-ink" : "text-muted hover:text-muted"
                 }`}
               >
                 Event chats
@@ -192,7 +192,7 @@ export default function GroupsExplorer() {
                 type="button"
                 onClick={() => setView("discover")}
                 className={`text-3xl font-medium tracking-[-0.04em] transition sm:text-5xl ${
-                  view === "discover" ? "text-white" : "text-zinc-700 hover:text-zinc-400"
+                  view === "discover" ? "text-ink" : "text-muted hover:text-muted"
                 }`}
               >
                 Discover
@@ -201,7 +201,7 @@ export default function GroupsExplorer() {
                 type="button"
                 onClick={() => setView("guest-list")}
                 className={`text-3xl font-medium tracking-[-0.04em] transition sm:text-5xl ${
-                  view === "guest-list" ? "text-white" : "text-zinc-700 hover:text-zinc-400"
+                  view === "guest-list" ? "text-ink" : "text-muted hover:text-muted"
                 }`}
               >
                 Guest lists
@@ -210,24 +210,24 @@ export default function GroupsExplorer() {
                 type="button"
                 onClick={() => setView("mine")}
                 className={`text-3xl font-medium tracking-[-0.04em] transition sm:text-5xl ${
-                  view === "mine" ? "text-white" : "text-zinc-700 hover:text-zinc-400"
+                  view === "mine" ? "text-ink" : "text-muted hover:text-muted"
                 }`}
               >
                 My groups
               </button>
             </div>
-            <p className="mt-4 font-mono text-[10px] uppercase tracking-[0.16em] text-zinc-500">
+            <p className="mt-4 font-mono text-[10px] uppercase tracking-[0.16em] text-muted">
               {filteredGroups.length} groups shown
             </p>
           </div>
 
-          {!['guest-list', 'event-chats'].includes(view) && <label className="flex h-12 w-full items-center gap-3 rounded-full border border-white/15 bg-black/45 px-5 text-zinc-400 backdrop-blur-sm lg:max-w-[360px]">
+          {!['guest-list', 'event-chats'].includes(view) && <label className="flex h-12 w-full items-center gap-3 rounded-full border border-line bg-surface px-5 text-muted backdrop-blur-sm lg:max-w-[360px]">
             <Search size={16} />
             <input
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Search groups or events"
-              className="w-full bg-transparent text-sm text-white outline-none placeholder:text-zinc-600"
+              className="w-full bg-transparent text-sm text-ink outline-none placeholder:text-muted"
             />
           </label>}
         </div>
@@ -240,8 +240,8 @@ export default function GroupsExplorer() {
               onClick={() => setVibe(groupVibe)}
               className={`shrink-0 rounded-full px-4 py-2.5 font-mono text-[9px] uppercase tracking-[0.14em] transition active:scale-[0.98] ${
                 vibe === groupVibe
-                  ? "bg-[#a95bf4] text-black"
-                  : "border border-white/15 text-zinc-400 hover:border-white/35 hover:text-white"
+                  ? "bg-silver text-bg"
+                  : "border border-line text-muted hover:border-silver hover:text-ink"
               }`}
             >
               {groupVibe}
@@ -261,12 +261,12 @@ export default function GroupsExplorer() {
             ))}
           </div>
         ) : (
-          <div className="mt-10 flex min-h-[320px] flex-col items-center justify-center rounded-[18px] border border-white/10 bg-black/40 px-6 text-center">
-            <Users size={28} className="text-[#a95bf4]" />
-            <h2 className="mt-5 text-3xl font-medium tracking-[-0.04em] text-white">
+          <div className="mt-10 flex min-h-[320px] flex-col items-center justify-center rounded-[18px] border border-line bg-surface px-6 text-center">
+            <Users size={28} className="text-silver" />
+            <h2 className="mt-5 text-3xl font-medium tracking-[-0.04em] text-ink">
               No groups found.
             </h2>
-            <p className="mt-3 max-w-[38ch] text-sm leading-6 text-zinc-500">
+            <p className="mt-3 max-w-[38ch] text-sm leading-6 text-muted">
               Try another search, change the vibe, or create the group you want
               to join.
             </p>

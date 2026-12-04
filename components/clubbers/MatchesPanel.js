@@ -30,13 +30,13 @@ export default function MatchesPanel({ chats, onOpenChat, onUnvibe }) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="group flex min-h-12 items-center justify-center gap-2 rounded-xl border border-transparent px-3 text-xs font-medium text-zinc-300 transition hover:border-white/10 hover:bg-white/[0.05] active:scale-[0.98] sm:w-12 lg:w-[164px] lg:justify-between lg:px-4"
+        className="group flex min-h-12 items-center justify-center gap-2 rounded-xl border border-transparent px-3 text-xs font-medium text-ink transition hover:border-silver hover:bg-line active:scale-[0.98] sm:w-12 lg:w-[164px] lg:justify-between lg:px-4"
       >
         <span className="flex items-center gap-2">
-          <Heart size={16} className="text-[#c58aff]" />
+          <Heart size={16} className="text-silver" />
           <span className="hidden lg:inline">Vibed With</span>
         </span>
-        <span className="hidden rounded-md bg-white/[0.08] px-2 py-1 font-mono text-[10px] text-zinc-400 lg:inline">
+        <span className="hidden rounded-md bg-surface px-2 py-1 font-mono text-[10px] text-muted lg:inline">
           {chats.length}
         </span>
       </button>
@@ -48,7 +48,7 @@ export default function MatchesPanel({ chats, onOpenChat, onUnvibe }) {
               initial={reducedMotion ? false : { opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="fixed inset-0 z-[76] flex items-end justify-center bg-zinc-950/85 p-0 backdrop-blur-md sm:items-center sm:p-5"
+              className="fixed inset-0 z-[76] flex items-end justify-center bg-surface/85 p-0 backdrop-blur-md sm:items-center sm:p-5"
               onMouseDown={(event) =>
                 event.target === event.currentTarget && setOpen(false)
               }
@@ -60,26 +60,26 @@ export default function MatchesPanel({ chats, onOpenChat, onUnvibe }) {
                 initial={reducedMotion ? false : { y: 20, opacity: 0 }}
                 animate={{ y: 0, opacity: 1 }}
                 exit={{ y: 12, opacity: 0 }}
-                className="relative max-h-[86dvh] w-full max-w-[760px] overflow-y-auto rounded-t-[22px] border border-white/10 bg-[#0d0d10] p-5 shadow-[0_30px_100px_rgba(20,4,31,0.7)] sm:rounded-[22px] sm:p-8"
+                className="relative max-h-[86dvh] w-full max-w-[760px] overflow-y-auto rounded-t-[22px] border border-line bg-surface p-5 shadow-[0_30px_100px_rgba(0,0,0,0.7)] sm:rounded-[22px] sm:p-8"
               >
                 <button
                   type="button"
                   onClick={() => setOpen(false)}
                   aria-label="Close Vibed With"
-                  className="absolute right-5 top-5 flex h-9 w-9 items-center justify-center rounded-full border border-white/10 text-zinc-400 transition hover:border-white/30 hover:text-white active:scale-[0.96]"
+                  className="absolute right-5 top-5 flex h-9 w-9 items-center justify-center rounded-full border border-line text-muted transition hover:border-silver hover:text-ink active:scale-[0.96]"
                 >
                   <X size={16} />
                 </button>
-                <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#c58aff]">
+                <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-silver">
                   Mutual interest
                 </p>
                 <h2
                   id="matches-title"
-                  className="mt-3 text-3xl font-medium tracking-[-0.045em] text-white"
+                  className="mt-3 text-3xl font-medium tracking-[-0.045em] text-ink"
                 >
                   Vibed With
                 </h2>
-                <p className="mt-2 text-xs leading-5 text-zinc-500">
+                <p className="mt-2 text-xs leading-5 text-muted">
                   Open a chat or remove a connection you no longer want.
                 </p>
 
@@ -97,10 +97,10 @@ export default function MatchesPanel({ chats, onOpenChat, onUnvibe }) {
                     chats.map((chat) => (
                       <article
                         key={chat.id}
-                        className="rounded-2xl border border-white/10 bg-white/[0.025] p-3"
+                        className="rounded-2xl border border-line bg-surface p-3"
                       >
                         <div className="flex items-center gap-3">
-                          <span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-full border border-white/10">
+                          <span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-full border border-line">
                             <Image
                               src={chat.image}
                               alt=""
@@ -111,10 +111,10 @@ export default function MatchesPanel({ chats, onOpenChat, onUnvibe }) {
                             />
                           </span>
                           <span className="min-w-0 flex-1">
-                            <span className="block text-sm font-medium text-white">
+                            <span className="block text-sm font-medium text-ink">
                               {chat.name}
                             </span>
-                            <span className="mt-1 block truncate text-[11px] text-zinc-500">
+                            <span className="mt-1 block truncate text-[11px] text-muted">
                               Vibed for {chat.event}
                             </span>
                           </span>
@@ -122,7 +122,7 @@ export default function MatchesPanel({ chats, onOpenChat, onUnvibe }) {
 
                         {confirmingId === chat.id ? (
                           <div className="mt-3 rounded-xl bg-red-400/[0.06] p-3">
-                            <p className="text-xs leading-5 text-zinc-300">
+                            <p className="text-xs leading-5 text-ink">
                               This removes the vibe and your chat history with {chat.name}.
                             </p>
                             <div className="mt-3 grid grid-cols-2 gap-2">
@@ -130,7 +130,7 @@ export default function MatchesPanel({ chats, onOpenChat, onUnvibe }) {
                                 type="button"
                                 onClick={() => setConfirmingId(null)}
                                 disabled={unvibingId === chat.id}
-                                className="min-h-10 rounded-full border border-white/15 px-3 text-xs font-semibold text-zinc-200 transition hover:border-white/35 active:scale-[0.98] disabled:opacity-50"
+                                className="min-h-10 rounded-full border border-line px-3 text-xs font-semibold text-ink transition hover:border-silver active:scale-[0.98] disabled:opacity-50"
                               >
                                 Cancel
                               </button>
@@ -152,7 +152,7 @@ export default function MatchesPanel({ chats, onOpenChat, onUnvibe }) {
                                 onOpenChat(chat.id);
                                 setOpen(false);
                               }}
-                              className="flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#a95bf4] px-4 text-xs font-semibold text-[#151117] transition hover:bg-[#c58aff] active:scale-[0.98]"
+                              className="flex min-h-11 items-center justify-center gap-2 rounded-full border border-line bg-surface px-4 text-xs font-semibold text-ink transition hover:border-silver active:scale-[0.98]"
                             >
                               <MessageCircle size={15} /> Open chat
                             </button>
@@ -160,7 +160,7 @@ export default function MatchesPanel({ chats, onOpenChat, onUnvibe }) {
                               type="button"
                               onClick={() => setConfirmingId(chat.id)}
                               aria-label={`Unvibe with ${chat.name}`}
-                              className="flex min-h-11 items-center justify-center gap-2 rounded-full border border-white/15 px-3 text-xs font-semibold text-zinc-400 transition hover:border-red-300/50 hover:bg-red-400/[0.06] hover:text-red-200 active:scale-[0.98]"
+                              className="flex min-h-11 items-center justify-center gap-2 rounded-full border border-line px-3 text-xs font-semibold text-muted transition hover:border-red-300/50 hover:bg-red-400/[0.06] hover:text-red-200 active:scale-[0.98]"
                             >
                               <HeartOff size={15} /> Unvibe
                             </button>
@@ -169,7 +169,7 @@ export default function MatchesPanel({ chats, onOpenChat, onUnvibe }) {
                       </article>
                     ))
                   ) : (
-                    <p className="py-12 text-center text-sm text-zinc-500 sm:col-span-2">
+                    <p className="py-12 text-center text-sm text-muted sm:col-span-2">
                       People you vibe with will appear here.
                     </p>
                   )}

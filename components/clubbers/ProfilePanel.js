@@ -19,7 +19,7 @@ import { currentUserProfile } from "@/data/currentUserProfile";
 import OverlayPortal from "./OverlayPortal";
 
 const fieldClass =
-  "mt-2 w-full rounded-xl border border-white/12 bg-white/[0.04] px-4 py-3 text-sm text-white outline-none transition placeholder:text-zinc-600 hover:border-white/25 focus:border-[#c58aff] focus:ring-2 focus:ring-[#a95bf4]/20";
+  "mt-2 w-full rounded-xl border border-line bg-surface px-4 py-3 text-sm text-ink outline-none transition placeholder:text-muted hover:border-silver focus:border-silver focus:ring-2 focus:ring-silver/20";
 
 function featuredPhoto(profile) {
   return (
@@ -32,7 +32,7 @@ function featuredPhoto(profile) {
 function MediaPreview({ item, sizes = "390px", controls = true }) {
   if (!item) {
     return (
-      <div className="flex h-full items-center justify-center text-zinc-600">
+      <div className="flex h-full items-center justify-center text-muted">
         <Camera size={28} strokeWidth={1.5} />
       </div>
     );
@@ -285,20 +285,20 @@ export default function ProfilePanel({ compact = false }) {
         onClick={() => setProfileOpen(true)}
         disabled={loading}
         aria-label="Open your profile"
-        className={compact ? "group flex min-h-12 items-center justify-center gap-2 rounded-xl border border-transparent px-3 text-left text-xs font-medium text-zinc-300 transition hover:border-white/10 hover:bg-white/[0.05] active:scale-[0.98] sm:w-12 lg:w-[164px] lg:justify-start lg:px-4" : "group flex w-full max-w-[470px] items-center gap-3 rounded-2xl border border-white/10 bg-zinc-950/90 p-3 text-left shadow-[0_18px_55px_rgba(50,10,72,0.25)] transition hover:border-[#c58aff]/55 active:scale-[0.99]"}
+        className={compact ? "group flex min-h-12 items-center justify-center gap-2 rounded-xl border border-transparent px-3 text-left text-xs font-medium text-ink transition hover:border-silver hover:bg-line active:scale-[0.98] sm:w-12 lg:w-[164px] lg:justify-start lg:px-4" : "group flex w-full max-w-[470px] items-center gap-3 rounded-2xl border border-line bg-surface/90 p-3 text-left shadow-[0_18px_55px_rgba(0,0,0,0.25)] transition hover:border-silver/55 active:scale-[0.99]"}
       >
-        <div className={compact ? "relative h-6 w-6 shrink-0 overflow-hidden rounded-full bg-zinc-900" : "relative h-12 w-12 shrink-0 overflow-hidden rounded-full bg-zinc-900"}>
+        <div className={compact ? "relative h-6 w-6 shrink-0 overflow-hidden rounded-full bg-surface" : "relative h-12 w-12 shrink-0 overflow-hidden rounded-full bg-surface"}>
           <MediaPreview item={profileFeaturedPhoto} sizes="48px" controls={false} />
         </div>
         <div className={compact ? "hidden min-w-0 lg:block" : "min-w-0 flex-1"}>
-          <p className="text-xs font-medium text-[#c58aff]">{loading ? "Loading profile" : "Your profile"}</p>
-          <p className={compact ? "hidden" : "mt-1 truncate text-sm font-semibold text-white"}>
+          <p className="text-xs font-medium text-silver">{loading ? "Loading profile" : "Your profile"}</p>
+          <p className={compact ? "hidden" : "mt-1 truncate text-sm font-semibold text-ink"}>
             {profile.name}, {profile.age} · {profile.city}
           </p>
         </div>
         <ChevronRight
           size={18}
-          className={compact ? "ml-auto hidden shrink-0 text-zinc-600 transition group-hover:translate-x-0.5 group-hover:text-white lg:block" : "mr-1 shrink-0 text-zinc-600 transition group-hover:translate-x-0.5 group-hover:text-white"}
+          className={compact ? "ml-auto hidden shrink-0 text-muted transition group-hover:translate-x-0.5 group-hover:text-ink lg:block" : "mr-1 shrink-0 text-muted transition group-hover:translate-x-0.5 group-hover:text-ink"}
         />
       </button>
 
@@ -309,7 +309,7 @@ export default function ProfilePanel({ compact = false }) {
             initial={reducedMotion ? false : { opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[70] flex items-end justify-center bg-zinc-950/85 p-0 backdrop-blur-sm sm:items-center sm:p-5"
+            className="fixed inset-0 z-[70] flex items-end justify-center bg-surface/85 p-0 backdrop-blur-sm sm:items-center sm:p-5"
             onMouseDown={(event) => {
               if (event.target === event.currentTarget) setProfileOpen(false);
             }}
@@ -322,20 +322,20 @@ export default function ProfilePanel({ compact = false }) {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 16, scale: 0.99 }}
               transition={{ duration: reducedMotion ? 0 : 0.22 }}
-              className="relative max-h-[92dvh] w-full max-w-[880px] overflow-y-auto rounded-t-[22px] border border-white/10 bg-zinc-950 p-4 shadow-[0_36px_120px_rgba(0,0,0,0.65)] sm:rounded-[22px] sm:p-6"
+              className="relative max-h-[92dvh] w-full max-w-[880px] overflow-y-auto rounded-t-[22px] border border-line bg-surface p-4 shadow-[0_36px_120px_rgba(0,0,0,0.65)] sm:rounded-[22px] sm:p-6"
             >
               <button
                 type="button"
                 onClick={() => setProfileOpen(false)}
                 aria-label="Close your profile"
-                className="absolute right-5 top-5 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-zinc-950/85 text-zinc-300 transition hover:text-white"
+                className="absolute right-5 top-5 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-surface/85 text-ink transition hover:text-ink"
               >
                 <X size={18} />
               </button>
 
               <div className="grid gap-7 md:grid-cols-[0.95fr_1.05fr] md:items-start">
                 <div>
-                  <div className="relative mx-auto aspect-[9/16] w-full max-w-[330px] overflow-hidden rounded-2xl bg-zinc-900">
+                  <div className="relative mx-auto aspect-[9/16] w-full max-w-[330px] overflow-hidden rounded-2xl bg-surface">
                     <MediaPreview item={activeMedia} sizes="420px" />
                   </div>
                   <div className="mt-3 grid grid-cols-5 gap-2">
@@ -349,8 +349,8 @@ export default function ProfilePanel({ compact = false }) {
                           aria-label={`View ${item.name}`}
                           className={`relative aspect-[9/16] overflow-hidden rounded-xl border transition ${
                             activeMedia?.id === item.id
-                              ? "border-[#c58aff]"
-                              : "border-white/10 hover:border-white/35"
+                              ? "border-silver"
+                              : "border-line hover:border-silver"
                           }`}
                         >
                           <MediaPreview item={item} sizes="80px" controls={false} />
@@ -359,7 +359,7 @@ export default function ProfilePanel({ compact = false }) {
                         <div
                           key={`empty-${index}`}
                           aria-hidden="true"
-                          className="flex aspect-[9/16] items-center justify-center rounded-xl border border-dashed border-white/10 text-zinc-700"
+                          className="flex aspect-[9/16] items-center justify-center rounded-xl border border-dashed border-line text-muted"
                         >
                           <Camera size={14} />
                         </div>
@@ -369,46 +369,46 @@ export default function ProfilePanel({ compact = false }) {
                 </div>
 
                 <div className="px-1 pb-2 pt-2 md:pt-10">
-                  <p className="text-xs font-medium text-[#c58aff]">Your profile</p>
+                  <p className="text-xs font-medium text-silver">Your profile</p>
                   <h1
                     id="your-profile-title"
-                    className="mt-3 text-4xl font-semibold tracking-[-0.055em] text-white sm:text-5xl"
+                    className="mt-3 text-4xl font-semibold tracking-[-0.055em] text-ink sm:text-5xl"
                   >
                     {profile.name}, {profile.age}
                   </h1>
-                  <p className="mt-3 flex items-center gap-2 text-sm text-zinc-400">
+                  <p className="mt-3 flex items-center gap-2 text-sm text-muted">
                     <MapPin size={14} /> {profile.city}
                   </p>
-                  <p className="mt-2 text-xs text-zinc-500">
+                  <p className="mt-2 text-xs text-muted">
                     {profile.gender} · {profile.pronouns}
                   </p>
-                  <p className="mt-6 text-sm leading-7 text-zinc-300">{profile.bio}</p>
+                  <p className="mt-6 text-sm leading-7 text-ink">{profile.bio}</p>
 
                   <dl className="mt-7 grid gap-3 sm:grid-cols-2 md:grid-cols-1 xl:grid-cols-2">
-                    <div className="rounded-xl bg-white/[0.04] p-4">
-                      <dt className="flex items-center gap-2 text-xs font-medium text-[#c58aff]">
+                    <div className="rounded-xl bg-surface p-4">
+                      <dt className="flex items-center gap-2 text-xs font-medium text-silver">
                         <Music2 size={14} /> On repeat
                       </dt>
-                      <dd className="mt-2 text-sm leading-5 text-zinc-200">
+                      <dd className="mt-2 text-sm leading-5 text-ink">
                         {profile.favoriteSong}
                       </dd>
                     </div>
-                    <div className="rounded-xl bg-white/[0.04] p-4">
-                      <dt className="flex items-center gap-2 text-xs font-medium text-[#c58aff]">
+                    <div className="rounded-xl bg-surface p-4">
+                      <dt className="flex items-center gap-2 text-xs font-medium text-silver">
                         <UserRound size={14} /> Party preferences
                       </dt>
-                      <dd className="mt-2 text-sm leading-5 text-zinc-200">
+                      <dd className="mt-2 text-sm leading-5 text-ink">
                         {profile.partyGenres}
                       </dd>
                     </div>
                   </dl>
-                  <p className="mt-4 text-xs leading-5 text-zinc-500">
+                  <p className="mt-4 text-xs leading-5 text-muted">
                     {profile.nightlifeStyle}
                   </p>
                   <button
                     type="button"
                     onClick={openSettings}
-                    className="mt-8 flex h-11 items-center gap-2 rounded-full border border-white/15 px-5 text-xs font-semibold text-zinc-200 transition hover:border-[#c58aff]/65 hover:text-white active:scale-[0.98]"
+                    className="mt-8 flex h-11 items-center gap-2 rounded-full border border-line px-5 text-xs font-semibold text-ink transition hover:border-silver/65 hover:text-ink active:scale-[0.98]"
                   >
                     <Settings2 size={15} /> Edit profile
                   </button>
@@ -427,7 +427,7 @@ export default function ProfilePanel({ compact = false }) {
             initial={reducedMotion ? false : { opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[70] flex items-end justify-center bg-zinc-950/85 p-0 backdrop-blur-sm sm:items-center sm:p-5"
+            className="fixed inset-0 z-[70] flex items-end justify-center bg-surface/85 p-0 backdrop-blur-sm sm:items-center sm:p-5"
             onMouseDown={(event) => {
               if (event.target === event.currentTarget) setSettingsOpen(false);
             }}
@@ -440,17 +440,17 @@ export default function ProfilePanel({ compact = false }) {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 18, scale: 0.99 }}
               transition={{ duration: reducedMotion ? 0 : 0.22 }}
-              className="max-h-[92dvh] w-full max-w-[760px] overflow-y-auto rounded-t-[22px] border border-white/10 bg-zinc-950 shadow-[0_36px_120px_rgba(0,0,0,0.6)] sm:rounded-[22px]"
+              className="max-h-[92dvh] w-full max-w-[760px] overflow-y-auto rounded-t-[22px] border border-line bg-surface shadow-[0_36px_120px_rgba(0,0,0,0.6)] sm:rounded-[22px]"
             >
-              <div className="sticky top-0 z-10 flex items-center justify-between border-b border-white/10 bg-zinc-950/95 px-5 py-4 backdrop-blur-md sm:px-7">
+              <div className="sticky top-0 z-10 flex items-center justify-between border-b border-line bg-surface/95 px-5 py-4 backdrop-blur-md sm:px-7">
                 <div>
                   <h2
                     id="profile-settings-title"
-                    className="text-xl font-medium tracking-[-0.035em] text-white"
+                    className="text-xl font-medium tracking-[-0.035em] text-ink"
                   >
                     Profile settings
                   </h2>
-                  <p className="mt-1 text-xs text-zinc-500">
+                  <p className="mt-1 text-xs text-muted">
                     Update what other clubbers can see.
                   </p>
                 </div>
@@ -458,7 +458,7 @@ export default function ProfilePanel({ compact = false }) {
                   type="button"
                   onClick={() => setSettingsOpen(false)}
                   aria-label="Close profile settings"
-                  className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 text-zinc-400 transition hover:border-white/30 hover:text-white"
+                  className="flex h-10 w-10 items-center justify-center rounded-full border border-line text-muted transition hover:border-silver hover:text-ink"
                 >
                   <X size={18} />
                 </button>
@@ -473,13 +473,13 @@ export default function ProfilePanel({ compact = false }) {
                 <fieldset>
                   <div className="flex flex-wrap items-end justify-between gap-3">
                     <div>
-                      <legend className="text-sm font-semibold text-white">Profile media</legend>
-                      <p className="mt-1 max-w-[52ch] text-xs leading-5 text-zinc-500">
+                      <legend className="text-sm font-semibold text-ink">Profile media</legend>
+                      <p className="mt-1 max-w-[52ch] text-xs leading-5 text-muted">
                         Add up to 5 photos. You can also use 2 video slots with up to 3 photos.
                         Choose one photo as featured. It appears first on your profile and in the navbar.
                       </p>
                     </div>
-                    <p className="text-xs text-zinc-500">
+                    <p className="text-xs text-muted">
                       {photoCount} photos / {videoCount} videos
                     </p>
                   </div>
@@ -490,10 +490,10 @@ export default function ProfilePanel({ compact = false }) {
                       return item ? (
                         <div
                           key={item.id}
-                          className={`group relative aspect-[9/16] overflow-hidden rounded-xl border bg-zinc-900 transition ${
+                          className={`group relative aspect-[9/16] overflow-hidden rounded-xl border bg-surface transition ${
                             draft.featuredMediaId === item.id
-                              ? "border-[#c58aff]"
-                              : "border-white/10"
+                              ? "border-silver"
+                              : "border-line"
                           }`}
                         >
                           <MediaPreview item={item} sizes="140px" controls={false} />
@@ -514,8 +514,8 @@ export default function ProfilePanel({ compact = false }) {
                               }
                               className={`absolute inset-x-2 bottom-2 flex min-h-9 items-center justify-center gap-1.5 rounded-full px-2 text-[10px] font-semibold shadow-[0_5px_16px_rgba(0,0,0,0.3)] transition active:scale-[0.97] ${
                                 draft.featuredMediaId === item.id
-                                  ? "bg-[#a95bf4] text-[#151117]"
-                                  : "bg-zinc-950/90 text-zinc-200 hover:bg-white hover:text-zinc-950"
+                                  ? "bg-silver text-bg"
+                                  : "bg-surface/90 text-ink hover:bg-ink hover:text-bg"
                               }`}
                             >
                               <Star
@@ -535,7 +535,7 @@ export default function ProfilePanel({ compact = false }) {
                             type="button"
                             onClick={() => removeMedia(item.id)}
                             aria-label={`Delete ${item.name}`}
-                            className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-zinc-950/90 text-zinc-300 opacity-100 transition hover:bg-red-950 hover:text-red-100 active:scale-[0.96] sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100"
+                            className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-surface/90 text-ink opacity-100 transition hover:bg-red-950 hover:text-red-100 active:scale-[0.96] sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100"
                           >
                             <Trash2 size={14} />
                           </button>
@@ -543,11 +543,11 @@ export default function ProfilePanel({ compact = false }) {
                       ) : (
                         <label
                           key={`upload-slot-${index}`}
-                          className="flex aspect-[9/16] cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-white/20 bg-white/[0.025] text-center text-xs text-zinc-400 transition hover:border-[#c58aff]/70 hover:bg-[#a95bf4]/[0.06] hover:text-white active:scale-[0.98]"
+                          className="flex aspect-[9/16] cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-line bg-surface text-center text-xs text-muted transition hover:border-silver/70 hover:bg-silver/[0.06] hover:text-ink active:scale-[0.98]"
                         >
                           <Upload size={18} />
                           Add media
-                          <span className="text-[10px] text-zinc-600">Slot {index + 1}</span>
+                          <span className="text-[10px] text-muted">Slot {index + 1}</span>
                           <input
                             type="file"
                             accept="image/jpeg,image/png,image/webp,video/mp4,video/webm"
@@ -567,9 +567,9 @@ export default function ProfilePanel({ compact = false }) {
                 </fieldset>
 
                 <fieldset>
-                  <legend className="text-sm font-semibold text-white">About you</legend>
+                  <legend className="text-sm font-semibold text-ink">About you</legend>
                   <div className="mt-4 grid gap-5 sm:grid-cols-2">
-                    <label className="text-xs font-medium text-zinc-300">
+                    <label className="text-xs font-medium text-ink">
                       Name
                       <input
                         required
@@ -579,7 +579,7 @@ export default function ProfilePanel({ compact = false }) {
                         className={fieldClass}
                       />
                     </label>
-                    <label className="text-xs font-medium text-zinc-300">
+                    <label className="text-xs font-medium text-ink">
                       Age
                       <input
                         required
@@ -592,7 +592,7 @@ export default function ProfilePanel({ compact = false }) {
                         className={fieldClass}
                       />
                     </label>
-                    <label className="text-xs font-medium text-zinc-300">
+                    <label className="text-xs font-medium text-ink">
                       Gender
                       <select
                         name="gender"
@@ -606,7 +606,7 @@ export default function ProfilePanel({ compact = false }) {
                         <option>Prefer not to say</option>
                       </select>
                     </label>
-                    <label className="text-xs font-medium text-zinc-300">
+                    <label className="text-xs font-medium text-ink">
                       Pronouns
                       <input
                         name="pronouns"
@@ -615,7 +615,7 @@ export default function ProfilePanel({ compact = false }) {
                         className={fieldClass}
                       />
                     </label>
-                    <label className="text-xs font-medium text-zinc-300 sm:col-span-2">
+                    <label className="text-xs font-medium text-ink sm:col-span-2">
                       City
                       <input
                         required
@@ -625,7 +625,7 @@ export default function ProfilePanel({ compact = false }) {
                         className={fieldClass}
                       />
                     </label>
-                    <label className="text-xs font-medium text-zinc-300 sm:col-span-2">
+                    <label className="text-xs font-medium text-ink sm:col-span-2">
                       Bio
                       <textarea
                         required
@@ -636,7 +636,7 @@ export default function ProfilePanel({ compact = false }) {
                         maxLength={240}
                         className={`${fieldClass} resize-none`}
                       />
-                      <span className="mt-2 block text-right text-[11px] text-zinc-600">
+                      <span className="mt-2 block text-right text-[11px] text-muted">
                         {draft.bio.length}/240
                       </span>
                     </label>
@@ -644,9 +644,9 @@ export default function ProfilePanel({ compact = false }) {
                 </fieldset>
 
                 <fieldset>
-                  <legend className="text-sm font-semibold text-white">Your nightlife</legend>
+                  <legend className="text-sm font-semibold text-ink">Your nightlife</legend>
                   <div className="mt-4 grid gap-5 sm:grid-cols-2">
-                    <label className="text-xs font-medium text-zinc-300">
+                    <label className="text-xs font-medium text-ink">
                       Favourite song
                       <input
                         name="favoriteSong"
@@ -655,7 +655,7 @@ export default function ProfilePanel({ compact = false }) {
                         className={fieldClass}
                       />
                     </label>
-                    <label className="text-xs font-medium text-zinc-300">
+                    <label className="text-xs font-medium text-ink">
                       Favourite party genres
                       <input
                         name="partyGenres"
@@ -664,7 +664,7 @@ export default function ProfilePanel({ compact = false }) {
                         className={fieldClass}
                       />
                     </label>
-                    <label className="text-xs font-medium text-zinc-300 sm:col-span-2">
+                    <label className="text-xs font-medium text-ink sm:col-span-2">
                       Nightlife style
                       <input
                         name="nightlifeStyle"
@@ -676,18 +676,18 @@ export default function ProfilePanel({ compact = false }) {
                   </div>
                 </fieldset>
 
-                <div className="flex flex-col-reverse gap-3 border-t border-white/10 pt-5 sm:flex-row sm:justify-end">
+                <div className="flex flex-col-reverse gap-3 border-t border-line pt-5 sm:flex-row sm:justify-end">
                   <button
                     type="button"
                     onClick={() => setSettingsOpen(false)}
-                    className="rounded-full border border-white/15 px-6 py-3 text-sm font-semibold text-zinc-300 transition hover:border-white/35 hover:text-white active:scale-[0.98]"
+                    className="rounded-full border border-line px-6 py-3 text-sm font-semibold text-ink transition hover:border-silver hover:text-ink active:scale-[0.98]"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={saving}
-                    className="rounded-full bg-white px-6 py-3 text-sm font-semibold text-zinc-950 transition hover:bg-[#c58aff] active:scale-[0.98] disabled:cursor-wait disabled:opacity-60"
+                    className="rounded-full border border-line bg-surface px-6 py-3 text-sm font-semibold text-ink transition hover:border-silver active:scale-[0.98] disabled:cursor-wait disabled:opacity-60"
                   >
                     {saving ? "Saving..." : "Save profile"}
                   </button>

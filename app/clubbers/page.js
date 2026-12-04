@@ -7,7 +7,7 @@ export default async function ClubbersPage() {
   if (!user) redirect("/auth?callbackUrl=/clubbers");
 
   return (
-    <main className="relative min-h-[calc(100dvh-5rem)] overflow-hidden px-4 pb-16 pt-7 text-white sm:px-8 sm:pt-10 lg:px-10">
+    <main className="relative min-h-[calc(100dvh-5rem)] overflow-hidden px-4 pb-16 pt-7 text-ink sm:px-8 sm:pt-10 lg:px-10">
       <ClubbersExperience />
     </main>
   );

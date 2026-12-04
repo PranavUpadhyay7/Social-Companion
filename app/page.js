@@ -1,10 +1,19 @@
-import CrazyEvents from "@/components/home/CrazyEvents";
+import EventsCorridor from "@/components/home/EventsCorridor";
 import Front from "@/components/home/Front";
 import ForPromoters from "@/components/home/ForPromoters";
-import HowItWorks from "@/components/home/HowItWorks";
-import HoverFeaturedEvents from "@/components/home/HoverFeaturedEvents";
-import NightCoverflow from "@/components/home/NightCoverflow";
+import NightWarp from "@/components/home/NightWarp";
+import GroupsSteps from "@/components/home/GroupsSteps";
+import HomeFooter from "@/components/home/HomeFooter";
 import SideRays from "@/components/effects/SideRays";
+
+export const metadata = {
+  title: "SceneMates: find your crew for the night",
+  description: "Find your people. Pick your party. Go together.",
+  openGraph: {
+    title: "SceneMates: find your crew for the night",
+    description: "Find your people. Pick your party. Go together.",
+  },
+};
 
 export default function Home() {
   return (
@@ -22,25 +31,26 @@ export default function Home() {
         {/* Top Right */}
         <SideRays
           origin="top-right"
-          speed={1.5}
           rayColor1="#ffffff"
-          rayColor2="#a95bf4"
-          intensity={2}
-          spread={0.2}
-          tilt={10}
-          saturation={1.5}
-          blend={0.7}
+          rayColor2="#b8c4d6"
+          intensity={2.5}
+          spread={0.8}
           falloff={1}
-          opacity={1}
+          thin={2.2}
+          saturation={1.5}
+          blend={0.75}
+          tilt={-35}
+          speed={2.5}
+          opacity={0.8}
         />
       </div>
       {/* Foreground Content */}
       <Front />
+      <EventsCorridor />
       <ForPromoters />
-      <HowItWorks />
-      <NightCoverflow />
-      <HoverFeaturedEvents />
-      <CrazyEvents />
+      <NightWarp />
+      <GroupsSteps />
+      <HomeFooter />
     </div>
   );
 }

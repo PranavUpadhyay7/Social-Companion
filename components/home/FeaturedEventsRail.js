@@ -2,10 +2,10 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import EventProps from "./EventProps";
+import FeaturedEventCard from "./FeaturedEventCard";
 import { events } from "@/data/events";
 
-export default function CrazyEvents() {
+export default function FeaturedEventsRail() {
   const railRef = useRef(null);
   const [activeIndex, setActiveIndex] = useState(0);
   const [scrollProgress, setScrollProgress] = useState(0);
@@ -71,23 +71,23 @@ export default function CrazyEvents() {
   };
 
   return (
-    <section className="overflow-hidden pb-28 pt-12 text-white sm:pt-20">
+    <section className="overflow-hidden pb-28 pt-12 text-ink sm:pt-20">
       <div className="flex items-end justify-between gap-8 px-5 sm:px-8 lg:px-10">
-        <h2 className="relative text-3xl font-medium uppercase tracking-[0.16em] text-zinc-100 sm:text-5xl">
+        <h2 className="relative text-3xl font-medium uppercase tracking-[0.16em] text-ink sm:text-5xl">
           Featured Events
-          <sup className="absolute -right-7 top-0 font-mono text-[9px] font-normal tracking-normal text-zinc-400 sm:-right-8 sm:text-[10px]">
+          <sup className="absolute -right-7 top-0 font-mono text-[9px] font-normal tracking-normal text-muted sm:-right-8 sm:text-[10px]">
             {String(featuredEvents.length).padStart(2, "0")}
           </sup>
         </h2>
 
         <div className="hidden items-center gap-4 pb-2 sm:flex">
           <div className="w-36">
-            <span className="font-mono text-[10px] text-zinc-400">
+            <span className="font-mono text-[10px] text-muted">
               {scrollProgress}%
             </span>
-            <div className="mt-2 h-px bg-zinc-700">
+            <div className="mt-2 h-px bg-line">
               <div
-                className="h-px bg-zinc-200 transition-[width] duration-500"
+                className="h-px bg-ink transition-[width] duration-500"
                 style={{ width: `${scrollProgress}%` }}
               />
             </div>
@@ -96,7 +96,7 @@ export default function CrazyEvents() {
             type="button"
             aria-label="Previous featured event"
             onClick={() => moveTo(activeIndex - 1)}
-            className="flex h-10 w-10 items-center justify-center bg-zinc-800 text-zinc-200 transition hover:bg-zinc-100 hover:text-black"
+            className="flex h-10 w-10 items-center justify-center bg-line text-ink transition hover:bg-silver hover:text-bg"
           >
             <ChevronLeft size={18} />
           </button>
@@ -104,7 +104,7 @@ export default function CrazyEvents() {
             type="button"
             aria-label="Next featured event"
             onClick={() => moveTo(activeIndex + 1)}
-            className="flex h-10 w-10 items-center justify-center bg-zinc-800 text-zinc-200 transition hover:bg-zinc-100 hover:text-black"
+            className="flex h-10 w-10 items-center justify-center bg-line text-ink transition hover:bg-silver hover:text-bg"
           >
             <ChevronRight size={18} />
           </button>
@@ -121,7 +121,7 @@ export default function CrazyEvents() {
         className="mt-12 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth px-5 [scrollbar-width:none] sm:px-8 lg:px-10 [&::-webkit-scrollbar]:hidden"
       >
         {featuredEvents.map((event) => (
-          <EventProps key={event.id} event={event} />
+          <FeaturedEventCard key={event.id} event={event} />
         ))}
       </div>
 
@@ -130,7 +130,7 @@ export default function CrazyEvents() {
           type="button"
           aria-label="Previous featured event"
           onClick={() => moveTo(activeIndex - 1)}
-          className="flex h-10 w-10 items-center justify-center bg-zinc-800"
+          className="flex h-10 w-10 items-center justify-center bg-line"
         >
           <ChevronLeft size={18} />
         </button>
@@ -138,7 +138,7 @@ export default function CrazyEvents() {
           type="button"
           aria-label="Next featured event"
           onClick={() => moveTo(activeIndex + 1)}
-          className="flex h-10 w-10 items-center justify-center bg-zinc-800"
+          className="flex h-10 w-10 items-center justify-center bg-line"
         >
           <ChevronRight size={18} />
         </button>

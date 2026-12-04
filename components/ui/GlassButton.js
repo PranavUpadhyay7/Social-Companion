@@ -60,7 +60,6 @@ const GlassButton = React.forwardRef(function GlassButton(
           {content}
         </button>
       )}
-      <span aria-hidden="true" className="glass-button-shadow rounded-full" />
     </div>
   );
 });

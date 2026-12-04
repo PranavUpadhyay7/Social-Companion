@@ -146,8 +146,8 @@ export default function ClubbersExperience() {
 
   return (
     <div className="relative mx-auto min-h-[calc(100dvh-8rem)] w-full">
-      <aside aria-label="Clubber tools" className="fixed bottom-4 left-1/2 z-[60] flex -translate-x-1/2 items-center gap-2 rounded-2xl border border-white/10 bg-[#09090c]/95 p-2 shadow-[0_18px_60px_rgba(0,0,0,0.45)] backdrop-blur-xl sm:bottom-auto sm:left-4 sm:top-1/2 sm:-translate-x-0 sm:-translate-y-1/2 sm:flex-col sm:items-stretch lg:left-8">
-        <button type="button" onClick={() => setActiveView("discover")} aria-current={activeView === "discover" ? "page" : undefined} className={`flex min-h-12 items-center justify-center gap-2 rounded-xl border px-3 text-xs font-medium transition active:scale-[0.98] sm:w-12 lg:w-[164px] lg:justify-start lg:px-4 ${activeView === "discover" ? "border-[#a95bf4]/65 bg-[#a95bf4] text-black" : "border-transparent text-zinc-300 hover:border-white/10 hover:bg-white/[0.05]"}`}>
+      <aside aria-label="Clubber tools" className="fixed bottom-4 left-1/2 z-[60] flex -translate-x-1/2 items-center gap-2 rounded-2xl border border-line bg-surface p-2 shadow-[0_18px_60px_rgba(0,0,0,0.45)] backdrop-blur-xl sm:bottom-auto sm:left-4 sm:top-1/2 sm:-translate-x-0 sm:-translate-y-1/2 sm:flex-col sm:items-stretch lg:left-8">
+        <button type="button" onClick={() => setActiveView("discover")} aria-current={activeView === "discover" ? "page" : undefined} className={`flex min-h-12 items-center justify-center gap-2 rounded-xl border px-3 text-xs font-medium transition active:scale-[0.98] sm:w-12 lg:w-[164px] lg:justify-start lg:px-4 ${activeView === "discover" ? "border-silver/65 bg-silver text-bg" : "border-transparent text-ink hover:border-silver hover:bg-line"}`}>
           <Users size={16} /><span className="hidden lg:inline">Discover</span>
         </button>
         <ChatPanel
@@ -178,7 +178,7 @@ export default function ClubbersExperience() {
         </div>
       )}
       {chatState.error && activeView === "discover" && (
-        <div role="status" className="fixed bottom-24 left-1/2 z-[55] w-[min(90vw,430px)] -translate-x-1/2 rounded-xl border border-red-400/20 bg-[#171116] px-4 py-3 text-center text-xs text-red-200 sm:bottom-6">
+        <div role="status" className="fixed bottom-24 left-1/2 z-[55] w-[min(90vw,430px)] -translate-x-1/2 rounded-xl border border-red-400/20 bg-surface px-4 py-3 text-center text-xs text-red-200 sm:bottom-6">
           {chatState.error}
         </div>
       )}

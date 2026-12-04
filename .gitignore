@@ -23,3 +23,6 @@ service-account*.json
 *.tar
 *.tar.gz
 *.tgz
+
+# Logs
+*.log

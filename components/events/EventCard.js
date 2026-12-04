@@ -32,7 +32,7 @@ export default function EventCard({ event }) {
   };
 
   return (
-    <article className="group relative aspect-[1.35/1] min-h-[250px] overflow-hidden border border-white/15 bg-zinc-950 sm:aspect-[1.2/1] lg:aspect-[1.42/1]">
+    <article className="group relative aspect-[1.35/1] min-h-[250px] overflow-hidden border border-line bg-surface sm:aspect-[1.2/1] lg:aspect-[1.42/1]">
       <Image
         src={event.image}
         alt=""
@@ -41,10 +41,10 @@ export default function EventCard({ event }) {
         className="object-cover transition duration-700 ease-out group-hover:scale-[1.035]"
         unoptimized={event.image.startsWith("/api/events/media/")}
       />
-      <div className="absolute inset-0 bg-gradient-to-t from-black via-black/5 to-transparent" />
+      <div className="absolute inset-0 bg-gradient-to-t from-bg via-bg/5 to-transparent" />
       {event.promoter && (
-        <div className="absolute inset-x-0 top-0 flex items-center justify-between gap-3 bg-gradient-to-b from-black/85 to-transparent px-5 pb-8 pt-4 text-[10px] text-zinc-300 sm:px-6">
-          <a href={event.promoter.instagram} target="_blank" rel="noreferrer" className="inline-flex min-w-0 items-center gap-1.5 truncate transition hover:text-[#d9b7ff]">
+        <div className="absolute inset-x-0 top-0 flex items-center justify-between gap-3 bg-gradient-to-b from-bg/85 to-transparent px-5 pb-8 pt-4 text-[10px] text-ink sm:px-6">
+          <a href={event.promoter.instagram} target="_blank" rel="noreferrer" className="inline-flex min-w-0 items-center gap-1.5 truncate transition hover:text-silver">
             <AtSign size={13} className="shrink-0" />
             <span className="truncate">{event.promoter.displayName}</span>
           </a>
@@ -53,10 +53,10 @@ export default function EventCard({ event }) {
       )}
       <div className="absolute inset-x-0 bottom-0 p-5 sm:p-6">
         <div className="min-w-0 font-mono uppercase">
-          <p className="text-[11px] tracking-[0.16em] text-zinc-200">
+          <p className="text-[11px] tracking-[0.16em] text-ink">
             {event.date} · {event.city || "Mumbai"}
           </p>
-          <h3 className="mt-2 truncate text-lg tracking-[0.16em] text-white sm:text-xl">
+          <h3 className="mt-2 truncate text-lg tracking-[0.16em] text-ink sm:text-xl">
             {event.shortTitle || event.title}
           </h3>
         </div>
@@ -67,8 +67,8 @@ export default function EventCard({ event }) {
             aria-expanded={openList === "interested"}
             className={`flex h-10 items-center justify-center gap-2 border px-3 font-mono text-[9px] uppercase tracking-[0.12em] transition active:scale-[0.98] sm:text-[10px] ${
               openList === "interested"
-                ? "border-white bg-white text-black"
-                : "border-white/25 bg-black/50 text-white backdrop-blur-md hover:border-[#c58aff]"
+                ? "border-silver bg-surface text-ink"
+                : "border-line bg-surface text-ink hover:border-silver"
             }`}
           >
             <Heart size={13} fill={userStatus === "interested" ? "currentColor" : "none"} />
@@ -79,23 +79,25 @@ export default function EventCard({ event }) {
             onClick={() => openAttendees("going")}
             aria-expanded={openList === "going"}
             className={`flex h-10 items-center justify-center gap-2 border px-3 font-mono text-[9px] uppercase tracking-[0.12em] transition active:scale-[0.98] sm:text-[10px] ${
-              openList === "going"
-                ? "border-[#c58aff] bg-[#a95bf4] text-black"
-                : "border-white/25 bg-black/50 text-white backdrop-blur-md hover:border-[#c58aff]"
+              userStatus === "going"
+                ? "border-wine bg-wine text-on-wine hover:border-wine-hover hover:bg-wine-hover"
+                : openList === "going"
+                  ? "border-silver bg-surface text-ink"
+                  : "border-line bg-surface text-ink hover:border-silver"
             }`}
           >
             <CheckCircle2 size={13} />
             Going · {going.length + (userStatus === "going" ? 1 : 0)}
           </button>
         </div>
-        {(event.uploaded || event.venueConfirmed) && <div className="mt-3 flex items-center justify-between gap-3 text-[10px]"><span className={event.venueConfirmed ? "text-[#d9b7ff]" : "text-zinc-500"}>{event.venueConfirmed ? "Venue Confirmed" : "Venue confirmation pending"}</span><ReportDialog event={event} /></div>}
+        {(event.uploaded || event.venueConfirmed) && <div className="mt-3 flex items-center justify-between gap-3 text-[10px]"><span className={event.venueConfirmed ? "text-silver" : "text-muted"}>{event.venueConfirmed ? "Venue Confirmed" : "Venue confirmation pending"}</span><ReportDialog event={event} /></div>}
       </div>
 
       {openList && (
-        <div className="absolute inset-0 z-20 flex flex-col bg-zinc-950/98 p-5 text-white sm:p-6">
+        <div className="absolute inset-0 z-20 flex flex-col bg-surface/98 p-5 text-ink sm:p-6">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <p className="font-mono text-[9px] uppercase tracking-[0.16em] text-[#c58aff]">
+              <p className="font-mono text-[9px] uppercase tracking-[0.16em] text-silver">
                 {openList === "going" ? "Paid attendees" : "People interested"}
               </p>
               <h4 className="mt-2 text-xl font-semibold tracking-[-0.03em]">
@@ -106,7 +108,7 @@ export default function EventCard({ event }) {
               type="button"
               onClick={() => setOpenList(null)}
               aria-label="Close attendee list"
-              className="flex h-9 w-9 shrink-0 items-center justify-center border border-white/20 text-zinc-300 transition hover:border-white/60 hover:text-white active:scale-95"
+              className="flex h-9 w-9 shrink-0 items-center justify-center border border-line text-ink transition hover:border-silver hover:text-ink active:scale-95"
             >
               <X size={16} />
             </button>
@@ -114,13 +116,13 @@ export default function EventCard({ event }) {
 
           <div className="mt-5 min-h-0 flex-1 overflow-y-auto">
             {peopleLoading ? (
-              <p className="py-8 text-sm text-zinc-500">Loading people…</p>
+              <p className="py-8 text-sm text-muted">Loading people…</p>
             ) : visiblePeople.length ? (
               <div className="space-y-2">
                 {visiblePeople.map((person) => (
                   <div
                     key={person.id}
-                    className="flex items-center gap-3 bg-white/[0.055] p-2.5"
+                    className="flex items-center gap-3 bg-surface p-2.5"
                   >
                     <Image
                       src={person.image}
@@ -131,13 +133,13 @@ export default function EventCard({ event }) {
                     />
                     <div className="min-w-0">
                       <p className="truncate text-sm font-semibold">{person.name}, {person.age}</p>
-                      <p className="mt-0.5 truncate text-[11px] text-zinc-500">{person.music.slice(0, 2).join(" · ")}</p>
+                      <p className="mt-0.5 truncate text-[11px] text-muted">{person.music.slice(0, 2).join(" · ")}</p>
                     </div>
                   </div>
                 ))}
               </div>
             ) : (
-              <div className="flex h-full min-h-16 items-center gap-3 text-sm text-zinc-500">
+              <div className="flex h-full min-h-16 items-center gap-3 text-sm text-muted">
                 <UserRound size={18} /> Be the first in this list.
               </div>
             )}
@@ -149,8 +151,8 @@ export default function EventCard({ event }) {
             onClick={() => setEventStatus(event.id, openList)}
             className={`mt-4 h-10 w-full px-4 text-xs font-semibold transition active:scale-[0.98] ${
               userStatus === openList
-                ? "border border-[#c58aff] bg-transparent text-[#d9b5ff]"
-                : "bg-white text-black hover:bg-[#c58aff]"
+                ? "border border-silver bg-transparent text-silver"
+                : "border border-line bg-surface text-ink hover:border-silver"
             } disabled:cursor-default disabled:opacity-70`}
           >
             {saving

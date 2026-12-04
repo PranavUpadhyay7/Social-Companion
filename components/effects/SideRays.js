@@ -26,10 +26,12 @@ const originToFlip = (origin) => {
   }
 };
 
+const RENDER_SCALE = 0.5;
+
 const SideRays = ({
   speed = 2.5,
-  rayColor1 = "#EAB308",
-  rayColor2 = "#96c8ff",
+  rayColor1 = "#ffffff",
+  rayColor2 = "#b8c4d6",
   intensity = 2,
   spread = 2,
   origin = "top-right",
@@ -37,6 +39,7 @@ const SideRays = ({
   saturation = 1.5,
   blend = 0.75,
   falloff = 1.6,
+  thin = 1,
   opacity = 1.0,
   className = "",
 }) => {
@@ -85,8 +88,10 @@ const SideRays = ({
 
       if (!containerRef.current) return;
 
+      // Soft rays look identical at half resolution and cost ~4x less GPU
+      // time per frame; the browser upscales the canvas.
       const renderer = new Renderer({
-        dpr: 1,
+        dpr: RENDER_SCALE,
         alpha: true,
       });
       rendererRef.current = renderer;
@@ -121,6 +126,7 @@ uniform float iTilt;
 uniform float iSaturation;
 uniform float iBlend;
 uniform float iFalloff;
+uniform float iThin;
 uniform float iOpacity;
 
 float rayStrength(vec2 raySource, vec2 rayRefDirection, vec2 coord, float seedA, float seedB, float speed) {
@@ -151,8 +157,8 @@ void main() {
   vec2 rayRefDir1 = normalize(vec2(cos(0.785398 + halfSpread), sin(0.785398 + halfSpread)));
   vec2 rayRefDir2 = normalize(vec2(cos(0.785398 - halfSpread), sin(0.785398 - halfSpread)));
 
-  vec4 rays1 = vec4(iRayColor1, 1.0) * rayStrength(rayPos, rayRefDir1, tiltedCoord, 36.2214, 21.11349, iSpeed);
-  vec4 rays2 = vec4(iRayColor2, 1.0) * rayStrength(rayPos, rayRefDir2, tiltedCoord, 22.3991, 18.0234, iSpeed * 0.2);
+  vec4 rays1 = vec4(iRayColor1, 1.0) * rayStrength(rayPos, rayRefDir1, tiltedCoord, 36.2214 * iThin, 21.11349 * iThin, iSpeed);
+  vec4 rays2 = vec4(iRayColor2, 1.0) * rayStrength(rayPos, rayRefDir2, tiltedCoord, 22.3991 * iThin, 18.0234 * iThin, iSpeed * 0.2);
 
   vec4 color = rays1 * (1.0 - iBlend) * 0.9 + rays2 * iBlend * 0.9;
 
@@ -182,6 +188,7 @@ void main() {
         iSaturation: { value: saturation },
         iBlend: { value: blend },
         iFalloff: { value: falloff },
+        iThin: { value: thin },
         iOpacity: { value: opacity },
       };
       uniformsRef.current = uniforms;
@@ -197,7 +204,7 @@ void main() {
 
       const updateSize = () => {
         if (!containerRef.current || !renderer) return;
-        renderer.dpr = 1;
+        renderer.dpr = RENDER_SCALE;
         const { clientWidth: w, clientHeight: h } = containerRef.current;
         renderer.setSize(w, h);
         uniforms.iResolution.value = [w * renderer.dpr, h * renderer.dpr];
@@ -260,6 +267,7 @@ void main() {
     saturation,
     blend,
     falloff,
+    thin,
     opacity,
   ]);
 
@@ -278,6 +286,7 @@ void main() {
     u.iSaturation.value = saturation;
     u.iBlend.value = blend;
     u.iFalloff.value = falloff;
+    u.iThin.value = thin;
     u.iOpacity.value = opacity;
   }, [
     speed,
@@ -290,6 +299,7 @@ void main() {
     saturation,
     blend,
     falloff,
+    thin,
     opacity,
   ]);
 
