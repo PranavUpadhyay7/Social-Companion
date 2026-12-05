@@ -6,12 +6,14 @@ import { eventCities } from "@/data/events";
 import { useDialog } from "@/lib/useDialog";
 import { NO_FILTERS, toggleChoice } from "@/lib/eventFilters";
 
-function ChoiceGroup({ label, anyLabel, options, selected, onPick, grid = false }) {
+// A fixed two-column grid with room always kept for the tick, so nothing moves
+// or resizes when a choice is switched on or off.
+function ChoiceGroup({ label, anyLabel, options, selected, onPick }) {
   const choices = [{ name: anyLabel, value: null }, ...options.map((name) => ({ name, value: name }))];
   return (
     <div role="group" aria-label={label} className="mb-11 last:mb-0">
       <p className="mb-4 font-mono text-[10px] uppercase tracking-[0.2em] text-silver">{label}</p>
-      <div className={grid ? "grid grid-cols-2 gap-2" : "flex flex-wrap gap-2"}>
+      <div className="grid grid-cols-2 gap-2">
         {choices.map(({ name, value }) => {
           const active = value ? selected.includes(value) : !selected.length;
           return (
@@ -20,12 +22,12 @@ function ChoiceGroup({ label, anyLabel, options, selected, onPick, grid = false 
               type="button"
               aria-pressed={active}
               onClick={() => onPick(value)}
-              className={`flex min-h-11 items-center justify-between gap-2 rounded-md border px-4 py-2.5 text-left font-mono text-[11px] uppercase tracking-[0.1em] transition ${
+              className={`flex min-h-11 items-center justify-between gap-2 rounded-md border px-3 py-2.5 text-left font-mono text-[11px] uppercase tracking-[0.1em] transition sm:px-4 ${value ? "" : "col-span-2"} ${
                 active ? "border-silver bg-silver text-bg" : "border-line text-muted hover:border-silver/60 hover:text-ink"
               }`}
             >
               {name}
-              {active && value && <Check size={13} aria-hidden="true" className="shrink-0" />}
+              <Check size={13} aria-hidden="true" className={`shrink-0 ${active && value ? "" : "invisible"}`} />
             </button>
           );
         })}
@@ -102,7 +104,7 @@ export default function FilterDrawer({
         {/* BODY */}
         <div className="flex-1 overflow-y-auto px-5 py-7 sm:px-7 sm:py-8">
           <p className="mb-8 text-[13px] leading-6 text-muted">Pick as many as you like.</p>
-          <ChoiceGroup label="City" anyLabel="All Cities" options={eventCities} selected={draftFilters.city} onPick={(value) => updateFilter("city", value)} grid />
+          <ChoiceGroup label="City" anyLabel="All Cities" options={eventCities} selected={draftFilters.city} onPick={(value) => updateFilter("city", value)} />
           <ChoiceGroup label="Date" anyLabel="Anytime" options={dateOptions} selected={draftFilters.date} onPick={(value) => updateFilter("date", value)} />
           <ChoiceGroup label="Price" anyLabel="Any Price" options={priceOptions} selected={draftFilters.price} onPick={(value) => updateFilter("price", value)} />
         </div>

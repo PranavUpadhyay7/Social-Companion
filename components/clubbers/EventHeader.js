@@ -1,0 +1,121 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
+
+export const TAB_LABELS = { same: "Same party", interests: "Interests", city: "City" };
+
+export function Flyer({ src }) {
+  return (
+    <span className="cl-flyer">
+      <Image src={src} alt="" fill sizes="44px" unoptimized={src.startsWith("/api/")} />
+    </span>
+  );
+}
+
+// The selected night. Pressing it lists my other upcoming nights.
+function EventChip({ events, selected, onSelect }) {
+  const [open, setOpen] = useState(false);
+  const wrap = useRef(null);
+  const trigger = useRef(null);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const outside = (event) => !wrap.current?.contains(event.target) && setOpen(false);
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("focusin", outside);
+    return () => {
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("focusin", outside);
+    };
+  }, [open]);
+
+  const close = (event) => {
+    if (event.key !== "Escape" || !open) return;
+    event.stopPropagation();
+    setOpen(false);
+    trigger.current?.focus();
+  };
+
+  return (
+    <div className="cl-chipwrap" ref={wrap} onKeyDown={close}>
+      <div className="cl-chip">
+        <Flyer src={selected.image} />
+        <div className="cl-chiptext">
+          <h1>{selected.name}</h1>
+          <div className="cl-chipmeta">
+            <span className="cl-num">{selected.dateLabel} · {selected.time}</span> ·{" "}
+            <span className="cl-venue-full">{selected.venue}</span>
+            <span className="cl-venue-short">{selected.venueShort}</span>
+          </div>
+        </div>
+        <span className={selected.status === "going" ? "cl-badge" : "cl-badge-quiet"}>{selected.status === "going" ? "Going" : "Interested"}</span>
+        {events.length > 1 && (
+          <button ref={trigger} type="button" className="cl-chipbutton" aria-expanded={open} aria-label={`Switch party. Showing ${selected.name}`} onClick={() => setOpen((value) => !value)} />
+        )}
+      </div>
+      {open && (
+        <div className="cl-menu">
+          {events.map((event) => (
+            <button
+              key={event.id}
+              type="button"
+              aria-current={event.id === selected.id ? "true" : undefined}
+              onClick={() => {
+                setOpen(false);
+                trigger.current?.focus();
+                if (event.id !== selected.id) onSelect(event.id);
+              }}
+            >
+              <span>
+                {event.name}
+                <span className="cl-num block text-xs text-muted">{event.dateLabel} · {event.time}</span>
+              </span>
+              <span className={event.status === "going" ? "cl-badge" : "cl-badge-quiet"}>{event.status === "going" ? "Going" : "Interested"}</span>
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default function EventHeader({ events, selected, onSelect, tab, counts, onTab, loading }) {
+  // Left and right arrows move between tabs, as tab lists do.
+  const moveTab = (event) => {
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+    event.preventDefault();
+    event.stopPropagation();
+    const ids = Object.keys(TAB_LABELS);
+    const next = ids[(ids.indexOf(tab) + (event.key === "ArrowRight" ? 1 : ids.length - 1)) % ids.length];
+    onTab(next);
+    event.currentTarget.querySelector(`[data-tab="${next}"]`)?.focus();
+  };
+
+  return (
+    <header className="cl-header">
+      {selected ? (
+        <EventChip events={events} selected={selected} onSelect={onSelect} />
+      ) : loading ? (
+        <span className="cl-pulse h-[54px] w-full rounded-[14px] bg-surface md:w-72 min-[1440px]:h-[69px]" />
+      ) : (
+        <h1 className="text-2xl font-medium tracking-[-0.03em]">Clubbers</h1>
+      )}
+      {loading ? (
+        <div aria-hidden="true" className="cl-tabs">
+          <span className="cl-pulse h-[34px] w-[130px] flex-1 rounded-full bg-line md:flex-none" />
+          <span className="cl-pulse h-[34px] w-[108px] flex-1 rounded-full bg-tab-hover md:flex-none" />
+          <span className="cl-pulse h-[34px] w-[80px] flex-1 rounded-full bg-tab-hover md:flex-none" />
+        </div>
+      ) : selected ? (
+        <div role="tablist" aria-label="Who to show" className="cl-tabs" onKeyDown={moveTab}>
+          {Object.entries(TAB_LABELS).map(([id, label]) => (
+            <button key={id} type="button" role="tab" data-tab={id} className="cl-tab" aria-selected={tab === id} tabIndex={tab === id ? 0 : -1} onClick={() => onTab(id)}>
+              {label} <span className="cl-num">{counts[id]}</span>
+            </button>
+          ))}
+        </div>
+      ) : null}
+    </header>
+  );
+}

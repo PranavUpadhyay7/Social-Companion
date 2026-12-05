@@ -1,247 +1,226 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { Heart, RotateCcw, Users, X } from "lucide-react";
-import { events } from "@/data/events";
-import { useEventActivity } from "@/components/social/EventActivityProvider";
-import ClubberCard from "./ClubberCard";
+import { todayISO } from "@/lib/eventDates";
+import ClubberCard, { PersonPhoto } from "./ClubberCard";
 import ClubberProfileModal from "./ClubberProfileModal";
+import EventHeader, { TAB_LABELS } from "./EventHeader";
 import MatchModal from "./MatchModal";
+import { Actions, EmptyStage, KeyHints, LoadingStage, MessageStage } from "./StageStates";
 
-export default function SwipeDeck({ onMatch, onPass, onMatchChat }) {
-  const { activity } = useEventActivity();
-  const [availableClubbers, setAvailableClubbers] = useState([]);
-  const [index, setIndex] = useState(0);
-  const [direction, setDirection] = useState(1);
-  const [lastIndex, setLastIndex] = useState(null);
+const emptyDeck = () => ({ queue: [], seen: [] });
+const toDecks = (decks) => Object.fromEntries(["same", "interests", "city"].map((id) => [id, { queue: decks?.[id] || [], seen: [] }]));
+
+// Moves one person between "still to see" and "already swiped".
+function move(decks, tab, id, from, to) {
+  const deck = decks[tab] || emptyDeck();
+  const person = deck[from].find((item) => item.id === id);
+  if (!person) return decks;
+  const rest = deck[from].filter((item) => item.id !== id);
+  const target = to === "queue" ? [person, ...deck[to]] : [...deck[to], person];
+  return { ...decks, [tab]: { ...deck, [from]: rest, [to]: target } };
+}
+
+export default function SwipeDeck({ active, onSwipeSave, onUndoSave, onMessage }) {
+  const [data, setData] = useState(null);
+  const [decks, setDecks] = useState(() => toDecks());
+  const [tab, setTab] = useState("same");
+  const [history, setHistory] = useState([]);
+  const [status, setStatus] = useState("loading");
+  const [error, setError] = useState("");
   const [match, setMatch] = useState(null);
-  const [viewingProfile, setViewingProfile] = useState(null);
+  const [viewing, setViewing] = useState(null);
+  const [direction, setDirection] = useState(1);
   const reducedMotion = useReducedMotion();
+  const stageRef = useRef(null);
+  const request = useRef(0);
+  const eventRef = useRef(null);
+  // Saves run one after another, so an undo can never overtake its swipe.
+  const saving = useRef(Promise.resolve());
 
-  const loadClubbers = useCallback(async () => {
+  const load = useCallback(async (eventId = eventRef.current) => {
+    const mine = ++request.current;
+    setStatus("loading");
     try {
-      const response = await fetch("/api/clubbers/discover", {
-        cache: "no-store",
-      });
+      await saving.current;
+      const response = await fetch(`/api/clubbers/discover${eventId ? `?eventId=${eventId}` : ""}`, { cache: "no-store" });
       const payload = await response.json();
-      if (!response.ok) return;
-      setAvailableClubbers(payload.clubbers || []);
-      setIndex(0);
-      setLastIndex(null);
-    } catch {
-      setAvailableClubbers([]);
+      if (!response.ok) throw new Error(payload.error);
+      if (mine !== request.current) return;
+      eventRef.current = payload.selectedEventId;
+      setData(payload);
+      setDecks(toDecks(payload.decks));
+      setHistory([]);
+      setStatus("ready");
+    } catch (failure) {
+      if (mine !== request.current) return;
+      setError(failure.message || "Clubber profiles could not be loaded.");
+      setStatus("failed");
     }
   }, []);
 
   useEffect(() => {
-    loadClubbers();
-    window.addEventListener("scenemates:matches-updated", loadClubbers);
-    return () =>
-      window.removeEventListener("scenemates:matches-updated", loadClubbers);
-  }, [loadClubbers]);
+    load();
+    const refresh = () => load();
+    window.addEventListener("scenemates:matches-updated", refresh);
+    return () => window.removeEventListener("scenemates:matches-updated", refresh);
+  }, [load]);
 
-  const orderedClubbers = useMemo(() => {
-    const eventLookup = new Map(events.map((event) => [event.id, event]));
-
-    return availableClubbers
-      .map((clubber) => {
-        const sharedEvents = (clubber.events || []).filter(
-          (entry) => activity[entry.eventId],
-        );
-        const strongestSharedEvent =
-          sharedEvents.find((entry) => entry.status === "going") ||
-          sharedEvents.find((entry) => entry.status === "interested");
-        const sharedEvent = strongestSharedEvent
-          ? eventLookup.get(strongestSharedEvent.eventId)
-          : null;
-
-        return {
-          ...clubber,
-          sharedEvent: sharedEvent?.shortTitle || sharedEvent?.title || null,
-          sharedEventDate: sharedEvent?.date || null,
-          sharedStatus: strongestSharedEvent?.status || null,
-        };
-      })
-      .sort((a, b) => {
-        const priority = { going: 0, interested: 1 };
-        const statusDifference =
-          (priority[a.sharedStatus] ?? 2) - (priority[b.sharedStatus] ?? 2);
-        return statusDifference || b.compatibility - a.compatibility;
-      });
-  }, [activity, availableClubbers]);
-  const current = orderedClubbers[index];
-
-  const swipe = useCallback(
-    async (nextDirection) => {
-      if (!current || match || viewingProfile) return;
-      setDirection(nextDirection);
-      setLastIndex(index);
-      setIndex((value) => value + 1);
-      if (nextDirection > 0) {
-        const conversation = await onMatch?.(current);
-        if (conversation) setMatch(current);
-      } else {
-        await onPass?.(current);
-      }
-    },
-    [current, index, match, onMatch, onPass, viewingProfile],
-  );
+  // Keyboard swiping works as soon as the page is ready.
+  useEffect(() => {
+    if (status === "ready" && active && document.activeElement === document.body) stageRef.current?.focus({ preventScroll: true });
+  }, [status, active]);
 
   useEffect(() => {
-    const handleKeyDown = (event) => {
-      if (event.key === "Escape" && match) setMatch(null);
-      if (event.key === "Escape" && viewingProfile) setViewingProfile(null);
-      if (match || viewingProfile) return;
-      if (event.key === "ArrowLeft") swipe(-1);
-      if (event.key === "ArrowRight") swipe(1);
-    };
+    if (!error) return undefined;
+    const timer = setTimeout(() => setError(""), 6000);
+    return () => clearTimeout(timer);
+  }, [error]);
 
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [match, swipe, viewingProfile]);
+  // Leaving Discover through the rail closes an open profile.
+  useEffect(() => {
+    if (!active) setViewing(null);
+  }, [active]);
+
+  const found = data?.events.find((event) => event.id === data.selectedEventId);
+  const selected = found ? { ...found, isTonight: found.dateISO === todayISO() } : null;
+  const deck = decks[tab];
+  const current = deck.queue[0];
+  const counts = Object.fromEntries(Object.entries(decks).map(([id, item]) => [id, item.queue.length]));
+  const ready = status === "ready";
+
+  const swipe = useCallback(
+    (way, person = current, from = tab) => {
+      if (!ready || !person || match) return;
+      const id = person.id;
+      setDirection(way);
+      setViewing(null);
+      setDecks((value) => move(value, from, id, "queue", "seen"));
+      setHistory((value) => [...value, { tab: from, id }]);
+      saving.current = saving.current.then(async () => {
+        const result = await onSwipeSave(person, way > 0 ? "like" : "pass", selected?.name);
+        if (!result.ok) {
+          // The save failed: put the card back.
+          setDecks((value) => move(value, from, id, "seen", "queue"));
+          setHistory((value) => value.filter((item) => item.id !== id));
+          setError(result.error);
+        } else if (result.conversation) {
+          setHistory((value) => value.filter((item) => item.id !== id));
+          setMatch({ person, conversation: result.conversation });
+        }
+      });
+    },
+    [current, match, onSwipeSave, ready, selected?.name, tab],
+  );
 
   const undo = () => {
-    if (lastIndex === null || match) return;
-    setIndex(lastIndex);
-    setLastIndex(null);
+    const last = history.at(-1);
+    if (!ready || !last || match) return;
+    setTab(last.tab);
+    setDecks((value) => move(value, last.tab, last.id, "seen", "queue"));
+    setHistory((value) => value.slice(0, -1));
+    saving.current = saving.current.then(async () => {
+      const result = await onUndoSave(last.id);
+      if (!result.ok) {
+        setDecks((value) => move(value, last.tab, last.id, "queue", "seen"));
+        setError(result.error);
+      }
+    });
   };
 
-  const restart = () => {
-    setIndex(0);
-    setLastIndex(null);
-    setMatch(null);
+  const block = async (person) => {
+    const response = await fetch("/api/blocks", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ profileId: person.id }) });
+    if (!response.ok) {
+      setError("That profile could not be blocked.");
+      return;
+    }
+    setViewing(null);
+    await load();
   };
 
-  const blockProfile = async (clubber) => {
-    const response = await fetch("/api/blocks", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ profileId: clubber.id }) });
-    if (!response.ok) return;
-    setViewingProfile(null);
-    await loadClubbers();
+  // Arrow keys swipe, but only while focus is on the stage itself.
+  const onKeyDown = (event) => {
+    if (event.repeat || event.altKey || event.ctrlKey || event.metaKey || viewing || match) return;
+    if (event.target.closest("input, textarea, select, [role='tablist'], [role='dialog'], .cl-menu")) return;
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+    event.preventDefault();
+    swipe(event.key === "ArrowRight" ? 1 : -1);
   };
+
+  const buttons = <Actions onUndo={undo} onPass={() => swipe(-1)} onVibe={() => swipe(1)} canUndo={history.length > 0} disabled={!current} />;
 
   return (
-    <>
-      <div className="flex w-full justify-center">
-        <section aria-label="Clubber profiles" className="mx-auto w-full max-w-[470px]">
-          <div className="mb-5 flex items-end justify-between px-1">
-            <div>
-              <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-silver xl:hidden">
-                Clubbers
-              </p>
-              <p className="mt-2 text-sm text-muted">
-                {current ? `${orderedClubbers.length - index} people nearby` : "You're all caught up"}
-              </p>
-            </div>
-            <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
-              {String(Math.min(index + 1, orderedClubbers.length)).padStart(2, "0")} / {String(orderedClubbers.length).padStart(2, "0")}
-            </p>
-          </div>
+    <main ref={stageRef} tabIndex={0} className="cl-main" inert={!active} aria-busy={status === "loading"} aria-label="Clubbers. Left arrow to pass, right arrow to vibe, Escape to close." onKeyDown={onKeyDown}>
+      <EventHeader
+        events={data?.events || []}
+        selected={selected}
+        onSelect={(id) => load(id)}
+        tab={tab}
+        counts={counts}
+        onTab={setTab}
+        loading={status === "loading"}
+      />
 
-          <div className="relative aspect-[4/5.65] w-full">
-            {orderedClubbers[index + 2] && (
-              <div className="absolute inset-x-6 inset-y-3 rounded-[22px] bg-surface opacity-45" />
-            )}
-            {orderedClubbers[index + 1] && (
-              <div className="absolute inset-x-3 inset-y-1.5 rounded-[22px] bg-line opacity-75" />
-            )}
-
-            <AnimatePresence custom={direction} mode="popLayout">
-              {current ? (
-                <motion.div
-                  key={current.id}
-                  custom={direction}
-                  exit={
-                    reducedMotion
-                      ? { opacity: 0 }
-                      : {
-                          x: direction * 650,
-                          rotate: direction * 13,
-                          opacity: 0,
-                        }
-                  }
-                  transition={{ duration: reducedMotion ? 0.12 : 0.32 }}
-                  className="absolute inset-0"
-                >
-                  <ClubberCard
-                    clubber={current}
-                    onSwipe={swipe}
-                    onViewProfile={setViewingProfile}
-                    reducedMotion={reducedMotion}
-                  />
-                </motion.div>
-              ) : (
-                <motion.div
-                  key="complete"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  className="absolute inset-0 flex flex-col items-center justify-center rounded-[22px] border border-line bg-surface px-8 text-center"
-                >
-                  <Users size={30} className="text-silver" />
-                  <h2 className="mt-6 text-4xl font-medium tracking-[-0.05em] text-ink">
-                    You&apos;re caught up.
-                  </h2>
-                  <p className="mt-4 max-w-[34ch] text-sm leading-6 text-muted">
-                    New people appear as they show interest in your events.
-                  </p>
-                  <button
-                    type="button"
-                    onClick={restart}
-                    className="mt-7 flex items-center gap-2 rounded-full border border-line bg-surface px-6 py-3 text-sm font-semibold text-ink transition hover:border-silver active:scale-[0.98]"
+      {status === "loading" ? (
+        <LoadingStage eventName={selected?.name} />
+      ) : status === "failed" ? (
+        <MessageStage title="People couldn't be loaded" text="Check your connection and try again." action={{ label: "Try again", run: () => load() }} />
+      ) : !selected ? (
+        <MessageStage title="Pick a party first" text="Mark a party as Interested, or get on its guest list, and the people connected to it show up here." action={{ label: "Browse events", href: "/events" }} />
+      ) : !current ? (
+        <EmptyStage tab={tab} event={selected} counts={counts} seen={deck.seen} onTab={setTab} canUndo={history.length > 0} onUndo={undo} />
+      ) : (
+        <>
+          <div className="cl-stage">
+            <section aria-label="Cards" className="cl-cards">
+              <div className="cl-peek" aria-hidden="true">{deck.seen.length > 0 && <PersonPhoto src={deck.seen.at(-1).image} sizes="258px" />}</div>
+              <div className="cl-slot">
+                <AnimatePresence initial={false} custom={direction}>
+                  <motion.div
+                    key={`${tab}-${current.id}`}
+                    className="absolute inset-0"
+                    custom={direction}
+                    variants={{ enter: { opacity: 0 }, show: { opacity: 1, x: 0 }, leave: (way) => (reducedMotion ? { opacity: 0 } : { opacity: 0, x: way * 220 }) }}
+                    initial="enter"
+                    animate="show"
+                    exit="leave"
+                    transition={{ duration: reducedMotion ? 0 : 0.25, ease: "easeOut" }}
                   >
-                    <RotateCcw size={16} /> Start again
-                  </button>
-                </motion.div>
-              )}
-            </AnimatePresence>
+                    <ClubberCard person={current} onSwipe={swipe} onOpen={setViewing} reducedMotion={reducedMotion} />
+                  </motion.div>
+                </AnimatePresence>
+              </div>
+              <div className="cl-peek" aria-hidden="true">{deck.queue[1] && <PersonPhoto src={deck.queue[1].image} sizes="258px" />}</div>
+            </section>
+            <div className="cl-actions">{buttons}</div>
           </div>
+          <KeyHints />
+        </>
+      )}
 
-          <div className="mt-6 flex items-center justify-center gap-4">
-            <button
-              type="button"
-              aria-label="Undo last swipe"
-              onClick={undo}
-              disabled={lastIndex === null || Boolean(match)}
-              className="flex h-12 w-12 items-center justify-center rounded-full border border-line text-muted transition hover:border-silver hover:text-ink active:scale-95 disabled:cursor-not-allowed disabled:opacity-25"
-            >
-              <RotateCcw size={17} />
-            </button>
-            <button
-              type="button"
-              aria-label="Pass on this profile"
-              onClick={() => swipe(-1)}
-              disabled={!current || Boolean(match)}
-              className="flex h-16 w-16 items-center justify-center rounded-full border border-line bg-surface text-ink shadow-[0_14px_40px_rgba(0,0,0,0.4)] transition hover:border-silver hover:scale-105 active:scale-95 disabled:opacity-30"
-            >
-              <X size={25} strokeWidth={2.4} />
-            </button>
-            <button
-              type="button"
-              aria-label="Like this profile"
-              onClick={() => swipe(1)}
-              disabled={!current || Boolean(match)}
-              className="flex h-16 w-16 items-center justify-center rounded-full border border-line bg-surface text-ink shadow-[0_14px_45px_rgba(0,0,0,0.35)] transition hover:border-silver hover:scale-105 active:scale-95 disabled:opacity-30"
-            >
-              <Heart size={24} fill="currentColor" strokeWidth={1.8} />
-            </button>
-          </div>
-        </section>
+      {error && status === "ready" && <p role="alert" className="cl-toast">{error}</p>}
 
-      </div>
-
-      <MatchModal
-        clubber={match}
-        onClose={() => setMatch(null)}
-        onStartChat={(clubber) => {
-          onMatchChat?.(clubber);
-          setMatch(null);
-        }}
-      />
       <ClubberProfileModal
-        clubber={viewingProfile}
-        onClose={() => setViewingProfile(null)}
-        onBlock={blockProfile}
+        person={viewing}
+        event={selected}
+        position={{ at: deck.seen.length + 1, of: deck.seen.length + deck.queue.length, tab: TAB_LABELS[tab] }}
+        onClose={() => setViewing(null)}
+        onBlock={block}
+        onSwipe={(way) => swipe(way, viewing)}
       />
-    </>
+      {match && (
+        <MatchModal
+          person={match.person}
+          event={selected}
+          viewerImage={data?.viewer.image}
+          onClose={() => setMatch(null)}
+          onMessage={() => {
+            setMatch(null);
+            onMessage(match.conversation.id);
+          }}
+        />
+      )}
+    </main>
   );
 }

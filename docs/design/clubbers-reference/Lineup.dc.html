@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SceneMates · City lineup</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0a0c0f}
+*{box-sizing:border-box}
+a{color:#b8c4d6}a:hover{color:#eceff3}
+.sm button{font-family:inherit;cursor:pointer}
+.sm .b-vibe:hover{background:#A92E43 !important}
+.sm .b-ghost:hover{background:#1a2027 !important}
+.sm .row:hover{background:#161b21 !important}
+.sm button:focus-visible,.sm a:focus-visible{outline:2px solid #b8c4d6;outline-offset:3px}
+</style>
+</helmet>
+<div class="sm" style="min-height: 900px; width: 100%; display: flex; background: #0a0c0f; color: #eceff3; font-family: 'Geist', ui-sans-serif, system-ui, sans-serif">
+
+<nav aria-label="Main" style="width: 88px; flex: none; border-right: 1px solid #232a33; display: flex; flex-direction: column; align-items: center; padding: 24px 0; gap: 6px">
+<div aria-label="SceneMates" style="width: 40px; height: 40px; border: 1px solid #232a33; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 13px; letter-spacing: -0.03em; margin-bottom: 28px">SM</div>
+<a href="#" aria-current="page" style="width: 68px; padding: 10px 0; border-radius: 14px; background: #12161b; border: 1px solid #232a33; display: flex; flex-direction: column; align-items: center; gap: 6px; color: #eceff3; text-decoration: none; font-size: 12px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M15.5 8.5l-2 5-5 2 2-5z"></path></svg>Discover</a>
+<a href="#" style="width: 68px; padding: 10px 0; display: flex; flex-direction: column; align-items: center; gap: 6px; color: #8c96a3; text-decoration: none; font-size: 12px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"></path></svg>Chats</a>
+<a href="#" style="width: 68px; padding: 10px 0; display: flex; flex-direction: column; align-items: center; gap: 6px; color: #8c96a3; text-decoration: none; font-size: 12px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"></path></svg>Vibes</a>
+<a href="#" style="width: 68px; padding: 10px 0; display: flex; flex-direction: column; align-items: center; gap: 6px; color: #8c96a3; text-decoration: none; font-size: 12px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"></path></svg>Profile</a>
+</nav>
+
+<div style="flex: 1; min-width: 0; display: flex; flex-wrap: wrap">
+<section aria-label="Tonight in Dehradun" style="flex: 1 1 560px; min-width: 0; padding: 32px 40px; display: flex; flex-direction: column; gap: 22px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<div style="font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: #8c96a3">Tonight · <span style="font-family: 'Geist Mono', ui-monospace, monospace">SAT 05 DEC</span></div>
+<h1 style="margin: 0; font-size: 44px; font-weight: 500; letter-spacing: -0.04em; line-height: 1">Dehradun lineup</h1>
+<p style="margin: 0; font-size: 14px; color: #8c96a3">Pick a party to see who's going. <span style="font-family: 'Geist Mono', ui-monospace, monospace; color: #b8c4d6">42</span> people are out tonight.</p>
+</div>
+<div role="listbox" aria-label="Parties" style="display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{ parties }}" as="p" hint-placeholder-count="5">
+<button role="option" aria-selected="{{ p.sel }}" class="row" onClick="{{ p.pick }}" style="display: flex; align-items: center; gap: 18px; padding: 10px 18px 10px 10px; border-radius: 16px; border: 1px solid {{ p.border }}; background: {{ p.bg }}; color: #eceff3; text-align: left">
+<img src="{{ p.img }}" alt="" style="width: 56px; height: 70px; object-fit: cover; border-radius: 10px; display: block; flex: none">
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px">
+<span style="font-size: 17px; font-weight: 500; letter-spacing: -0.02em">{{ p.name }}</span>
+<span style="font-size: 13px; color: #8c96a3"><span style="font-family: 'Geist Mono', ui-monospace, monospace; color: #b8c4d6">{{ p.time }}</span> · {{ p.venue }}</span>
+</span>
+<span aria-hidden="true" style="display: flex">
+<sc-for list="{{ p.stack }}" as="s" hint-placeholder-count="4"><span style="display: block; width: 27px; height: 36px; border-radius: 7px; overflow: hidden; border: 2px solid #0a0c0f; margin-left: -8px"><img src="{{ s }}" alt="" style="width: 100%; height: 100%; object-fit: cover; display: block"></span></sc-for>
+</span>
+<span style="width: 88px; text-align: right; font-size: 13px; color: #b8c4d6"><span style="font-family: 'Geist Mono', ui-monospace, monospace; color: #eceff3">{{ p.count }}</span> going</span>
+<sc-if value="{{ p.mine }}" hint-placeholder-val="{{ false }}"><span style="background: #C2384F; color: #FFFFFF; font-size: 12px; font-weight: 500; padding: 3px 9px; border-radius: 999px">Going</span></sc-if>
+</button>
+</sc-for>
+</div>
+</section>
+
+<aside aria-label="Who's going" style="flex: 0 0 500px; border-left: 1px solid #232a33; padding: 32px 40px; display: flex; flex-direction: column; align-items: center; gap: 18px">
+<div style="align-self: stretch; display: flex; justify-content: space-between; font-size: 13px; color: #8c96a3"><span>Going to <span style="color: #eceff3">{{ selName }}</span></span><span style="font-family: 'Geist Mono', ui-monospace, monospace">1 / {{ selCount }}</span></div>
+<article aria-label="{{ card.label }}" style="position: relative; width: 420px; height: 560px; border-radius: 22px; overflow: hidden; border: 1px solid #232a33; background: #12161b">
+<img src="{{ card.img }}" alt="{{ card.alt }}" style="width: 100%; height: 100%; object-fit: cover; object-position: center; display: block">
+<div style="position: absolute; top: 12px; left: 12px; right: 12px; display: flex; gap: 4px"><span style="flex: 1; height: 3px; border-radius: 2px; background: #eceff3"></span><span style="flex: 1; height: 3px; border-radius: 2px; background: rgba(236,239,243,0.32)"></span><span style="flex: 1; height: 3px; border-radius: 2px; background: rgba(236,239,243,0.32)"></span></div>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; padding: 90px 22px 20px; background: linear-gradient(to top, rgba(10,12,15,0.92), rgba(10,12,15,0)); display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; align-items: center; gap: 10px"><h2 style="margin: 0; font-size: 28px; font-weight: 500; letter-spacing: -0.03em">{{ card.name }}, {{ card.age }}</h2>
+<sc-if value="{{ card.both }}" hint-placeholder-val="{{ true }}"><span style="background: #C2384F; color: #FFFFFF; font-size: 12px; font-weight: 500; padding: 4px 10px; border-radius: 999px">Going too</span></sc-if></div>
+<div style="font-size: 13px; color: #b8c4d6">{{ card.area }} · <span style="font-family: 'Geist Mono', ui-monospace, monospace">{{ card.km }} km</span></div>
+<div style="font-size: 14px">{{ card.reason }}</div>
+</div>
+</article>
+<div style="display: flex; gap: 14px">
+<button class="b-ghost" style="height: 54px; padding: 0 28px; border-radius: 999px; border: 1px solid #232a33; background: #12161b; color: #eceff3; font-size: 15px">Pass</button>
+<button class="b-vibe" style="height: 54px; padding: 0 32px; border-radius: 999px; border: 0; background: #C2384F; color: #FFFFFF; font-size: 15px; font-weight: 500">Vibe</button>
+</div>
+</aside>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { sel: 0 }; }
+  renderVals() {
+    const B = 'img/';
+    const P = {
+      ananya: ['Ananya', 24, 'p1.svg', 'Rajpur Road', '2.1'],
+      kabir: ['Kabir', 26, 'p2.svg', 'Jakhan', '3.4'],
+      ishita: ['Ishita', 23, 'p3.svg', 'Dalanwala', '1.2'],
+      rohan: ['Rohan', 25, 'p4.svg', 'Vasant Vihar', '5.8'],
+      meher: ['Meher', 22, 'p5.svg', 'Sahastradhara Road', '6.5'],
+      tanvi: ['Tanvi', 24, 'p7.svg', 'Race Course', '2.9'],
+      zoya: ['Zoya', 26, 'p10.svg', 'Prem Nagar', '7.2'],
+      sanya: ['Sanya', 24, 'p11.svg', 'Kishan Nagar', '4.4'],
+      dev: ['Dev', 28, 'p12.svg', 'Mussoorie Road', '5.1'],
+      naina: ['Naina', 23, 'p9.svg', 'Hathibarkala', '3.0'],
+      vihaan: ['Vihaan', 25, 'p8.svg', 'Clement Town', '9.1']
+    };
+    const parties = [
+      { name: 'Saturday Tribe', venue: 'The Vault, Rajpur Road', time: '22:00', count: 8, img: 'f1.svg', mine: true, ppl: ['ananya', 'kabir', 'ishita', 'rohan'], reason: 'Both going to Saturday Tribe · both like techno' },
+      { name: 'Boiler Room 3.0', venue: 'Hangar 9, Sahastradhara Road', time: '23:00', count: 31, img: 'f2.svg', ppl: ['zoya', 'meher', 'vihaan', 'naina'], reason: 'You’re interested in Boiler Room 3.0 · both like techno' },
+      { name: 'Desi Bass', venue: 'Basement Social, Dalanwala', time: '22:30', count: 19, img: 'f4.svg', ppl: ['sanya', 'tanvi', 'rohan', 'kabir'], reason: 'Going to Desi Bass · 1 mutual vibe: Kabir' },
+      { name: 'Deep Hours', venue: 'Loft 33, Jakhan', time: '22:30', count: 12, img: 'f3.svg', ppl: ['dev', 'naina', 'ishita', 'vihaan'], reason: 'Going to Deep Hours · both like deep house' },
+      { name: 'Sunset Sessions', venue: 'Terrace 21, Malsi', time: '17:00', count: 6, img: 'f5.svg', ppl: ['tanvi', 'zoya', 'meher'], reason: 'Going to Sunset Sessions · same area as you' }
+    ];
+    const s = this.state.sel;
+    const sp = parties[s];
+    const c = P[sp.ppl[0]];
+    return {
+      parties: parties.map((p, i) => ({
+        name: p.name, venue: p.venue, time: p.time, count: p.count, img: B + p.img, mine: !!p.mine,
+        stack: p.ppl.map((k) => B + P[k][2]),
+        sel: i === s, border: i === s ? '#C2384F' : '#232a33', bg: i === s ? '#12161b' : 'transparent',
+        pick: () => this.setState({ sel: i })
+      })),
+      selName: sp.name, selCount: sp.count,
+      card: { name: c[0], age: c[1], img: B + c[2], area: c[3], km: c[4], both: !!sp.mine, reason: sp.reason, alt: 'Placeholder portrait of ' + c[0], label: c[0] + ', ' + c[1] }
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -2,13 +2,12 @@
 
 import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
-import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowLeft, ChevronRight, MessageCircle, Search, Send, X } from "lucide-react";
+import OverlayPortal from "./OverlayPortal";
 
-export default function ChatPanel({ chats, activeChatId, onSelectChat, onSendMessage, isOpen, onOpen, onClose, loading, error, onRetry }) {
+export default function ChatPanel({ chats, activeChatId, threadRequest, onSelectChat, onSendMessage, isOpen, onClose, loading, error, onRetry }) {
   const [mobileThreadOpen, setMobileThreadOpen] = useState(false);
-  const [mounted, setMounted] = useState(false);
   const [query, setQuery] = useState("");
   const [draft, setDraft] = useState("");
   const reducedMotion = useReducedMotion();
@@ -20,7 +19,10 @@ export default function ChatPanel({ chats, activeChatId, onSelectChat, onSendMes
       : chats;
   }, [chats, query]);
 
-  useEffect(() => setMounted(true), []);
+  // Arriving from a match or "Open chat" goes straight to that thread on phones.
+  useEffect(() => {
+    if (threadRequest) setMobileThreadOpen(true);
+  }, [threadRequest]);
 
   useEffect(() => {
     if (!isOpen) return undefined;
@@ -52,7 +54,7 @@ export default function ChatPanel({ chats, activeChatId, onSelectChat, onSendMes
       <div className="flex items-center justify-between px-5 pb-3 pt-5">
         <div>
           <h2 className="text-lg font-semibold tracking-[-0.035em] text-ink">Messages</h2>
-          <p className="mt-1 text-[11px] text-muted">Chats open after you vibe</p>
+          <p className="mt-1 text-xs text-muted">Chats open after you vibe</p>
         </div>
         {mobile && (
           <button type="button" onClick={onClose} aria-label="Close messages" className="flex h-9 w-9 items-center justify-center rounded-full text-muted hover:bg-line hover:text-ink md:hidden">
@@ -70,17 +72,15 @@ export default function ChatPanel({ chats, activeChatId, onSelectChat, onSendMes
       <div className="px-4 pb-2 pt-5">
         <div className="mb-3 flex items-center justify-between">
           <p className="text-xs font-semibold text-ink">Vibed with</p>
-          <p className="text-[10px] text-muted">{chats.length}</p>
+          <p className="text-xs text-muted">{chats.length}</p>
         </div>
         <div className="flex gap-3 overflow-x-auto pb-2 [scrollbar-width:none]">
           {chats.map((chat) => (
-            <button key={`match-${chat.id}`} type="button" onClick={() => selectChat(chat.id, mobile)} className="w-[58px] shrink-0 text-center text-muted transition hover:text-ink active:scale-[0.98]">
-              <span className="relative mx-auto block h-13 w-13 rounded-full bg-gradient-to-br from-silver to-silver p-[2px]">
-                <span className="relative block h-full w-full overflow-hidden rounded-full border-2 border-bg">
-                  <Image src={chat.image} alt="" fill sizes="52px" unoptimized={chat.image.startsWith("/api/profile/media/")} className="object-cover" />
-                </span>
+            <button key={`match-${chat.id}`} type="button" onClick={() => selectChat(chat.id, mobile)} className="w-[54px] shrink-0 text-center text-muted transition hover:text-ink active:scale-[0.98]">
+              <span className="relative mx-auto block aspect-[3/4] w-[54px] overflow-hidden rounded-[10px] border border-line">
+                <Image src={chat.image} alt="" fill sizes="54px" unoptimized={chat.image.startsWith("/api/profile/media/")} className="object-cover" />
               </span>
-              <span className="mt-2 block truncate text-[10px]">{chat.name}</span>
+              <span className="mt-2 block truncate text-xs">{chat.name}</span>
             </button>
           ))}
         </div>
@@ -88,7 +88,7 @@ export default function ChatPanel({ chats, activeChatId, onSelectChat, onSendMes
 
       <div className="flex items-center justify-between px-5 pb-2 pt-3">
         <p className="text-xs font-semibold text-ink">Conversations</p>
-        <p className="text-[10px] text-muted">Recent</p>
+        <p className="text-xs text-muted">Recent</p>
       </div>
 
       <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-3">
@@ -106,12 +106,12 @@ export default function ChatPanel({ chats, activeChatId, onSelectChat, onSendMes
           const selected = activeChat?.id === chat.id;
           return (
             <button key={chat.id} type="button" onClick={() => selectChat(chat.id, mobile)} aria-pressed={selected} className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left transition active:scale-[0.99] ${selected ? "bg-surface" : "hover:bg-line"}`}>
-              <span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-full border border-line">
+              <span className="relative h-[52px] w-[39px] shrink-0 overflow-hidden rounded-lg border border-line">
                 <Image src={chat.image} alt="" fill sizes="48px" unoptimized={chat.image.startsWith("/api/profile/media/")} className="object-cover" />
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-xs font-semibold text-ink">{chat.name}</span>
-                <span className="mt-1 block truncate text-[11px] text-muted">{lastMessage}</span>
+                <span className="mt-1 block truncate text-xs text-muted">{lastMessage}</span>
               </span>
               <ChevronRight size={14} className="shrink-0 text-muted" />
             </button>
@@ -127,10 +127,10 @@ export default function ChatPanel({ chats, activeChatId, onSelectChat, onSendMes
         <>
           <header className="flex h-[72px] items-center gap-3 border-b border-line px-5">
             {mobile && <button type="button" onClick={() => setMobileThreadOpen(false)} aria-label="Back to conversations" className="flex h-9 w-9 items-center justify-center rounded-full text-muted hover:bg-line hover:text-ink md:hidden"><ArrowLeft size={17} /></button>}
-            <span className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full"><Image src={activeChat.image} alt="" fill sizes="40px" unoptimized={activeChat.image.startsWith("/api/profile/media/")} className="object-cover" /></span>
+            <span className="relative h-11 w-[33px] shrink-0 overflow-hidden rounded-lg"><Image src={activeChat.image} alt="" fill sizes="40px" unoptimized={activeChat.image.startsWith("/api/profile/media/")} className="object-cover" /></span>
             <div className="min-w-0">
               <p className="truncate text-sm font-semibold text-ink">{activeChat.name}</p>
-              <p className="mt-1 truncate text-[10px] text-silver">Matched for {activeChat.event}</p>
+              <p className="mt-1 truncate text-xs text-silver">Matched for {activeChat.event}</p>
             </div>
             {mobile && <button type="button" onClick={onClose} aria-label="Close messages" className="ml-auto flex h-9 w-9 items-center justify-center rounded-full text-muted hover:bg-line hover:text-ink md:hidden"><X size={17} /></button>}
           </header>
@@ -140,7 +140,7 @@ export default function ChatPanel({ chats, activeChatId, onSelectChat, onSendMes
               <p key={message.id} className={`max-w-[76%] rounded-2xl px-4 py-2.5 text-xs leading-5 ${message.from === "me" ? "ml-auto rounded-br-md bg-silver text-bg" : "rounded-bl-md bg-surface text-ink"}`}>{message.text}</p>
             )) : (
               <div className="my-auto text-center">
-                <span className="relative mx-auto block h-20 w-20 overflow-hidden rounded-full border border-line"><Image src={activeChat.image} alt="" fill sizes="80px" unoptimized={activeChat.image.startsWith("/api/profile/media/")} className="object-cover" /></span>
+                <span className="relative mx-auto block h-20 w-[60px] overflow-hidden rounded-xl border border-line"><Image src={activeChat.image} alt="" fill sizes="80px" unoptimized={activeChat.image.startsWith("/api/profile/media/")} className="object-cover" /></span>
                 <p className="mt-4 text-base font-semibold text-ink">You matched with {activeChat.name}</p>
                 <p className="mx-auto mt-2 max-w-[30ch] text-xs leading-5 text-muted">Start a conversation and make plans for {activeChat.event}.</p>
               </div>
@@ -163,31 +163,24 @@ export default function ChatPanel({ chats, activeChatId, onSelectChat, onSendMes
   );
 
   const panel = (mobile = false) => (
-    <section aria-label="Matched clubber chats" className="grid h-full min-h-0 overflow-hidden rounded-[22px] border border-line bg-surface shadow-[0_28px_90px_rgba(0,0,0,0.28)] md:grid-cols-[250px_minmax(0,1fr)]">
+    <section aria-label="Matched clubber chats" className="grid h-full min-h-0 overflow-hidden rounded-[22px] border border-line bg-surface md:grid-cols-[250px_minmax(0,1fr)]">
       {renderInbox(mobile)}
       {renderThread(mobile)}
     </section>
   );
 
   return (
-    <>
-      <button type="button" onClick={onOpen} aria-current={isOpen ? "page" : undefined} className={`group flex min-h-12 items-center justify-center gap-2 rounded-xl border px-3 text-xs font-medium transition active:scale-[0.98] sm:w-12 lg:w-[164px] lg:justify-between lg:px-4 ${isOpen ? "border-silver/65 bg-silver text-bg" : "border-transparent text-ink hover:border-silver hover:bg-line"}`}>
-        <span className="flex items-center gap-2"><MessageCircle size={16} className={isOpen ? "text-bg" : "text-silver"} /> <span className="hidden lg:inline">Chats</span></span>
-        <span className={`hidden rounded-md px-2 py-1 font-mono text-[10px] font-semibold lg:inline ${isOpen ? "bg-bg/15 text-bg" : "bg-silver text-bg"}`}>{chats.length}</span>
-      </button>
-      {mounted && createPortal(
-        <AnimatePresence>
-          {isOpen && (
-            <motion.div initial={reducedMotion ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-x-0 bottom-0 top-20 z-[45] bg-bg p-3 pb-24 sm:py-6 sm:pl-[92px] sm:pr-6 lg:pl-[236px]">
-              <motion.div initial={reducedMotion ? false : { y: 18, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 12, opacity: 0 }} className="relative mx-auto h-full max-w-[1160px]">
-                <button type="button" onClick={onClose} aria-label="Return to discover" className="absolute right-3 top-3 z-20 hidden h-9 w-9 items-center justify-center rounded-full border border-line bg-surface text-muted transition hover:text-ink md:flex"><X size={16} /></button>
-                {panel(true)}
-              </motion.div>
-            </motion.div>
-          )}
-        </AnimatePresence>,
-        document.body,
-      )}
-    </>
+    <OverlayPortal>
+      <AnimatePresence>
+        {isOpen && (
+          <motion.div initial={reducedMotion ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-x-0 bottom-[72px] top-0 z-[45] bg-bg p-3 text-ink md:bottom-0 md:left-[72px] md:p-6 min-[1440px]:left-[88px]">
+            <div className="relative mx-auto h-full max-w-[1160px]">
+              <button type="button" onClick={onClose} aria-label="Return to discover" className="absolute right-3 top-3 z-20 hidden h-9 w-9 items-center justify-center rounded-full border border-line bg-surface text-muted transition hover:text-ink md:flex"><X size={16} /></button>
+              {panel(true)}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </OverlayPortal>
   );
 }

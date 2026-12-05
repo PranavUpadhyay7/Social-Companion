@@ -19,6 +19,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const CITIES = new Set([
+  "Dehradun",
   "Mumbai",
   "Delhi NCR",
   "Bengaluru",

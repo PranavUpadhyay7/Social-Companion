@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SceneMates · Clubbers · Event stage</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0a0c0f}
+*{box-sizing:border-box}
+a{color:#b8c4d6}a:hover{color:#eceff3}
+.sm button{font-family:inherit;cursor:pointer}
+.sm .b-vibe:hover{background:#A92E43 !important}
+.sm .b-ghost:hover{background:#1a2027 !important;border-color:#3a4552 !important}
+.sm .b-nav:hover{color:#eceff3 !important}
+.sm button:focus-visible,.sm a:focus-visible,.sm .focusable:focus-visible{outline:2px solid #b8c4d6;outline-offset:3px}
+.sm button:disabled{opacity:.38;cursor:not-allowed}
+.sm .b-ghost:disabled:hover{background:transparent !important;border-color:#232a33 !important}
+.sm .focusable:focus{outline:none}
+</style>
+</helmet>
+<div class="sm focusable" tabIndex="0" onKeyDown="{{ onKey }}" aria-label="Clubbers. Left arrow to pass, right arrow to vibe, Escape to close." style="position: relative; min-height: 900px; width: 100%; display: flex; background: #0a0c0f; color: #eceff3; font-family: 'Geist', ui-sans-serif, system-ui, sans-serif; overflow: hidden">
+
+<nav aria-label="Main" style="width: 88px; flex: none; border-right: 1px solid #232a33; display: flex; flex-direction: column; align-items: center; padding: 24px 0; gap: 6px">
+<div aria-label="SceneMates" style="width: 40px; height: 40px; border: 1px solid #232a33; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 13px; letter-spacing: -0.03em; margin-bottom: 28px">SM</div>
+<a href="#" aria-current="page" class="b-nav" style="width: 68px; padding: 10px 0; border-radius: 14px; background: #12161b; border: 1px solid #232a33; display: flex; flex-direction: column; align-items: center; gap: 6px; color: #eceff3; text-decoration: none; font-size: 12px">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M15.5 8.5l-2 5-5 2 2-5z"></path></svg>Discover</a>
+<a href="#" class="b-nav" style="width: 68px; padding: 10px 0; border-radius: 14px; display: flex; flex-direction: column; align-items: center; gap: 6px; color: #8c96a3; text-decoration: none; font-size: 12px">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"></path></svg>Chats</a>
+<a href="#" class="b-nav" style="width: 68px; padding: 10px 0; border-radius: 14px; display: flex; flex-direction: column; align-items: center; gap: 6px; color: #8c96a3; text-decoration: none; font-size: 12px">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"></path></svg>Vibes</a>
+<a href="#" class="b-nav" style="width: 68px; padding: 10px 0; border-radius: 14px; display: flex; flex-direction: column; align-items: center; gap: 6px; color: #8c96a3; text-decoration: none; font-size: 12px">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"></path></svg>Profile</a>
+</nav>
+
+<main style="flex: 1; min-width: 0; display: flex; flex-direction: column; padding: 28px 40px 32px">
+<header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px">
+<div style="display: flex; align-items: center; gap: 16px">
+<div style="display: flex; align-items: center; gap: 12px; padding: 6px 16px 6px 6px; border: 1px solid #C2384F; border-radius: 14px; background: #12161b">
+<img src="img/f1.svg" alt="Saturday Tribe flyer" style="width: 44px; height: 55px; object-fit: cover; border-radius: 8px; display: block">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h1 style="margin: 0; font-size: 24px; font-weight: 500; letter-spacing: -0.03em; line-height: 1">Saturday Tribe</h1>
+<div style="font-size: 12px; color: #8c96a3"><span style="font-family: 'Geist Mono', ui-monospace, monospace; color: #b8c4d6">SAT 05 DEC · 22:00</span> · The Vault, Rajpur Road</div>
+</div>
+<span style="margin-left: 8px; background: #C2384F; color: #FFFFFF; font-size: 12px; font-weight: 500; padding: 4px 10px; border-radius: 999px">Going</span>
+</div>
+</div>
+<div role="tablist" aria-label="Who to show" style="display: flex; gap: 6px; padding: 4px; border: 1px solid #232a33; border-radius: 999px; background: #12161b">
+<sc-for list="{{ tabs }}" as="t" hint-placeholder-count="3">
+<button role="tab" aria-selected="{{ t.selected }}" onClick="{{ t.pick }}" style="border: 1px solid {{ t.border }}; background: {{ t.bg }}; color: {{ t.color }}; font-size: 13px; padding: 8px 16px; border-radius: 999px; display: flex; gap: 8px; align-items: center">{{ t.label }} <span style="font-family: 'Geist Mono', ui-monospace, monospace; color: #8c96a3">{{ t.count }}</span></button>
+</sc-for>
+</div>
+</header>
+
+<sc-if value="{{ hasCard }}" hint-placeholder-val="{{ true }}">
+<section aria-label="Cards" style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 44px; padding: 28px 0 20px">
+<div style="width: 258px; height: 344px; flex: none; border-radius: 18px; overflow: hidden; opacity: 0.32; border: 1px solid #232a33; background: #12161b">
+<sc-if value="{{ hasPrev }}" hint-placeholder-val="{{ true }}"><img src="{{ prev.img }}" alt="" style="width: 100%; height: 100%; object-fit: cover; object-position: center; display: block"></sc-if>
+</div>
+
+<article aria-label="{{ cur.label }}" style="position: relative; width: 432px; height: 576px; flex: none; border-radius: 22px; overflow: hidden; border: 1px solid #232a33; background: #12161b">
+<img src="{{ cur.img }}" alt="{{ cur.alt }}" style="width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; transform: {{ photoTransform }}; transition: transform .25s">
+<div style="position: absolute; top: 12px; left: 12px; right: 12px; display: flex; gap: 4px">
+<sc-for list="{{ bars }}" as="b" hint-placeholder-count="4"><span style="flex: 1; height: 3px; border-radius: 2px; background: {{ b.bg }}"></span></sc-for>
+</div>
+<button aria-label="Previous photo" onClick="{{ prevPhoto }}" style="position: absolute; left: 0; top: 24px; width: 40%; height: 60%; background: transparent; border: 0"></button>
+<button aria-label="Next photo" onClick="{{ nextPhoto }}" style="position: absolute; right: 0; top: 24px; width: 40%; height: 60%; background: transparent; border: 0"></button>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; padding: 96px 24px 22px; background: linear-gradient(to top, rgba(10,12,15,0.92), rgba(10,12,15,0)); display: flex; flex-direction: column; gap: 8px; pointer-events: none">
+<div style="display: flex; align-items: center; gap: 10px">
+<h2 style="margin: 0; font-size: 30px; font-weight: 500; letter-spacing: -0.03em">{{ cur.name }}, {{ cur.age }}</h2>
+<sc-if value="{{ cur.going }}" hint-placeholder-val="{{ true }}"><span style="background: #C2384F; color: #FFFFFF; font-size: 12px; font-weight: 500; padding: 4px 10px; border-radius: 999px">Going too</span></sc-if>
+</div>
+<div style="font-size: 13px; color: #b8c4d6">{{ cur.area }} · <span style="font-family: 'Geist Mono', ui-monospace, monospace">{{ cur.km }} km</span></div>
+<div style="font-size: 14px; color: #eceff3; line-height: 1.4">{{ cur.reason }}</div>
+</div>
+</article>
+
+<div style="width: 258px; height: 344px; flex: none; border-radius: 18px; overflow: hidden; opacity: 0.32; border: 1px solid #232a33; background: #12161b">
+<sc-if value="{{ hasNext }}" hint-placeholder-val="{{ true }}"><img src="{{ next.img }}" alt="" style="width: 100%; height: 100%; object-fit: cover; object-position: center; display: block"></sc-if>
+</div>
+</section>
+
+<div style="display: flex; align-items: center; justify-content: center; gap: 16px">
+<button class="b-ghost" aria-label="Undo last swipe" disabled="{{ undoDisabled }}" onClick="{{ undo }}" style="width: 48px; height: 48px; border-radius: 999px; border: 1px solid #232a33; background: transparent; color: #b8c4d6; display: flex; align-items: center; justify-content: center">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M9 7L4 12l5 5"></path><path d="M4 12h10a6 6 0 0 1 0 12"></path></svg></button>
+<button class="b-ghost" onClick="{{ pass }}" style="height: 56px; padding: 0 28px; border-radius: 999px; border: 1px solid #232a33; background: #12161b; color: #eceff3; font-size: 15px; display: flex; align-items: center; gap: 10px">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>Pass</button>
+<button class="b-vibe" onClick="{{ vibe }}" style="height: 56px; padding: 0 32px; border-radius: 999px; border: 0; background: #C2384F; color: #FFFFFF; font-size: 15px; font-weight: 500; display: flex; align-items: center; gap: 10px">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"></path></svg>Vibe</button>
+</div>
+<div style="display: flex; justify-content: center; gap: 18px; margin-top: 14px; font-size: 12px; color: #8c96a3">
+<span><span style="font-family: 'Geist Mono', ui-monospace, monospace; border: 1px solid #232a33; border-radius: 6px; padding: 1px 6px; color: #b8c4d6">←</span> Pass</span>
+<span><span style="font-family: 'Geist Mono', ui-monospace, monospace; border: 1px solid #232a33; border-radius: 6px; padding: 1px 6px; color: #b8c4d6">→</span> Vibe</span>
+<span><span style="font-family: 'Geist Mono', ui-monospace, monospace; border: 1px solid #232a33; border-radius: 6px; padding: 1px 6px; color: #b8c4d6">Esc</span> Close</span>
+</div>
+</sc-if>
+
+<sc-if value="{{ isEmpty }}" hint-placeholder-val="{{ false }}">
+<section style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; text-align: center">
+<div style="width: 96px; height: 128px; border: 1px dashed #3a4552; border-radius: 14px"></div>
+<h2 style="margin: 8px 0 0; font-size: 28px; font-weight: 500; letter-spacing: -0.03em">{{ emptyTitle }}</h2>
+<p style="margin: 0; font-size: 14px; color: #8c96a3; max-width: 420px; line-height: 1.5">New people show up as they join the guest list. Undo brings back your last pass.</p>
+<div style="display: flex; gap: 10px; margin-top: 8px">
+<sc-for list="{{ emptyActions }}" as="e" hint-placeholder-count="2"><button class="b-ghost" onClick="{{ e.pick }}" style="height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #232a33; background: #12161b; color: #eceff3; font-size: 14px">{{ e.label }}</button></sc-for>
+<button class="b-ghost" disabled="{{ undoDisabled }}" onClick="{{ undo }}" style="height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #232a33; background: transparent; color: #b8c4d6; font-size: 14px">Undo</button>
+</div>
+</section>
+</sc-if>
+</main>
+
+<sc-if value="{{ showMatch }}" hint-placeholder-val="{{ false }}">
+<div role="dialog" aria-modal="true" aria-label="You both vibed" style="position: absolute; inset: 0; background: rgba(10,12,15,0.96); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px">
+<div style="font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: #8c96a3">Saturday Tribe · The Vault</div>
+<h2 style="margin: 0; font-size: 56px; font-weight: 500; letter-spacing: -0.04em">You both vibed</h2>
+<div style="display: flex; gap: 20px">
+<div style="width: 240px; height: 320px; border-radius: 20px; overflow: hidden; border: 1px solid #232a33"><img src="img/p6.svg" alt="Your photo" style="width: 100%; height: 100%; object-fit: cover; display: block"></div>
+<div style="width: 240px; height: 320px; border-radius: 20px; overflow: hidden; border: 1px solid #232a33"><img src="{{ match.img }}" alt="{{ match.alt }}" style="width: 100%; height: 100%; object-fit: cover; display: block"></div>
+</div>
+<p style="margin: 0; font-size: 15px; color: #b8c4d6">You and {{ match.name }} are both going tonight. Say hi before the doors open.</p>
+<div style="display: flex; gap: 12px">
+<button style="height: 52px; padding: 0 28px; border-radius: 999px; border: 0; background: #eceff3; color: #0a0c0f; font-size: 15px; font-weight: 500">Send a message</button>
+<button class="b-ghost" onClick="{{ closeMatch }}" style="height: 52px; padding: 0 28px; border-radius: 999px; border: 1px solid #232a33; background: transparent; color: #eceff3; font-size: 15px">Keep swiping</button>
+</div>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { tab: 'same', idx: { same: 0, interest: 0, city: 0 }, hist: [], match: null, photo: 0 };
+  }
+  decks() {
+    const B = 'img/';
+    return {
+      same: [
+        { name: 'Ananya', age: 24, img: 'img/p1.svg', area: 'Rajpur Road', km: '2.1', going: true, ups: 4, likes: true, reason: 'Both going to Saturday Tribe · both like techno' },
+        { name: 'Kabir', age: 26, img: 'img/p2.svg', area: 'Jakhan', km: '3.4', going: true, ups: 3, reason: 'Both going · 2 mutual vibes from Boiler Room 2.0' },
+        { name: 'Ishita', age: 23, img: 'img/p3.svg', area: 'Dalanwala', km: '1.2', going: true, ups: 5, reason: 'Both going · both into melodic house' },
+        { name: 'Rohan', age: 25, img: 'img/p4.svg', area: 'Vasant Vihar', km: '5.8', going: true, ups: 3, reason: 'Both going · both picked "here for the music"' },
+        { name: 'Meher', age: 22, img: 'img/p5.svg', area: 'Sahastradhara Road', km: '6.5', going: true, ups: 4, likes: true, reason: 'Both going · both like Afro house' },
+        { name: 'Tanvi', age: 24, img: 'img/p7.svg', area: 'Race Course', km: '2.9', going: true, ups: 2, reason: 'Both going · coming with 2 friends, like you' },
+        { name: 'Vihaan', age: 25, img: 'img/p8.svg', area: 'Clement Town', km: '9.1', going: true, ups: 3, reason: 'Both going · both like techno' },
+        { name: 'Naina', age: 23, img: 'img/p9.svg', area: 'Hathibarkala', km: '3.0', going: true, ups: 4, reason: 'Both going · both were at Deep Hours last month' }
+      ],
+      interest: [
+        { name: 'Zoya', age: 26, img: 'img/p10.svg', area: 'Prem Nagar', km: '7.2', going: false, ups: 3, reason: 'Both interested in Boiler Room 3.0 · both like techno' },
+        { name: 'Sanya', age: 24, img: 'img/p11.svg', area: 'Kishan Nagar', km: '4.4', going: false, ups: 4, reason: 'Both interested in Saturday Tribe and Sunset Sessions' }
+      ],
+      city: [
+        { name: 'Dev', age: 28, img: 'img/p12.svg', area: 'Mussoorie Road', km: '5.1', going: false, ups: 3, reason: 'Going to Deep Hours at Loft 33 tonight · both like deep house' }
+      ]
+    };
+  }
+  renderVals() {
+    const D = this.decks();
+    const s = this.state;
+    const deck = D[s.tab];
+    const i = s.idx[s.tab];
+    const cur = deck[i];
+    const go = (n) => this.setState({ idx: Object.assign({}, s.idx, { [s.tab]: n }), photo: 0 });
+    const pass = () => { if (!cur || s.match) return; this.setState({ hist: s.hist.concat([s.tab]) }); go(i + 1); };
+    const vibe = () => {
+      if (!cur || s.match) return;
+      this.setState({ hist: s.hist.concat([s.tab]) });
+      if (cur.likes) this.setState({ match: cur });
+      go(i + 1);
+    };
+    const undo = () => {
+      if (!s.hist.length) return;
+      const t = s.hist[s.hist.length - 1];
+      this.setState({ tab: t, hist: s.hist.slice(0, -1), idx: Object.assign({}, s.idx, { [t]: Math.max(0, s.idx[t] - 1) }), photo: 0 });
+    };
+    const closeMatch = () => this.setState({ match: null });
+    const tabDefs = [['same', 'Same party', '8'], ['interest', 'Interests', '14'], ['city', 'City', '42']];
+    const tabs = tabDefs.map(([id, label, count]) => ({
+      label, count, selected: s.tab === id,
+      bg: s.tab === id ? '#232a33' : 'transparent',
+      border: s.tab === id ? '#3a4552' : 'transparent',
+      color: s.tab === id ? '#eceff3' : '#8c96a3',
+      pick: () => this.setState({ tab: id, photo: 0 })
+    }));
+    const ups = cur ? cur.ups : 0;
+    const bars = [];
+    for (let k = 0; k < ups; k++) bars.push({ bg: k === s.photo ? '#eceff3' : 'rgba(236,239,243,0.32)' });
+    const T = ['none', 'scale(1.18) translateY(4%)', 'scale(1.32) translateY(9%)', 'scale(1.12) translateX(-4%)', 'scale(1.24) translateY(-2%)'];
+    const lab = (p) => p ? Object.assign({}, p, { alt: 'Placeholder portrait of ' + p.name, label: p.name + ', ' + p.age }) : { img: '', name: '', alt: '', label: '' };
+    const emptyTitles = { same: 'You’ve seen everyone going to Saturday Tribe', interest: 'You’ve seen everyone interested in your nights', city: 'You’ve seen everyone out in Dehradun tonight' };
+    const emptyActions = tabDefs.filter(([id]) => id !== s.tab).map(([id, label]) => ({ label: 'Switch to ' + label, pick: () => this.setState({ tab: id }) }));
+    return {
+      tabs, bars, undo, pass, vibe, closeMatch, emptyActions,
+      cur: lab(cur), prev: lab(deck[i - 1]), next: lab(deck[i + 1]),
+      hasCard: !!cur, isEmpty: !cur, hasPrev: !!deck[i - 1], hasNext: !!deck[i + 1],
+      emptyTitle: emptyTitles[s.tab],
+      undoDisabled: s.hist.length === 0,
+      photoTransform: T[s.photo % T.length],
+      prevPhoto: () => this.setState({ photo: Math.max(0, s.photo - 1) }),
+      nextPhoto: () => this.setState({ photo: Math.min(ups - 1, s.photo + 1) }),
+      showMatch: !!s.match, match: lab(s.match),
+      onKey: (e) => {
+        if (e.key === 'ArrowLeft') { e.preventDefault(); pass(); }
+        else if (e.key === 'ArrowRight') { e.preventDefault(); vibe(); }
+        else if (e.key === 'Escape') { closeMatch(); }
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

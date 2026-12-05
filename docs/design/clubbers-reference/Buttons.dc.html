@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SceneMates · Button states</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0a0c0f}
+*{box-sizing:border-box}
+a{color:#b8c4d6}a:hover{color:#eceff3}
+.sm button{font-family:inherit}
+</style>
+</helmet>
+<div class="sm" style="width: 880px; height: 620px; background: #0a0c0f; color: #eceff3; font-family: 'Geist', ui-sans-serif, system-ui, sans-serif; padding: 40px 44px; display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h1 style="margin: 0; font-size: 28px; font-weight: 500; letter-spacing: -0.03em">Button states</h1>
+<p style="margin: 0; font-size: 13px; color: #8c96a3">Focus is a 2px silver #b8c4d6 outline, 3px offset, on keyboard focus only. Disabled is 38% opacity with no hover.</p>
+</div>
+<div style="display: grid; grid-template-columns: 120px repeat(4, minmax(0, 1fr)); gap: 22px 16px; align-items: center">
+<span></span>
+<span style="font-size: 12px; color: #8c96a3">Default</span>
+<span style="font-size: 12px; color: #8c96a3">Hover</span>
+<span style="font-size: 12px; color: #8c96a3">Focus</span>
+<span style="font-size: 12px; color: #8c96a3">Disabled</span>
+
+<span style="font-size: 13px; color: #b8c4d6">Vibe</span>
+<button style="height: 52px; border-radius: 999px; border: 0; background: #C2384F; color: #FFFFFF; font-size: 15px; font-weight: 500">Vibe</button>
+<button style="height: 52px; border-radius: 999px; border: 0; background: #A92E43; color: #FFFFFF; font-size: 15px; font-weight: 500">Vibe</button>
+<button style="height: 52px; border-radius: 999px; border: 0; background: #C2384F; color: #FFFFFF; font-size: 15px; font-weight: 500; outline: 2px solid #b8c4d6; outline-offset: 3px">Vibe</button>
+<button disabled="" style="height: 52px; border-radius: 999px; border: 0; background: #C2384F; color: #FFFFFF; font-size: 15px; font-weight: 500; opacity: 0.38">Vibe</button>
+
+<span style="font-size: 13px; color: #b8c4d6">Pass</span>
+<button style="height: 52px; border-radius: 999px; border: 1px solid #232a33; background: #12161b; color: #eceff3; font-size: 15px">Pass</button>
+<button style="height: 52px; border-radius: 999px; border: 1px solid #3a4552; background: #1a2027; color: #eceff3; font-size: 15px">Pass</button>
+<button style="height: 52px; border-radius: 999px; border: 1px solid #232a33; background: #12161b; color: #eceff3; font-size: 15px; outline: 2px solid #b8c4d6; outline-offset: 3px">Pass</button>
+<button disabled="" style="height: 52px; border-radius: 999px; border: 1px solid #232a33; background: #12161b; color: #eceff3; font-size: 15px; opacity: 0.38">Pass</button>
+
+<span style="font-size: 13px; color: #b8c4d6">Undo</span>
+<div><button aria-label="Undo" style="width: 48px; height: 48px; border-radius: 999px; border: 1px solid #232a33; background: transparent; color: #b8c4d6; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M9 7L4 12l5 5"></path><path d="M4 12h10a6 6 0 0 1 0 12"></path></svg></button></div>
+<div><button aria-label="Undo" style="width: 48px; height: 48px; border-radius: 999px; border: 1px solid #3a4552; background: #1a2027; color: #eceff3; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M9 7L4 12l5 5"></path><path d="M4 12h10a6 6 0 0 1 0 12"></path></svg></button></div>
+<div><button aria-label="Undo" style="width: 48px; height: 48px; border-radius: 999px; border: 1px solid #232a33; background: transparent; color: #b8c4d6; display: flex; align-items: center; justify-content: center; outline: 2px solid #b8c4d6; outline-offset: 3px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M9 7L4 12l5 5"></path><path d="M4 12h10a6 6 0 0 1 0 12"></path></svg></button></div>
+<div><button aria-label="Undo" disabled="" style="width: 48px; height: 48px; border-radius: 999px; border: 1px solid #232a33; background: transparent; color: #b8c4d6; display: flex; align-items: center; justify-content: center; opacity: 0.38"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M9 7L4 12l5 5"></path><path d="M4 12h10a6 6 0 0 1 0 12"></path></svg></button></div>
+
+<span style="font-size: 13px; color: #b8c4d6">Tab pill</span>
+<div><button style="border: 1px solid transparent; background: transparent; color: #8c96a3; font-size: 13px; padding: 8px 16px; border-radius: 999px">City <span style="font-family: 'Geist Mono', ui-monospace, monospace">42</span></button></div>
+<div><button style="border: 1px solid transparent; background: #181d23; color: #eceff3; font-size: 13px; padding: 8px 16px; border-radius: 999px">City <span style="font-family: 'Geist Mono', ui-monospace, monospace; color: #8c96a3">42</span></button></div>
+<div><button style="border: 1px solid #3a4552; background: #232a33; color: #eceff3; font-size: 13px; padding: 8px 16px; border-radius: 999px; outline: 2px solid #b8c4d6; outline-offset: 3px">City <span style="font-family: 'Geist Mono', ui-monospace, monospace; color: #8c96a3">42</span></button></div>
+<div><button disabled="" style="border: 1px solid transparent; background: transparent; color: #8c96a3; font-size: 13px; padding: 8px 16px; border-radius: 999px; opacity: 0.38">City <span style="font-family: 'Geist Mono', ui-monospace, monospace">0</span></button></div>
+</div>
+<p style="margin: auto 0 0; font-size: 12px; color: #8c96a3">Keyboard: <span style="font-family: 'Geist Mono', ui-monospace, monospace; color: #b8c4d6">←</span> pass · <span style="font-family: 'Geist Mono', ui-monospace, monospace; color: #b8c4d6">→</span> vibe · <span style="font-family: 'Geist Mono', ui-monospace, monospace; color: #b8c4d6">Esc</span> closes profile or match. Wine is used only for Vibe, Going badges and the selected event.</p>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":880,"height":620}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
@@ -11,7 +11,14 @@ const links = [
   { label: "Events", href: "/events" },
   { label: "Clubbers", href: "/clubbers" },
   { label: "Groups", href: "/groups" },
+  { label: "Host a party", href: "/promoter" },
 ];
+
+// Page links look like options: bordered, and filled for the page you are on.
+const optionClass = (active) =>
+  `rounded-md border font-mono uppercase transition-colors duration-150 ${
+    active ? "border-silver bg-silver text-bg" : "border-line bg-surface text-ink hover:border-silver"
+  }`;
 
 export default function Navbar({ user = null }) {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -19,6 +26,36 @@ export default function Navbar({ user = null }) {
   const [accountProfile, setAccountProfile] = useState(user);
   const [scrolled, setScrolled] = useState(false);
   const pathname = usePathname();
+  const accountButtonRef = useRef(null);
+  const accountMenuRef = useRef(null);
+
+  // Moving to another page closes whatever was open.
+  useEffect(() => {
+    setAccountOpen(false);
+    setMenuOpen(false);
+  }, [pathname]);
+
+  // The account menu also closes on a click or focus anywhere else, and on Escape.
+  useEffect(() => {
+    if (!accountOpen) return undefined;
+    const closeIfOutside = (event) => {
+      if (accountButtonRef.current?.contains(event.target) || accountMenuRef.current?.contains(event.target)) return;
+      setAccountOpen(false);
+    };
+    const closeOnEscape = (event) => {
+      if (event.key !== "Escape") return;
+      setAccountOpen(false);
+      accountButtonRef.current?.focus();
+    };
+    document.addEventListener("pointerdown", closeIfOutside);
+    document.addEventListener("focusin", closeIfOutside);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.removeEventListener("pointerdown", closeIfOutside);
+      document.removeEventListener("focusin", closeIfOutside);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [accountOpen]);
 
   useEffect(() => {
     const updateScrolled = () => setScrolled(window.scrollY > 8);
@@ -26,6 +63,7 @@ export default function Navbar({ user = null }) {
     window.addEventListener("scroll", updateScrolled, { passive: true });
     return () => window.removeEventListener("scroll", updateScrolled);
   }, []);
+  const isCurrent = (href) => pathname === href || pathname?.startsWith(`${href}/`);
   const onAuthPage = pathname?.startsWith("/auth");
   const callbackPath = onAuthPage ? "/clubbers" : pathname || "/clubbers";
   const authHref = `/auth?callbackUrl=${encodeURIComponent(callbackPath)}`;
@@ -62,6 +100,9 @@ export default function Navbar({ user = null }) {
     };
   }, [user]);
 
+  // Clubbers has its own rail and bottom tabs instead of this bar.
+  if (pathname === "/clubbers") return null;
+
   return (
     <header
       className={`sticky inset-x-0 top-0 z-50 h-20 border-b transition-colors duration-200 ${
@@ -74,12 +115,13 @@ export default function Navbar({ user = null }) {
         aria-label="Main navigation"
         className="relative mx-auto grid h-20 max-w-[1920px] grid-cols-[1fr_auto] items-center px-5 sm:px-8 lg:grid-cols-[1fr_auto_1fr] lg:px-10"
       >
-        <div className="hidden items-center gap-7 lg:flex xl:gap-10">
+        <div className="hidden items-center gap-1.5 lg:flex xl:gap-2.5">
           {links.map((link) => (
             <Link
               key={link.href}
               href={link.href}
-              className="inline-flex min-h-11 items-center font-mono text-[11px] font-medium uppercase tracking-[0.13em] text-ink transition-colors duration-200 hover:text-ink"
+              aria-current={isCurrent(link.href) ? "page" : undefined}
+              className={`${optionClass(isCurrent(link.href))} inline-flex min-h-10 items-center whitespace-nowrap px-2.5 text-[10px] font-medium tracking-[0.1em] xl:px-4 xl:text-[11px] xl:tracking-[0.13em]`}
             >
               {link.label}
             </Link>
@@ -95,14 +137,9 @@ export default function Navbar({ user = null }) {
         </Link>
 
         <div className="relative flex items-center justify-self-end gap-3 sm:gap-6">
-          <Link
-            href="/events"
-            className="hidden min-h-11 items-center font-mono text-[11px] font-medium uppercase tracking-[0.13em] text-ink transition-colors duration-200 hover:text-ink sm:inline-flex"
-          >
-            Explore Events
-          </Link>
           {accountProfile ? (
             <button
+              ref={accountButtonRef}
               type="button"
               aria-label="Open account menu"
               aria-expanded={accountOpen}
@@ -130,7 +167,7 @@ export default function Navbar({ user = null }) {
           ) : !onAuthPage ? (
             <Link
               href={authHref}
-              className="inline-flex min-h-11 items-center font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-silver transition hover:text-ink"
+              className={`${optionClass(false)} inline-flex min-h-10 items-center whitespace-nowrap px-3 text-[10px] font-semibold tracking-[0.1em]`}
             >
               Login / Register
             </Link>
@@ -140,13 +177,13 @@ export default function Navbar({ user = null }) {
             aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
             aria-expanded={menuOpen}
             onClick={() => setMenuOpen((current) => !current)}
-            className="inline-flex min-h-11 min-w-11 items-center justify-end font-mono text-[11px] font-medium uppercase tracking-[0.13em] text-ink transition-colors duration-200 hover:text-ink"
+            className={`${optionClass(false)} inline-flex min-h-10 min-w-11 items-center justify-center px-3 text-[10px] font-medium tracking-[0.1em] lg:hidden`}
           >
             {menuOpen ? "Close" : "Menu"}
           </button>
 
           {accountProfile && accountOpen && (
-            <div className="absolute right-0 top-12 w-52 rounded-xl border border-line bg-surface p-2 shadow-[0_18px_60px_rgba(0,0,0,0.5)]">
+            <div ref={accountMenuRef} className="absolute right-0 top-12 w-52 rounded-xl border border-line bg-surface p-2 shadow-[0_18px_60px_rgba(0,0,0,0.5)]">
               <Link
                 href="/clubbers"
                 onClick={() => setAccountOpen(false)}
@@ -168,6 +205,13 @@ export default function Navbar({ user = null }) {
               >
                 Door check-in
               </Link>
+              <Link
+                href="/settings"
+                onClick={() => setAccountOpen(false)}
+                className="block rounded-lg px-3 py-2.5 text-xs text-ink transition hover:bg-line hover:text-ink"
+              >
+                Settings
+              </Link>
               <button
                 type="button"
                 onClick={() => signOut({ callbackUrl: "/" })}
@@ -181,37 +225,22 @@ export default function Navbar({ user = null }) {
       </nav>
 
       {menuOpen && (
-        <div className="border-b border-line bg-bg/95 backdrop-blur-md">
-          <div className="mx-auto grid max-w-[1920px] px-5 py-2 sm:px-8 lg:grid-cols-3 lg:px-10">
+        <div className="border-b border-line bg-bg lg:hidden">
+          <div className="grid gap-2 px-5 py-4 sm:grid-cols-2 sm:px-8">
             {links.map((link, index) => (
               <Link
                 key={link.href}
                 href={link.href}
                 onClick={() => setMenuOpen(false)}
-                className="flex items-center justify-between py-5 font-mono text-xs uppercase tracking-[0.14em] text-ink transition hover:text-ink lg:px-5"
+                aria-current={isCurrent(link.href) ? "page" : undefined}
+                className={`${optionClass(isCurrent(link.href))} flex min-h-14 items-center justify-between px-4 text-xs tracking-[0.14em]`}
               >
                 <span>{link.label}</span>
-                <span className="text-[10px] text-muted">
+                <span className="text-[10px] opacity-60">
                   0{index + 1}
                 </span>
               </Link>
             ))}
-            <Link
-              href="/events"
-              onClick={() => setMenuOpen(false)}
-              className="my-5 flex h-12 items-center justify-center font-mono text-xs font-semibold uppercase tracking-[0.14em] text-ink sm:hidden"
-            >
-              Explore Events
-            </Link>
-            {!user && !onAuthPage && (
-              <Link
-                href={authHref}
-                onClick={() => setMenuOpen(false)}
-                className="my-2 flex min-h-12 items-center justify-center rounded-full border border-silver/40 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-silver sm:hidden"
-              >
-                Login / Register
-              </Link>
-            )}
           </div>
         </div>
       )}

@@ -38,3 +38,17 @@ real-site research (UXKIN was not connected); it extends the tokens already in
 - Photos use `object-cover`, quality 90, and a `sizes` value that matches the real column width.
 - Overlays on photos (date tile) are solid `bg`, never translucent.
 - Icons: lucide-react, 13-16px.
+
+## Clubbers page (`/clubbers`)
+This page follows `docs/design/clubbers-visual-reference.md`; where it differs
+from the rules above, that file wins here only.
+- Fonts: Geist for text, Geist Mono for numbers. Nothing below 12px.
+- Extra tokens: `surface-hover` #1a2027, `line-strong` #3a4552, `skeleton`
+  #161b21, `tab-hover` #181d23.
+- Wine: the Vibe button, Going / Going too badges, the selected event's border
+  and the match heart. Nothing else.
+- Every person image is a 3:4 portrait. Event flyers are 4:5.
+- Cards 20-22px radius; buttons, tabs and badges are pills.
+- The only gradient is the dark fade at the bottom of photos.
+- Layout: bottom tabs below 768px, 72px icon rail from 768px, 88px labelled
+  rail from 1440px. Sizes live in `app/clubbers/clubbers.css`.

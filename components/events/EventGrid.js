@@ -61,7 +61,7 @@ export default function EventGrid({
             <SlidersHorizontal size={15} className="text-silver" />
             <span className="hidden font-mono text-[10px] uppercase tracking-[0.14em] sm:inline">Filters</span>
             {extraFilters > 0 && (
-              <span aria-hidden="true" className="absolute -right-1 -top-1 flex size-4 items-center justify-center rounded-full bg-silver font-mono text-[9px] text-bg sm:static sm:size-5">
+              <span aria-hidden="true" className="absolute -right-1.5 -top-1.5 flex size-4 items-center justify-center rounded-full bg-silver font-mono text-[9px] text-bg sm:size-5">
                 {extraFilters}
               </span>
             )}

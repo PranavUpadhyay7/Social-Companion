@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SceneMates · You both vibed</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0a0c0f}
+*{box-sizing:border-box}
+a{color:#b8c4d6}a:hover{color:#eceff3}
+.sm button{font-family:inherit;cursor:pointer}
+.sm .b-primary:hover{background:#ffffff !important}
+.sm .b-ghost:hover{background:#1a2027 !important}
+.sm button:focus-visible{outline:2px solid #b8c4d6;outline-offset:3px}
+</style>
+</helmet>
+<div class="sm" role="dialog" aria-modal="true" aria-labelledby="match-title" style="position: relative; min-height: 900px; width: 100%; background: #0a0c0f; color: #eceff3; font-family: 'Geist', ui-sans-serif, system-ui, sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 30px; padding: 48px 24px">
+<button class="b-ghost" aria-label="Close (Esc)" style="position: absolute; top: 28px; right: 32px; height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid #232a33; background: transparent; color: #b8c4d6; font-size: 13px; display: flex; align-items: center; gap: 8px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg><span style="font-family: 'Geist Mono', ui-monospace, monospace">Esc</span></button>
+<div style="font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: #8c96a3">Saturday Tribe · The Vault · <span style="font-family: 'Geist Mono', ui-monospace, monospace">22:00</span></div>
+<h1 id="match-title" style="margin: 0; font-size: 72px; font-weight: 500; letter-spacing: -0.05em; line-height: 1">You both vibed</h1>
+<div style="display: flex; gap: 22px; align-items: center">
+<figure style="margin: 0; display: flex; flex-direction: column; gap: 10px; align-items: center">
+<div style="width: 270px; height: 360px; border-radius: 22px; overflow: hidden; border: 1px solid #232a33"><img src="img/p6.svg" alt="Your placeholder photo" style="width: 100%; height: 100%; object-fit: cover; object-position: center; display: block"></div>
+<figcaption style="font-size: 13px; color: #8c96a3">You</figcaption>
+</figure>
+<div aria-hidden="true" style="width: 44px; height: 44px; border-radius: 999px; background: #C2384F; display: flex; align-items: center; justify-content: center; color: #FFFFFF"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"></path></svg></div>
+<figure style="margin: 0; display: flex; flex-direction: column; gap: 10px; align-items: center">
+<div style="width: 270px; height: 360px; border-radius: 22px; overflow: hidden; border: 1px solid #232a33"><img src="img/p1.svg" alt="Placeholder portrait of Ananya" style="width: 100%; height: 100%; object-fit: cover; object-position: center; display: block"></div>
+<figcaption style="font-size: 13px; color: #8c96a3">Ananya, 24</figcaption>
+</figure>
+</div>
+<p style="margin: 0; font-size: 16px; color: #b8c4d6; text-align: center; max-width: 460px; line-height: 1.5">You're both going tonight and you both like techno. Say hi before the doors open.</p>
+<div style="display: flex; gap: 12px">
+<button class="b-primary" style="height: 54px; padding: 0 30px; border-radius: 999px; border: 0; background: #eceff3; color: #0a0c0f; font-size: 15px; font-weight: 500">Send a message</button>
+<button class="b-ghost" style="height: 54px; padding: 0 30px; border-radius: 999px; border: 1px solid #232a33; background: transparent; color: #eceff3; font-size: 15px">Keep swiping</button>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

@@ -38,6 +38,8 @@ export async function POST(request) {
     const formData = await request.formData();
     const file = formData.get("file");
     const makeFeatured = formData.get("featured") === "true";
+    // Reported by the browser and only shown as a label, so just sanity-check it.
+    const seconds = Number(formData.get("duration"));
     // Blob, not File: Node 18 has no global File.
     if (!(file instanceof Blob)) {
       return NextResponse.json({ error: "Choose an image or video to upload." }, { status: 400 });
@@ -103,6 +105,7 @@ export async function POST(request) {
       type: isVideo ? "video" : "image",
       src: uploadedSrc,
       alt: isVideo ? "Profile video" : "Profile photo",
+      ...(isVideo && seconds > 0 && seconds <= 3600 ? { duration: Math.round(seconds * 10) / 10 } : {}),
     });
     if (isImage && (makeFeatured || !profile.featuredMediaId)) {
       profile.featuredMediaId = uploadedMediaId;

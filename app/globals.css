@@ -1,8 +1,9 @@
 @import "tailwindcss";
 
 /* Chrome Night + Wine: steel and silver, with wine as the only accent.
-   Wine is reserved for the active "Going" state and the glow button's rim
-   tint; never for text, button fills or page backgrounds.
+   Wine is reserved for the "Going" state and the glow button's rim tint; on
+   Clubbers also the Vibe button, the selected event's border and the match
+   heart. Never for body text or page backgrounds.
    Use these tokens in components; never raw hex values. */
 @theme {
   --color-bg: #0a0c0f;
@@ -11,6 +12,11 @@
   --color-ink: #eceff3;
   --color-muted: #8c96a3;
   --color-silver: #b8c4d6;
+  /* Clubbers page additions (docs/design/clubbers-visual-reference.md). */
+  --color-surface-hover: #1a2027;
+  --color-skeleton: #161b21;
+  --color-tab-hover: #181d23;
+  --color-line-strong: #3a4552;
   --color-wine: #c2384f;
   --color-wine-hover: #a92e43;
   --color-on-wine: #ffffff;

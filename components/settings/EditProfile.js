@@ -1,51 +1,189 @@
 "use client";
-import React from "react";
-import { useState } from "react";
-import { XMarkIcon, HomeIcon } from "@heroicons/react/24/outline";
 
-const EditProfile = () => {
+import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
+import { LogOut } from "lucide-react";
+import { signOut } from "next-auth/react";
+import PersonAvatar from "@/components/events/PersonAvatar";
+import { DEHRADUN_AREAS } from "@/lib/areas.mjs";
+
+const GENDERS = ["Man", "Woman", "Non-binary", "Prefer not to say"];
+const BIO_LIMIT = 240; // same as the editor on the Clubbers page
+const FIELDS = ["name", "age", "gender", "pronouns", "city", "area", "bio", "favoriteSong", "partyGenres", "nightlifeStyle"];
+
+const inputClass =
+  "mt-2 min-h-12 w-full rounded-md border border-line bg-bg px-4 text-sm text-ink outline-none transition placeholder:text-muted focus:border-silver";
+const labelClass = "text-xs font-medium text-ink";
+const buttonClass =
+  "inline-flex min-h-12 items-center justify-center gap-2 rounded-md border px-6 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] transition active:scale-[0.99]";
+
+function Section({ title, note, children }) {
   return (
-    <div className="flex items-center justify-center h-screen w-screen bg-bg/50">
-      <div className="relative flex flex-col rounded-lg items-center justify-center h-[70vh] w-[35vw] bg-surface">
-        <XMarkIcon className="h-6 w-6 text-ink absolute top-4 right-4 cursor-pointer" />
+    <fieldset className="rounded-lg border border-line bg-surface p-5 sm:p-7">
+      <legend className="sr-only">{title}</legend>
+      <h2 aria-hidden="true" className="text-xl font-medium tracking-[-0.03em]">{title}</h2>
+      {note && <p className="mt-2 max-w-[60ch] text-sm leading-6 text-muted">{note}</p>}
+      <div className="mt-5 grid gap-5 sm:grid-cols-2">{children}</div>
+    </fieldset>
+  );
+}
 
-        <div className="text-ink font-bold text-center mb-4">
-          Profile Picture
+export default function SettingsForm() {
+  const [saved, setSaved] = useState(null);
+  const [draft, setDraft] = useState(null);
+  const [loadError, setLoadError] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const [done, setDone] = useState(false);
+
+  const load = useCallback(async () => {
+    setLoadError("");
+    try {
+      const response = await fetch("/api/profile", { cache: "no-store" });
+      if (response.status === 401) {
+        window.location.href = "/auth?callbackUrl=%2Fsettings";
+        return;
+      }
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.error);
+      setSaved(payload.profile);
+      setDraft(payload.profile);
+    } catch (failure) {
+      setLoadError(failure.message || "Your profile could not be loaded.");
+    }
+  }, []);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  const changed = Boolean(draft) && FIELDS.some((key) => String(draft[key]) !== String(saved[key]));
+
+  // Warn before leaving the page with edits that have not been saved.
+  useEffect(() => {
+    if (!changed) return undefined;
+    const warn = (event) => {
+      event.preventDefault();
+      event.returnValue = "";
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [changed]);
+
+  const update = (event) => {
+    const { name, value } = event.target;
+    setDraft((current) => ({ ...current, [name]: value }));
+    setDone(false);
+    setError("");
+  };
+
+  const save = async (event) => {
+    event.preventDefault();
+    setSaving(true);
+    setError("");
+    try {
+      const response = await fetch("/api/profile", {
+        method: "PATCH",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ ...Object.fromEntries(FIELDS.map((key) => [key, draft[key]])), featuredMediaId: saved.featuredMediaId }),
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(payload.error || "Your changes could not be saved.");
+      setSaved(payload.profile);
+      setDraft(payload.profile);
+      setDone(true);
+      window.dispatchEvent(new CustomEvent("scenemates:profile-updated", { detail: { profile: payload.profile } }));
+    } catch (failure) {
+      setError(failure.message);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const field = (name, label, props = {}, wide = false) => (
+    <label className={`${labelClass} ${wide ? "sm:col-span-2" : ""}`}>
+      {label}
+      <input name={name} value={draft[name]} onChange={update} className={inputClass} {...props} />
+    </label>
+  );
+
+  return (
+    <div className="mx-auto max-w-[760px] px-5 pb-20 pt-8 sm:px-8 sm:pt-10">
+      <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-silver">Account</p>
+      <h1 className="mt-3 text-4xl font-medium leading-[0.95] tracking-[-0.045em] sm:text-6xl">Settings</h1>
+      <p className="mt-4 max-w-[52ch] text-sm leading-6 text-muted sm:text-base sm:leading-7">
+        This is what other people see on your profile.
+      </p>
+
+      {loadError ? (
+        <div role="alert" className="mt-8 rounded-lg border border-line bg-surface p-6">
+          <p className="text-sm text-red-300">{loadError}</p>
+          <button type="button" onClick={load} className={`${buttonClass} mt-4 border-line hover:border-silver`}>Try again</button>
         </div>
-        <form
-          onSubmit={null}
-          className="flex flex-col gap-2 w-[30vw] mx-auto p-6  rounded-lg"
-        >
-          <h1 className="text-ink font-semibold text-base">Bio</h1>
-          <input
-            type="text"
-            name="bio"
-            placeholder=""
-            onChange={null}
-            className="border bg-surface text-ink text-sm hover:bg-line border-line  p-3 mb-6 rounded-lg 
-             focus:outline-none focus:ring-[1px] focus:ring-silver 
-             focus:border-silver transition-all duration-200  "
-          />
-          <h1 className="text-ink font-semibold">Gender</h1>
-          <input
-            type=""
-            name=""
-            placeholder=""
-            onChange={null}
-            className="border bg-surface text-ink hover:bg-line p-3 mb-6 border-line rounded-lg 
-             focus:outline-none focus:ring-[1px] focus:ring-silver 
-             focus:border-silver transition-all duration-200"
-          />
-          <button
-            type="submit"
-            className="rounded-lg border border-line bg-surface px-3 py-4 text-ink transition hover:border-silver"
-          >
-            Update Profile
-          </button>
+      ) : !draft ? (
+        <div aria-label="Loading your profile" className="mt-8 h-96 animate-pulse rounded-lg border border-line bg-surface" />
+      ) : (
+        <form onSubmit={save} className="mt-8 grid gap-4">
+          <div className="flex flex-wrap items-center gap-4 rounded-lg border border-line bg-surface p-5 sm:px-7">
+            <PersonAvatar name={saved.name} image={saved.featuredImage} />
+            <p className="min-w-0 flex-1 truncate text-sm font-medium">{saved.name}</p>
+            <Link href="/clubbers" className={`${buttonClass} border-line hover:border-silver`}>Manage photos and videos</Link>
+          </div>
+
+          <Section title="About you">
+            {field("name", "Name", { required: true, maxLength: 60, autoComplete: "name" })}
+            {field("age", "Age", { required: true, type: "number", min: 18, max: 99, inputMode: "numeric" })}
+            <label className={labelClass}>
+              Gender
+              <select name="gender" value={draft.gender} onChange={update} className={inputClass}>
+                {[...new Set([...GENDERS, draft.gender])].map((gender) => <option key={gender}>{gender}</option>)}
+              </select>
+            </label>
+            {field("pronouns", "Pronouns", { maxLength: 30 })}
+            {field("city", "City", { required: true, maxLength: 100 })}
+            <label className={labelClass}>
+              Dehradun area (shows distance)
+              <select name="area" value={draft.area} onChange={update} className={inputClass}>
+                <option value="">Not set</option>
+                {DEHRADUN_AREAS.map((area) => <option key={area}>{area}</option>)}
+              </select>
+            </label>
+            <label className={`${labelClass} sm:col-span-2`}>
+              <span className="flex items-baseline justify-between gap-3">
+                <span>Bio</span>
+                <span className="font-mono text-[10px] text-muted">{draft.bio.length}/{BIO_LIMIT}</span>
+              </span>
+              <textarea name="bio" required rows={4} maxLength={BIO_LIMIT} value={draft.bio} onChange={update} className={`${inputClass} min-h-28 py-3 leading-6`} />
+            </label>
+          </Section>
+
+          <Section title="Your nightlife">
+            {field("favoriteSong", "Favourite song", { maxLength: 120 }, true)}
+            {field("partyGenres", "Favourite party genres", { maxLength: 180, placeholder: "House, Bollywood nights" }, true)}
+            {field("nightlifeStyle", "Nightlife style", { maxLength: 180, placeholder: "Late sets, small groups" }, true)}
+          </Section>
+
+          <div className="flex flex-wrap items-center gap-4">
+            <button type="submit" disabled={saving || !changed} className={`${buttonClass} border-silver bg-bg hover:bg-line disabled:cursor-default disabled:opacity-50`}>
+              {saving ? "Saving..." : "Save changes"}
+            </button>
+            {changed && !saving && (
+              <button type="button" onClick={() => { setDraft(saved); setError(""); }} className="min-h-12 px-2 font-mono text-[11px] uppercase tracking-[0.14em] text-muted transition hover:text-ink">
+                Discard
+              </button>
+            )}
+            <p role="status" className="text-sm text-silver">{done ? "Saved." : ""}</p>
+          </div>
+          {error && <p role="alert" className="text-sm text-red-300">{error}</p>}
         </form>
+      )}
+
+      <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-6">
+        <p className="text-sm text-muted">Signed in with your Google account.</p>
+        <button type="button" onClick={() => signOut({ callbackUrl: "/" })} className={`${buttonClass} border-line hover:border-silver`}>
+          <LogOut size={14} /> Log out
+        </button>
       </div>
     </div>
   );
-};
-
-export default EditProfile;
+}

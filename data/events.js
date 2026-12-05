@@ -147,6 +147,81 @@ const samples = [
     image:
       "https://images.unsplash.com/photo-1501386761578-eac5c94b800a?auto=format&fit=crop&w=1400&q=90",
   },
+  {
+    id: 10,
+    title: "Saturday Tribe: Techno at The Vault",
+    shortTitle: "Saturday Tribe",
+    category: "NIGHTLIFE",
+    city: "Dehradun",
+    inDays: 0,
+    venue: "The Vault, Rajpur Road",
+    time: "10:00 PM - 3:00 AM",
+    price: "₹999",
+    description:
+      "A Saturday house party with techno and melodic house from local DJs. 18+. Come as you are.",
+    entryConditions: "Carry a government ID.",
+    image: "/images/placeholders/f1.svg",
+  },
+  {
+    id: 11,
+    title: "Boiler Room 3.0: Hangar Session",
+    shortTitle: "Boiler Room 3.0",
+    category: "NIGHTLIFE",
+    city: "Dehradun",
+    inDays: 0,
+    venue: "Hangar 9, Sahastradhara Road",
+    time: "11:00 PM - 4:00 AM",
+    price: "₹1,499",
+    description:
+      "A late session with the decks in the middle of the room. 18+. Wear something comfortable.",
+    entryConditions: "Carry a government ID.",
+    image: "/images/placeholders/f2.svg",
+  },
+  {
+    id: 12,
+    title: "Deep Hours: Loft Session",
+    shortTitle: "Deep Hours",
+    category: "NIGHTLIFE",
+    city: "Dehradun",
+    inDays: 0,
+    venue: "Loft 33, Jakhan",
+    time: "10:30 PM - 3:00 AM",
+    price: "₹799",
+    description:
+      "Slow, warm deep house in a small loft. 21+. Smart casual.",
+    entryConditions: "Carry a government ID.",
+    image: "/images/placeholders/f3.svg",
+  },
+  {
+    id: 13,
+    title: "Desi Bass: Basement Social",
+    shortTitle: "Desi Bass",
+    category: "NIGHTLIFE",
+    city: "Dehradun",
+    inDays: 0,
+    venue: "Basement Social, Dalanwala",
+    time: "10:30 PM - 3:00 AM",
+    price: "₹699",
+    description:
+      "Desi bass and Bollywood edits in a friendly basement room. 18+. Casual.",
+    entryConditions: "Carry a government ID.",
+    image: "/images/placeholders/f4.svg",
+  },
+  {
+    id: 14,
+    title: "Sunset Sessions: Terrace Party",
+    shortTitle: "Sunset Sessions",
+    category: "NIGHTLIFE",
+    city: "Dehradun",
+    inDays: 1,
+    venue: "Terrace 21, Malsi",
+    time: "5:00 PM - 10:00 PM",
+    price: "Free",
+    description:
+      "An early terrace party that winds down after dark. 18+. Bring a layer.",
+    entryConditions: "Carry a government ID.",
+    image: "/images/placeholders/f5.svg",
+  },
 ];
 
 const today = todayISO();
@@ -162,6 +237,7 @@ export function sampleEvent(shortTitle) {
 }
 
 export const eventCities = [
+  "Dehradun",
   "Mumbai",
   "Delhi NCR",
   "Bengaluru",

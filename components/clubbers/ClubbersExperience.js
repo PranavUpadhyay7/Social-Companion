@@ -1,11 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Users } from "lucide-react";
 import ProfilePanel from "./ProfilePanel";
 import SwipeDeck from "./SwipeDeck";
 import ChatPanel from "./ChatPanel";
 import MatchesPanel from "./MatchesPanel";
+import ClubbersRail from "./ClubbersRail";
 import { applyChatUpdates, mergeMessages, sameConversations } from "@/lib/chatMessages.mjs";
 import { usePolling } from "@/lib/usePolling";
 
@@ -13,6 +13,7 @@ export default function ClubbersExperience() {
   const [chats, setChats] = useState([]);
   const [activeChatId, setActiveChatId] = useState(null);
   const [activeView, setActiveView] = useState("discover");
+  const [threadRequest, setThreadRequest] = useState(0);
   const [chatState, setChatState] = useState({ loading: true, error: "" });
 
   const cursorRef = useRef(null);
@@ -61,53 +62,47 @@ export default function ClubbersExperience() {
 
   usePolling(checkForUpdates, 4000, activeView === "chats");
 
-  const saveSwipe = useCallback(async (clubber, decision = "like") => {
+  // Both report back, so the deck can roll a card back when a save fails.
+  const saveSwipe = useCallback(async (person, decision, eventName) => {
     try {
       const response = await fetch("/api/matches", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({
-          profileId: clubber.id,
-          eventName: clubber.sharedEvent || clubber.event,
-          decision,
-        }),
+        body: JSON.stringify({ profileId: person.id, eventName: eventName || "SceneMates night", decision }),
       });
-      const payload = await response.json();
-      if (!response.ok) throw new Error(payload.error || "Could not save this vibe.");
-      if (!payload.matched || !payload.conversation) return null;
-
-      setChats((current) => {
-        const withoutExisting = current.filter(
-          (chat) => chat.id !== payload.conversation.id,
-        );
-        return [payload.conversation, ...withoutExisting];
-      });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(payload.error || "Could not save that swipe.");
+      if (!payload.matched || !payload.conversation) return { ok: true };
+      setChats((current) => [payload.conversation, ...current.filter((chat) => chat.id !== payload.conversation.id)]);
       setChatState({ loading: false, error: "" });
-      return payload.conversation;
+      return { ok: true, conversation: payload.conversation };
     } catch (error) {
-      setChatState({ loading: false, error: error.message });
-      return null;
+      return { ok: false, error: error.message };
     }
   }, []);
 
-  const saveVibe = useCallback(
-    (clubber) => saveSwipe(clubber, "like"),
-    [saveSwipe],
-  );
+  const undoSwipe = useCallback(async (profileId) => {
+    try {
+      const response = await fetch("/api/matches/undo", {
+        method: "DELETE",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ profileId }),
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(payload.error || "Could not undo that swipe.");
+      return { ok: true };
+    } catch (error) {
+      return { ok: false, error: error.message };
+    }
+  }, []);
 
-  const savePass = useCallback(
-    (clubber) => saveSwipe(clubber, "pass"),
-    [saveSwipe],
-  );
-
-  const openVibeChat = useCallback(async (clubber) => {
-    const conversation =
-      chats.find((chat) => chat.profileId === String(clubber.id)) ||
-      await saveVibe(clubber);
-    if (!conversation) return;
-    setActiveChatId(conversation.id);
+  const openThread = useCallback((chatId) => {
+    setActiveChatId(chatId);
+    setThreadRequest((value) => value + 1);
     setActiveView("chats");
-  }, [chats, saveVibe]);
+  }, []);
+
+  const showDiscover = useCallback(() => setActiveView("discover"), []);
 
   const removeVibe = useCallback(async (profileId) => {
     try {
@@ -164,43 +159,23 @@ export default function ClubbersExperience() {
   };
 
   return (
-    <div className="relative mx-auto min-h-[calc(100dvh-8rem)] w-full">
-      <aside aria-label="Clubber tools" className="fixed bottom-4 left-1/2 z-[60] flex -translate-x-1/2 items-center gap-2 rounded-2xl border border-line bg-surface p-2 shadow-[0_18px_60px_rgba(0,0,0,0.45)] backdrop-blur-xl sm:bottom-auto sm:left-4 sm:top-1/2 sm:-translate-x-0 sm:-translate-y-1/2 sm:flex-col sm:items-stretch lg:left-8">
-        <button type="button" onClick={() => setActiveView("discover")} aria-current={activeView === "discover" ? "page" : undefined} className={`flex min-h-12 items-center justify-center gap-2 rounded-xl border px-3 text-xs font-medium transition active:scale-[0.98] sm:w-12 lg:w-[164px] lg:justify-start lg:px-4 ${activeView === "discover" ? "border-silver/65 bg-silver text-bg" : "border-transparent text-ink hover:border-silver hover:bg-line"}`}>
-          <Users size={16} /><span className="hidden lg:inline">Discover</span>
-        </button>
-        <ChatPanel
-          chats={chats}
-          activeChatId={activeChatId}
-          onSelectChat={setActiveChatId}
-          onSendMessage={sendMessage}
-          isOpen={activeView === "chats"}
-          onOpen={() => setActiveView("chats")}
-          onClose={() => setActiveView("discover")}
-          loading={chatState.loading}
-          error={chatState.error}
-          onRetry={loadChats}
-        />
-        <MatchesPanel
-          chats={chats}
-          onOpenChat={(chatId) => {
-            setActiveChatId(chatId);
-            setActiveView("chats");
-          }}
-          onUnvibe={removeVibe}
-        />
-        <ProfilePanel compact />
-      </aside>
-      {activeView === "discover" && (
-        <div className="mx-auto w-full max-w-[470px]">
-          <SwipeDeck onMatch={saveVibe} onPass={savePass} onMatchChat={openVibeChat} />
-        </div>
-      )}
-      {chatState.error && activeView === "discover" && (
-        <div role="status" className="fixed bottom-24 left-1/2 z-[55] w-[min(90vw,430px)] -translate-x-1/2 rounded-xl border border-red-400/20 bg-surface px-4 py-3 text-center text-xs text-red-200 sm:bottom-6">
-          {chatState.error}
-        </div>
-      )}
+    <div className="cl-shell">
+      <ClubbersRail view={activeView} onChange={setActiveView} />
+      <SwipeDeck active={activeView === "discover"} onSwipeSave={saveSwipe} onUndoSave={undoSwipe} onMessage={openThread} />
+      <ChatPanel
+        chats={chats}
+        activeChatId={activeChatId}
+        threadRequest={threadRequest}
+        onSelectChat={setActiveChatId}
+        onSendMessage={sendMessage}
+        isOpen={activeView === "chats"}
+        onClose={showDiscover}
+        loading={chatState.loading}
+        error={chatState.error}
+        onRetry={loadChats}
+      />
+      <MatchesPanel open={activeView === "vibes"} onClose={showDiscover} chats={chats} onOpenChat={openThread} onUnvibe={removeVibe} />
+      <ProfilePanel open={activeView === "profile"} onClose={showDiscover} />
     </div>
   );
 }

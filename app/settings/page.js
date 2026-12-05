@@ -1,15 +1,18 @@
-import React from "react";
-import EditProfile from "@/components/settings/EditProfile";
+import { redirect } from "next/navigation";
+import SettingsForm from "@/components/settings/EditProfile";
+import Footer from "@/components/ui/footer-section";
+import { getSessionUser } from "@/lib/session";
 
-const page = () => {
+export const metadata = { title: "Settings | SceneMates" };
+
+export default async function SettingsPage() {
+  const user = await getSessionUser();
+  if (!user) redirect("/auth?callbackUrl=%2Fsettings");
+
   return (
-    <div>
-      {" "}
-      <div>
-        <EditProfile />
-      </div>
-    </div>
+    <main className="min-h-[calc(100dvh-5rem)] text-ink">
+      <SettingsForm />
+      <Footer />
+    </main>
   );
-};
-
-export default page;
+}

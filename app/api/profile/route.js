@@ -70,8 +70,9 @@ export async function PATCH(request) {
       .split(",")
       .map((item) => item.trim())
       .filter(Boolean)
+      .map((item) => item.slice(0, 50))
       .slice(0, 10);
-    profile.vibe = validated.profile.nightlifeStyle;
+    profile.vibe = validated.profile.nightlifeStyle.slice(0, 120);
     await profile.save();
 
     return NextResponse.json({ profile: serializeProfile(profile) });

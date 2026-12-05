@@ -14,6 +14,7 @@ const mediaSchema = new mongoose.Schema(
     type: { type: String, enum: ["image", "video"], required: true },
     src: { type: String, required: true, trim: true, maxlength: 2000 },
     alt: { type: String, trim: true, maxlength: 160 },
+    duration: { type: Number, min: 0, max: 3600 },
   },
   { _id: false },
 );
@@ -28,6 +29,7 @@ const profileSchema = new mongoose.Schema(
     pronouns: { type: String, trim: true, maxlength: 30 },
     city: { type: String, trim: true, maxlength: 100 },
     distance: { type: String, trim: true, maxlength: 40 },
+    area: { type: String, trim: true, maxlength: 60, default: "" },
     image: { type: String, trim: true },
     media: {
       type: [mediaSchema],
@@ -37,7 +39,7 @@ const profileSchema = new mongoose.Schema(
       },
     },
     featuredMediaId: { type: String, trim: true, maxlength: 120, default: "" },
-    trialChatSeeded: { type: Boolean, default: false },
+    demoSeeded: { type: Boolean, default: false },
     bio: { type: String, trim: true, maxlength: 500 },
     music: [{ type: String, maxlength: 50 }],
     favoriteSong: { type: String, trim: true, maxlength: 120 },

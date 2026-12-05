@@ -1,11 +1,12 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { signOut } from "next-auth/react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   Camera,
-  ChevronRight,
   MapPin,
   Music2,
   Settings2,
@@ -18,17 +19,11 @@ import {
 import { currentUserProfile } from "@/data/currentUserProfile";
 import OverlayPortal from "./OverlayPortal";
 import { shrinkImage } from "@/lib/shrinkImage";
+import { videoSeconds } from "@/lib/videoSeconds";
+import { DEHRADUN_AREAS } from "@/lib/areas.mjs";
 
 const fieldClass =
   "mt-2 w-full rounded-xl border border-line bg-surface px-4 py-3 text-sm text-ink outline-none transition placeholder:text-muted hover:border-silver focus:border-silver focus:ring-2 focus:ring-silver/20";
-
-function featuredPhoto(profile) {
-  return (
-    profile.media.find(
-      (item) => item.id === profile.featuredMediaId && item.type === "image",
-    ) || profile.media.find((item) => item.type === "image")
-  );
-}
 
 function MediaPreview({ item, sizes = "390px", controls = true }) {
   if (!item) {
@@ -65,11 +60,11 @@ function MediaPreview({ item, sizes = "390px", controls = true }) {
   );
 }
 
-export default function ProfilePanel({ compact = false }) {
+export default function ProfilePanel({ open, onClose }) {
   const [profile, setProfile] = useState(currentUserProfile);
   const [draft, setDraft] = useState(currentUserProfile);
-  const [profileOpen, setProfileOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const profileOpen = open && !settingsOpen;
   const [activeMediaId, setActiveMediaId] = useState(
     currentUserProfile.featuredMediaId || currentUserProfile.media[0]?.id || null,
   );
@@ -77,13 +72,11 @@ export default function ProfilePanel({ compact = false }) {
   const [profileError, setProfileError] = useState("");
   const [deletedMediaIds, setDeletedMediaIds] = useState([]);
   const [saving, setSaving] = useState(false);
-  const [loading, setLoading] = useState(true);
   const createdUrls = useRef(new Set());
   const reducedMotion = useReducedMotion();
 
   const activeMedia =
     profile.media.find((item) => item.id === activeMediaId) || profile.media[0];
-  const profileFeaturedPhoto = featuredPhoto(profile);
 
   useEffect(() => {
     const urls = createdUrls.current;
@@ -107,8 +100,6 @@ export default function ProfilePanel({ compact = false }) {
         setProfileError("");
       } catch (error) {
         if (active) setProfileError(error.message);
-      } finally {
-        if (active) setLoading(false);
       }
     }
 
@@ -118,24 +109,26 @@ export default function ProfilePanel({ compact = false }) {
     };
   }, []);
 
-  useEffect(() => {
-    const handleKeyDown = (event) => {
-      if (event.key === "Escape") {
-        setSettingsOpen(false);
-        setProfileOpen(false);
-      }
-    };
+  const closeAll = useCallback(() => {
+    setSettingsOpen(false);
+    onClose();
+  }, [onClose]);
 
+  useEffect(() => {
+    if (!open) {
+      setSettingsOpen(false);
+      return undefined;
+    }
+    const handleKeyDown = (event) => event.key === "Escape" && closeAll();
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, []);
+  }, [open, closeAll]);
 
   const openSettings = () => {
     setDraft(profile);
     setMediaError("");
     setProfileError("");
     setDeletedMediaIds([]);
-    setProfileOpen(false);
     setSettingsOpen(true);
   };
 
@@ -246,6 +239,7 @@ export default function ProfilePanel({ compact = false }) {
         const formData = new FormData();
         formData.set("file", item.type === "image" ? await shrinkImage(item.file) : item.file);
         formData.set("featured", String(item.id === draft.featuredMediaId));
+        if (item.type === "video") formData.set("duration", String((await videoSeconds(item.file)) || ""));
         const response = await fetch("/api/profile/media", {
           method: "POST",
           body: formData,
@@ -281,28 +275,6 @@ export default function ProfilePanel({ compact = false }) {
 
   return (
     <>
-      <button
-        type="button"
-        onClick={() => setProfileOpen(true)}
-        disabled={loading}
-        aria-label="Open your profile"
-        className={compact ? "group flex min-h-12 items-center justify-center gap-2 rounded-xl border border-transparent px-3 text-left text-xs font-medium text-ink transition hover:border-silver hover:bg-line active:scale-[0.98] sm:w-12 lg:w-[164px] lg:justify-start lg:px-4" : "group flex w-full max-w-[470px] items-center gap-3 rounded-2xl border border-line bg-surface/90 p-3 text-left shadow-[0_18px_55px_rgba(0,0,0,0.25)] transition hover:border-silver/55 active:scale-[0.99]"}
-      >
-        <div className={compact ? "relative h-6 w-6 shrink-0 overflow-hidden rounded-full bg-surface" : "relative h-12 w-12 shrink-0 overflow-hidden rounded-full bg-surface"}>
-          <MediaPreview item={profileFeaturedPhoto} sizes="48px" controls={false} />
-        </div>
-        <div className={compact ? "hidden min-w-0 lg:block" : "min-w-0 flex-1"}>
-          <p className="text-xs font-medium text-silver">{loading ? "Loading profile" : "Your profile"}</p>
-          <p className={compact ? "hidden" : "mt-1 truncate text-sm font-semibold text-ink"}>
-            {profile.name}, {profile.age} · {profile.city}
-          </p>
-        </div>
-        <ChevronRight
-          size={18}
-          className={compact ? "ml-auto hidden shrink-0 text-muted transition group-hover:translate-x-0.5 group-hover:text-ink lg:block" : "mr-1 shrink-0 text-muted transition group-hover:translate-x-0.5 group-hover:text-ink"}
-        />
-      </button>
-
       <OverlayPortal>
         <AnimatePresence>
           {profileOpen && (
@@ -310,9 +282,9 @@ export default function ProfilePanel({ compact = false }) {
             initial={reducedMotion ? false : { opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[70] flex items-end justify-center bg-surface/85 p-0 backdrop-blur-sm sm:items-center sm:p-5"
+            className="fixed inset-0 z-[70] flex items-end justify-center bg-bg/90 p-0 sm:items-center sm:p-5"
             onMouseDown={(event) => {
-              if (event.target === event.currentTarget) setProfileOpen(false);
+              if (event.target === event.currentTarget) closeAll();
             }}
           >
             <motion.section
@@ -323,11 +295,11 @@ export default function ProfilePanel({ compact = false }) {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 16, scale: 0.99 }}
               transition={{ duration: reducedMotion ? 0 : 0.22 }}
-              className="relative max-h-[92dvh] w-full max-w-[880px] overflow-y-auto rounded-t-[22px] border border-line bg-surface p-4 shadow-[0_36px_120px_rgba(0,0,0,0.65)] sm:rounded-[22px] sm:p-6"
+              className="relative max-h-[92dvh] w-full max-w-[880px] overflow-y-auto rounded-t-[22px] border border-line bg-surface p-4 sm:rounded-[22px] sm:p-6"
             >
               <button
                 type="button"
-                onClick={() => setProfileOpen(false)}
+                onClick={closeAll}
                 aria-label="Close your profile"
                 className="absolute right-5 top-5 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-surface/85 text-ink transition hover:text-ink"
               >
@@ -336,7 +308,7 @@ export default function ProfilePanel({ compact = false }) {
 
               <div className="grid gap-7 md:grid-cols-[0.95fr_1.05fr] md:items-start">
                 <div>
-                  <div className="relative mx-auto aspect-[9/16] w-full max-w-[330px] overflow-hidden rounded-2xl bg-surface">
+                  <div className="relative mx-auto aspect-[3/4] w-full max-w-[330px] overflow-hidden rounded-2xl bg-surface">
                     <MediaPreview item={activeMedia} sizes="420px" />
                   </div>
                   <div className="mt-3 grid grid-cols-5 gap-2">
@@ -348,7 +320,7 @@ export default function ProfilePanel({ compact = false }) {
                           type="button"
                           onClick={() => setActiveMediaId(item.id)}
                           aria-label={`View ${item.name}`}
-                          className={`relative aspect-[9/16] overflow-hidden rounded-xl border transition ${
+                          className={`relative aspect-[3/4] overflow-hidden rounded-xl border transition ${
                             activeMedia?.id === item.id
                               ? "border-silver"
                               : "border-line hover:border-silver"
@@ -360,7 +332,7 @@ export default function ProfilePanel({ compact = false }) {
                         <div
                           key={`empty-${index}`}
                           aria-hidden="true"
-                          className="flex aspect-[9/16] items-center justify-center rounded-xl border border-dashed border-line text-muted"
+                          className="flex aspect-[3/4] items-center justify-center rounded-xl border border-dashed border-line text-muted"
                         >
                           <Camera size={14} />
                         </div>
@@ -413,6 +385,11 @@ export default function ProfilePanel({ compact = false }) {
                   >
                     <Settings2 size={15} /> Edit profile
                   </button>
+                  <nav aria-label="Account" className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3 border-t border-line pt-5 text-[13px] text-silver">
+                    <Link href="/events" className="hover:text-ink">Events</Link>
+                    <Link href="/settings" className="hover:text-ink">Settings</Link>
+                    <button type="button" onClick={() => signOut({ callbackUrl: "/" })} className="hover:text-ink">Log out</button>
+                  </nav>
                 </div>
               </div>
             </motion.section>
@@ -428,9 +405,9 @@ export default function ProfilePanel({ compact = false }) {
             initial={reducedMotion ? false : { opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[70] flex items-end justify-center bg-surface/85 p-0 backdrop-blur-sm sm:items-center sm:p-5"
+            className="fixed inset-0 z-[70] flex items-end justify-center bg-bg/90 p-0 sm:items-center sm:p-5"
             onMouseDown={(event) => {
-              if (event.target === event.currentTarget) setSettingsOpen(false);
+              if (event.target === event.currentTarget) closeAll();
             }}
           >
             <motion.div
@@ -441,9 +418,9 @@ export default function ProfilePanel({ compact = false }) {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 18, scale: 0.99 }}
               transition={{ duration: reducedMotion ? 0 : 0.22 }}
-              className="max-h-[92dvh] w-full max-w-[760px] overflow-y-auto rounded-t-[22px] border border-line bg-surface shadow-[0_36px_120px_rgba(0,0,0,0.6)] sm:rounded-[22px]"
+              className="max-h-[92dvh] w-full max-w-[760px] overflow-y-auto rounded-t-[22px] border border-line bg-surface sm:rounded-[22px]"
             >
-              <div className="sticky top-0 z-10 flex items-center justify-between border-b border-line bg-surface/95 px-5 py-4 backdrop-blur-md sm:px-7">
+              <div className="sticky top-0 z-10 flex items-center justify-between border-b border-line bg-surface/95 px-5 py-4 sm:px-7">
                 <div>
                   <h2
                     id="profile-settings-title"
@@ -491,7 +468,7 @@ export default function ProfilePanel({ compact = false }) {
                       return item ? (
                         <div
                           key={item.id}
-                          className={`group relative aspect-[9/16] overflow-hidden rounded-xl border bg-surface transition ${
+                          className={`group relative aspect-[3/4] overflow-hidden rounded-xl border bg-surface transition ${
                             draft.featuredMediaId === item.id
                               ? "border-silver"
                               : "border-line"
@@ -513,7 +490,7 @@ export default function ProfilePanel({ compact = false }) {
                                   ? `${item.name} is your featured photo`
                                   : `Make ${item.name} your featured photo`
                               }
-                              className={`absolute inset-x-2 bottom-2 flex min-h-9 items-center justify-center gap-1.5 rounded-full px-2 text-[10px] font-semibold shadow-[0_5px_16px_rgba(0,0,0,0.3)] transition active:scale-[0.97] ${
+                              className={`absolute inset-x-2 bottom-2 flex min-h-9 items-center justify-center gap-1.5 rounded-full px-2 text-xs font-semibold shadow-[0_5px_16px_rgba(0,0,0,0.3)] transition active:scale-[0.97] ${
                                 draft.featuredMediaId === item.id
                                   ? "bg-silver text-bg"
                                   : "bg-surface/90 text-ink hover:bg-ink hover:text-bg"
@@ -544,11 +521,11 @@ export default function ProfilePanel({ compact = false }) {
                       ) : (
                         <label
                           key={`upload-slot-${index}`}
-                          className="flex aspect-[9/16] cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-line bg-surface text-center text-xs text-muted transition hover:border-silver/70 hover:bg-silver/[0.06] hover:text-ink active:scale-[0.98]"
+                          className="flex aspect-[3/4] cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-line bg-surface text-center text-xs text-muted transition hover:border-silver/70 hover:bg-silver/[0.06] hover:text-ink active:scale-[0.98]"
                         >
                           <Upload size={18} />
                           Add media
-                          <span className="text-[10px] text-muted">Slot {index + 1}</span>
+                          <span className="text-xs text-muted">Slot {index + 1}</span>
                           <input
                             type="file"
                             accept="image/jpeg,image/png,image/webp,video/mp4,video/webm"
@@ -616,7 +593,7 @@ export default function ProfilePanel({ compact = false }) {
                         className={fieldClass}
                       />
                     </label>
-                    <label className="text-xs font-medium text-ink sm:col-span-2">
+                    <label className="text-xs font-medium text-ink">
                       City
                       <input
                         required
@@ -625,6 +602,13 @@ export default function ProfilePanel({ compact = false }) {
                         onChange={updateField}
                         className={fieldClass}
                       />
+                    </label>
+                    <label className="text-xs font-medium text-ink">
+                      Dehradun area (shows distance)
+                      <select name="area" value={draft.area || ""} onChange={updateField} className={fieldClass}>
+                        <option value="">Not set</option>
+                        {DEHRADUN_AREAS.map((area) => <option key={area}>{area}</option>)}
+                      </select>
                     </label>
                     <label className="text-xs font-medium text-ink sm:col-span-2">
                       Bio
@@ -637,7 +621,7 @@ export default function ProfilePanel({ compact = false }) {
                         maxLength={240}
                         className={`${fieldClass} resize-none`}
                       />
-                      <span className="mt-2 block text-right text-[11px] text-muted">
+                      <span className="mt-2 block text-right text-xs text-muted">
                         {draft.bio.length}/240
                       </span>
                     </label>

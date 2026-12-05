@@ -7,6 +7,7 @@ import {
   rejectCrossOrigin,
 } from "@/lib/apiSecurity";
 import { getSessionUser } from "@/lib/session";
+import Block from "@/models/Block";
 import Conversation from "@/models/Conversation";
 import Match from "@/models/Match";
 import Message from "@/models/Message";
@@ -41,6 +42,16 @@ export async function POST(request) {
     await connectMongo();
     await seedTrialData(user);
     if (profileId === String(user.id) || !(await Profile.exists({ profileId }))) {
+      return NextResponse.json({ error: "Profile not found." }, { status: 404 });
+    }
+
+    const blocked = await Block.exists({
+      $or: [
+        { blockerProfileId: String(user.id), blockedProfileId: profileId },
+        { blockerProfileId: profileId, blockedProfileId: String(user.id) },
+      ],
+    });
+    if (blocked) {
       return NextResponse.json({ error: "Profile not found." }, { status: 404 });
     }
 
