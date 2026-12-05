@@ -3,7 +3,7 @@ import Front from "@/components/home/Front";
 import ForPromoters from "@/components/home/ForPromoters";
 import NightWarp from "@/components/home/NightWarp";
 import GroupsSteps from "@/components/home/GroupsSteps";
-import HomeFooter from "@/components/home/HomeFooter";
+import { Footer } from "@/components/ui/footer-section";
 import SideRays from "@/components/effects/SideRays";
 
 export const metadata = {
@@ -50,7 +50,7 @@ export default function Home() {
       <ForPromoters />
       <NightWarp />
       <GroupsSteps />
-      <HomeFooter />
+      <Footer />
     </div>
   );
 }

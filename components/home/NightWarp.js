@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import WarpCarousel from "@/components/ui/WarpCarousel";
@@ -64,7 +65,15 @@ const cards = [
   },
 ];
 
+const FALLBACK_FONT = '"Helvetica Neue", Arial, sans-serif';
+
 export default function NightWarp() {
+  // The canvas can't read CSS variables, so hand it the page's real font stack.
+  const [font, setFont] = useState(FALLBACK_FONT);
+  useEffect(() => {
+    setFont(getComputedStyle(document.body).fontFamily || FALLBACK_FONT);
+  }, []);
+
   return (
     <section className="py-16 lg:py-28">
       <h2 className="mx-auto max-w-[18ch] px-5 text-center text-4xl font-medium leading-[0.95] tracking-[-0.045em] text-ink [text-wrap:balance] sm:text-6xl">
@@ -77,7 +86,7 @@ export default function NightWarp() {
           cards={cards}
           background="#0a0c0f"
           ariaLabel="What you can do on the clubbers page"
-          font='"Helvetica Neue", Helvetica, Arial, sans-serif'
+          font={font}
           style={{ height: "auto", minHeight: 240, aspectRatio: "5 / 2" }}
         />
       </div>

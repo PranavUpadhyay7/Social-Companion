@@ -1,104 +1,145 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import Link from "next/link";
 import Image from "next/image";
 import { AtSign, CheckCircle2, Heart, UserRound, X } from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
 import { useEventActivity } from "@/components/social/EventActivityProvider";
 import ReportDialog from "./ReportDialog";
+import EventModal from "./EventModal";
+import PersonAvatar from "./PersonAvatar";
+import { dateParts } from "@/lib/eventDates";
 
-export default function EventCard({ event }) {
+export default function EventCard({ event, featured = false, counts, authenticated = false, priority = false }) {
   const [openList, setOpenList] = useState(null);
+  const [expanded, setExpanded] = useState(false);
   const [people, setPeople] = useState({ interested: [], going: [] });
   const [peopleLoading, setPeopleLoading] = useState(false);
-  const { activity, setEventStatus, pendingEventId, error } = useEventActivity();
+  const { activity, setEventStatus, pendingEventId, error, errorEventId } = useEventActivity();
   const userStatus = activity[event.id];
   const saving = pendingEventId === event.id;
   const interested = people.interested;
   const going = people.going;
   const visiblePeople = openList === "going" ? going : interested;
 
-  const openAttendees = async (status) => {
-    setOpenList((current) => (current === status ? null : status));
-    if (openList === status) return;
+  const openAttendees = (status) => setOpenList((current) => (current === status ? null : status));
+  const listOpen = openList !== null;
+
+  // Load the people when a list opens, and again after my own choice changes.
+  useEffect(() => {
+    if (!listOpen || !authenticated) return undefined;
+    let active = true;
     setPeopleLoading(true);
-    try {
-      const response = await fetch(`/api/events/${event.id}/attendees`, { cache: "no-store" });
-      if (response.status === 401) return;
-      const payload = await response.json();
-      if (response.ok) setPeople({ interested: payload.interested || [], going: payload.going || [] });
-    } finally {
-      setPeopleLoading(false);
-    }
-  };
+    fetch(`/api/events/${event.id}/attendees`, { cache: "no-store" })
+      .then(async (response) => {
+        const payload = await response.json();
+        if (response.ok && active) setPeople({ interested: payload.interested || [], going: payload.going || [] });
+      })
+      .catch(() => null)
+      .finally(() => active && setPeopleLoading(false));
+    return () => {
+      active = false;
+    };
+  }, [listOpen, authenticated, event.id, userStatus]);
+
+  const city = event.city || "";
+  const { month, day } = dateParts(event.dateISO);
 
   return (
-    <article className="group relative aspect-[1.35/1] min-h-[250px] overflow-hidden border border-line bg-surface sm:aspect-[1.2/1] lg:aspect-[1.42/1]">
-      <Image
-        src={event.image}
-        alt=""
-        fill
-        sizes="(min-width: 1280px) 32vw, (min-width: 640px) 50vw, 100vw"
-        className="object-cover transition duration-700 ease-out group-hover:scale-[1.035]"
-        unoptimized={event.image.startsWith("/api/events/media/")}
-      />
-      <div className="absolute inset-0 bg-gradient-to-t from-bg via-bg/5 to-transparent" />
-      {event.promoter && (
-        <div className="absolute inset-x-0 top-0 flex items-center justify-between gap-3 bg-gradient-to-b from-bg/85 to-transparent px-5 pb-8 pt-4 text-[10px] text-ink sm:px-6">
-          <a href={event.promoter.instagram} target="_blank" rel="noreferrer" className="inline-flex min-w-0 items-center gap-1.5 truncate transition hover:text-silver">
-            <AtSign size={13} className="shrink-0" />
-            <span className="truncate">{event.promoter.displayName}</span>
-          </a>
-          <span className="shrink-0">{event.promoter.completedEventCount} hosted · {Number(event.promoter.totalAttendees || 0).toLocaleString("en-IN")} attended</span>
+    <article
+      className={`group relative flex flex-col overflow-hidden rounded-lg border border-line bg-surface transition-colors duration-150 hover:border-silver/50 ${
+        featured ? "sm:col-span-2 xl:col-span-2" : ""
+      }`}
+    >
+      <motion.div layoutId={`event-image-${event.id}`} transition={{ type: "spring", stiffness: 260, damping: 32, mass: 0.9 }} className={`relative flex-1 overflow-hidden border-b border-line bg-bg ${featured ? "aspect-[16/10] sm:aspect-[21/9] xl:aspect-[2.6/1]" : "aspect-[4/3]"}`}>
+        <Image
+          src={event.image}
+          alt=""
+          fill
+          sizes={featured ? "(min-width: 1280px) 66vw, (min-width: 640px) 100vw, 100vw" : "(min-width: 1280px) 33vw, (min-width: 640px) 50vw, 100vw"}
+          quality={90}
+          priority={priority}
+          className="object-cover"
+          unoptimized={event.image.startsWith("/api/events/media/")}
+        />
+        <div className="pointer-events-none absolute inset-0 ring-1 ring-inset ring-white/10" />
+        <div className="absolute left-4 top-4 flex flex-col items-center rounded-md border border-line bg-bg px-3 py-2">
+          <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-silver">{month}</span>
+          <span className="text-xl font-medium leading-none tracking-[-0.03em] text-ink">{day}</span>
         </div>
-      )}
-      <div className="absolute inset-x-0 bottom-0 p-5 sm:p-6">
-        <div className="min-w-0 font-mono uppercase">
-          <p className="text-[11px] tracking-[0.16em] text-ink">
-            {event.date} · {event.city || "Mumbai"}
-          </p>
-          <h3 className="mt-2 truncate text-lg tracking-[0.16em] text-ink sm:text-xl">
+      </motion.div>
+
+      <div className="flex flex-col p-5">
+        <h3 className={`font-medium tracking-[-0.03em] text-ink [text-wrap:balance] ${featured ? "text-2xl sm:text-3xl" : "text-xl"}`}>
+          <button
+            type="button"
+            onClick={() => setExpanded(true)}
+            aria-haspopup="dialog"
+            className="text-left after:absolute after:inset-0 after:z-10 after:cursor-pointer after:content-['']"
+          >
             {event.shortTitle || event.title}
-          </h3>
+          </button>
+        </h3>
+        <p className="mt-2 text-sm leading-6 text-muted">
+          {[event.venue, event.time].filter(Boolean).join(" · ")}
+        </p>
+        <div className="mt-3 flex items-center justify-between gap-3 font-mono text-[11px] uppercase tracking-[0.14em]">
+          <span className="text-silver">{city}</span>
+          {event.price && <span className="text-ink">{event.price}</span>}
         </div>
-        <div className="mt-4 grid grid-cols-2 gap-2">
+        {event.promoter && (
+          <div className="mt-3 flex items-center justify-between gap-3 border-t border-line pt-3 text-[11px] text-muted">
+            <a href={event.promoter.instagram} target="_blank" rel="noreferrer" className="relative z-10 inline-flex min-w-0 items-center gap-1.5 truncate transition hover:text-ink">
+              <AtSign size={13} className="shrink-0" />
+              <span className="truncate">{event.promoter.displayName}</span>
+            </a>
+            <span className="shrink-0">{event.promoter.completedEventCount} hosted</span>
+          </div>
+        )}
+
+        <div className="relative z-10 mt-auto grid grid-cols-2 gap-2 pt-5">
           <button
             type="button"
             onClick={() => openAttendees("interested")}
             aria-expanded={openList === "interested"}
-            className={`flex h-10 items-center justify-center gap-2 border px-3 font-mono text-[9px] uppercase tracking-[0.12em] transition active:scale-[0.98] sm:text-[10px] ${
-              openList === "interested"
-                ? "border-silver bg-surface text-ink"
-                : "border-line bg-surface text-ink hover:border-silver"
+            className={`flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-md border px-2 font-mono text-[10px] uppercase tracking-[0.08em] sm:px-3 sm:tracking-[0.12em] transition active:scale-[0.98] ${
+              openList === "interested" ? "border-silver text-ink" : "border-line text-ink hover:border-silver/60"
             }`}
           >
-            <Heart size={13} fill={userStatus === "interested" ? "currentColor" : "none"} />
-            Interested · {interested.length + (userStatus === "interested" ? 1 : 0)}
+            <Heart size={13} className="hidden sm:block" fill={userStatus === "interested" ? "currentColor" : "none"} />
+            Interested · {counts?.interested ?? 0}
           </button>
           <button
             type="button"
             onClick={() => openAttendees("going")}
             aria-expanded={openList === "going"}
-            className={`flex h-10 items-center justify-center gap-2 border px-3 font-mono text-[9px] uppercase tracking-[0.12em] transition active:scale-[0.98] sm:text-[10px] ${
+            className={`flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-md border px-2 font-mono text-[10px] uppercase tracking-[0.08em] sm:px-3 sm:tracking-[0.12em] transition active:scale-[0.98] ${
               userStatus === "going"
                 ? "border-wine bg-wine text-on-wine hover:border-wine-hover hover:bg-wine-hover"
                 : openList === "going"
-                  ? "border-silver bg-surface text-ink"
-                  : "border-line bg-surface text-ink hover:border-silver"
+                  ? "border-silver text-ink"
+                  : "border-line text-ink hover:border-silver/60"
             }`}
           >
-            <CheckCircle2 size={13} />
-            Going · {going.length + (userStatus === "going" ? 1 : 0)}
+            <CheckCircle2 size={13} className="hidden sm:block" />
+            Going · {counts?.going ?? 0}
           </button>
         </div>
-        {(event.uploaded || event.venueConfirmed) && <div className="mt-3 flex items-center justify-between gap-3 text-[10px]"><span className={event.venueConfirmed ? "text-silver" : "text-muted"}>{event.venueConfirmed ? "Venue Confirmed" : "Venue confirmation pending"}</span><ReportDialog event={event} /></div>}
+        {(event.uploaded || event.venueConfirmed) && (
+          <div className="relative z-10 mt-3 flex items-center justify-between gap-3 text-[11px]">
+            <span className={event.venueConfirmed ? "text-silver" : "text-muted"}>{event.venueConfirmed ? "Venue confirmed" : "Venue confirmation pending"}</span>
+            <ReportDialog event={event} />
+          </div>
+        )}
       </div>
 
       {openList && (
-        <div className="absolute inset-0 z-20 flex flex-col bg-surface/98 p-5 text-ink sm:p-6">
+        <div className="absolute inset-0 z-20 flex flex-col rounded-lg bg-surface p-5 text-ink sm:p-6">
           <div className="flex items-start justify-between gap-4">
             <div>
               <p className="font-mono text-[9px] uppercase tracking-[0.16em] text-silver">
-                {openList === "going" ? "Paid attendees" : "People interested"}
+                {openList === "going" ? "Confirmed going" : "People interested"}
               </p>
               <h4 className="mt-2 text-xl font-semibold tracking-[-0.03em]">
                 {event.shortTitle || event.title}
@@ -108,7 +149,7 @@ export default function EventCard({ event }) {
               type="button"
               onClick={() => setOpenList(null)}
               aria-label="Close attendee list"
-              className="flex h-9 w-9 shrink-0 items-center justify-center border border-line text-ink transition hover:border-silver hover:text-ink active:scale-95"
+              className="flex size-10 shrink-0 items-center justify-center rounded-md border border-line text-ink transition hover:border-silver hover:text-ink active:scale-95"
             >
               <X size={16} />
             </button>
@@ -122,17 +163,11 @@ export default function EventCard({ event }) {
                 {visiblePeople.map((person) => (
                   <div
                     key={person.id}
-                    className="flex items-center gap-3 bg-surface p-2.5"
+                    className="flex items-center gap-3 rounded-md border border-line p-2.5"
                   >
-                    <Image
-                      src={person.image}
-                      alt=""
-                      width={36}
-                      height={36}
-                      className="h-9 w-9 rounded-full object-cover"
-                    />
+                    <PersonAvatar name={person.name} image={person.image} />
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold">{person.name}, {person.age}</p>
+                      <p className="truncate text-sm font-semibold">{[person.name, person.age].filter(Boolean).join(", ")}</p>
                       <p className="mt-0.5 truncate text-[11px] text-muted">{person.music.slice(0, 2).join(" · ")}</p>
                     </div>
                   </div>
@@ -140,36 +175,57 @@ export default function EventCard({ event }) {
               </div>
             ) : (
               <div className="flex h-full min-h-16 items-center gap-3 text-sm text-muted">
-                <UserRound size={18} /> Be the first in this list.
+                <UserRound size={18} />
+                {authenticated ? (
+                  "Be the first in this list."
+                ) : (
+                  <span>
+                    <Link href="/auth?callbackUrl=%2Fevents" className="text-ink underline underline-offset-4 hover:text-silver">Log in</Link> to see who&apos;s on this list.
+                  </span>
+                )}
               </div>
             )}
           </div>
 
           <button
             type="button"
-            disabled={saving || userStatus === openList}
-            onClick={() => setEventStatus(event.id, openList)}
-            className={`mt-4 h-10 w-full px-4 text-xs font-semibold transition active:scale-[0.98] ${
+            disabled={saving || userStatus === "going"}
+            aria-haspopup={openList === "going" ? "dialog" : undefined}
+            onClick={() => {
+              if (openList === "going") {
+                setOpenList(null);
+                setExpanded(true);
+                return;
+              }
+              setEventStatus(event.id, userStatus === "interested" ? "none" : "interested");
+            }}
+            className={`mt-4 min-h-11 w-full rounded-md px-4 text-xs font-semibold transition active:scale-[0.98] ${
               userStatus === openList
-                ? "border border-silver bg-transparent text-silver"
+                ? "border border-silver bg-transparent text-silver hover:bg-line"
                 : "border border-line bg-surface text-ink hover:border-silver"
             } disabled:cursor-default disabled:opacity-70`}
           >
             {saving
               ? "Saving..."
-              : userStatus === openList
-              ? `Your status: ${openList === "going" ? "Going" : "Interested"}`
-              : openList === "going"
-                ? "Confirm through booking"
-                : "I'm interested"}
+              : userStatus === "going"
+                ? "You're going"
+                : userStatus === openList
+                  ? "Remove my interest"
+                  : openList === "going"
+                    ? "How to get on the list"
+                    : "I'm interested"}
           </button>
-          {error && (
+          {error && errorEventId === event.id && (
             <p role="alert" className="mt-2 text-center text-[11px] leading-4 text-red-300">
               {error}
             </p>
           )}
         </div>
       )}
+
+      <AnimatePresence>
+        {expanded && <EventModal event={event} counts={counts} onClose={() => setExpanded(false)} />}
+      </AnimatePresence>
     </article>
   );
 }

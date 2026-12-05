@@ -6,6 +6,7 @@ import {
   rejectCrossOrigin,
 } from "@/lib/apiSecurity";
 import { eventMediaBucket } from "@/lib/eventMedia";
+import { shortDate, todayISO } from "@/lib/eventDates";
 import { fileMatchesMime, IMAGE_TYPES, MAX_IMAGE_BYTES } from "@/lib/profileMedia";
 import { getSessionUser } from "@/lib/session";
 import { logServerError } from "@/lib/securityLog";
@@ -26,17 +27,6 @@ const CITIES = new Set([
   "Hyderabad",
   "Kolkata",
   "Chennai",
-]);
-const CATEGORIES = new Set(["NIGHTLIFE", "MUSIC", "FOOD", "COMEDY", "TECH"]);
-const MINIMUM_AGES = new Set([0, 18, 21, 25]);
-const DRESS_CODES = new Set([
-  "No dress code",
-  "Casual",
-  "Smart casual",
-  "Partywear",
-  "Formal",
-  "Traditional / festive",
-  "Venue-specific",
 ]);
 
 function clean(value, maxLength) {
@@ -64,15 +54,6 @@ function normalizeInstagram(value) {
   return `https://www.instagram.com/${handle}/`;
 }
 
-function displayDate(dateISO) {
-  return new Intl.DateTimeFormat("en-IN", {
-    day: "2-digit",
-    month: "short",
-  })
-    .format(new Date(`${dateISO}T12:00:00Z`))
-    .toUpperCase();
-}
-
 function serializeEvent(event, promoter = null, promoterStats = {}) {
   const price = Number(event.priceAmount);
   return {
@@ -81,7 +62,7 @@ function serializeEvent(event, promoter = null, promoterStats = {}) {
     shortTitle: event.shortTitle,
     category: event.category,
     city: event.city,
-    date: displayDate(event.dateISO),
+    date: shortDate(event.dateISO),
     dateISO: event.dateISO,
     fullDate: new Intl.DateTimeFormat("en-IN", {
       weekday: "short",
@@ -90,6 +71,7 @@ function serializeEvent(event, promoter = null, promoterStats = {}) {
       year: "numeric",
     }).format(new Date(`${event.dateISO}T12:00:00Z`)),
     venue: event.venue,
+    description: event.description || "",
     time: event.time,
     price: price === 0 ? "Free" : `₹${price.toLocaleString("en-IN")}`,
     distance: event.distance || 0,
@@ -99,8 +81,6 @@ function serializeEvent(event, promoter = null, promoterStats = {}) {
     guestListEnabled: Boolean(event.guestListSettings?.enabled),
     guestListClosesAt: event.guestListSettings?.closesAt || null,
     artistInstagram: event.artistInstagram || "",
-    minimumAge: Number(event.minimumAge) || 0,
-    dressCode: event.dressCode || "No dress code",
     entryConditions: event.entryConditions || "",
     promoter: promoter ? {
       displayName: promoter.displayName,
@@ -158,16 +138,14 @@ export async function POST(request) {
     const form = await request.formData();
     const title = clean(form.get("title"), 140);
     const shortTitle = clean(form.get("shortTitle"), 45);
-    const category = clean(form.get("category"), 20).toUpperCase();
+    const category = "NIGHTLIFE"; // the app only hosts house parties
     const city = clean(form.get("city"), 80);
     const venue = clean(form.get("venue"), 140);
-    const description = clean(form.get("description"), 3000);
+    const description = clean(form.get("description"), 500);
     const exactVenueAddress = clean(form.get("exactVenueAddress"), 300);
     const venueContact = clean(form.get("venueContact"), 120);
     const artistDetails = clean(form.get("artistDetails"), 1500);
     const artistInstagram = normalizeInstagram(form.get("artistInstagram"));
-    const minimumAge = Number(form.get("minimumAge"));
-    const dressCode = clean(form.get("dressCode"), 40);
     const capacity = Number(form.get("capacity"));
     const tableInformation = clean(form.get("tableInformation"), 1200);
     const entryConditions = clean(form.get("entryConditions"), 1200);
@@ -180,11 +158,14 @@ export async function POST(request) {
     if (!title || !shortTitle || !description || !venue || !exactVenueAddress || !venueContact || !time || !entryConditions || !refundPolicy) {
       return NextResponse.json({ error: "Complete all event details." }, { status: 400 });
     }
-    if (!CITIES.has(city) || !CATEGORIES.has(category)) {
-      return NextResponse.json({ error: "Choose a supported city and category." }, { status: 400 });
+    if (!CITIES.has(city)) {
+      return NextResponse.json({ error: "Choose a supported city." }, { status: 400 });
     }
     if (!/^\d{4}-\d{2}-\d{2}$/.test(dateISO) || Number.isNaN(Date.parse(`${dateISO}T00:00:00Z`))) {
       return NextResponse.json({ error: "Choose a valid event date." }, { status: 400 });
+    }
+    if (dateISO < todayISO()) {
+      return NextResponse.json({ error: "Choose a date that hasn't passed." }, { status: 400 });
     }
     if (!Number.isFinite(priceAmount) || priceAmount < 0 || priceAmount > 1_000_000) {
       return NextResponse.json({ error: "Enter a valid ticket price in rupees." }, { status: 400 });
@@ -194,9 +175,6 @@ export async function POST(request) {
     }
     if (artistInstagram === null) {
       return NextResponse.json({ error: "Enter a valid artist Instagram handle or profile URL." }, { status: 400 });
-    }
-    if (!MINIMUM_AGES.has(minimumAge) || !DRESS_CODES.has(dressCode)) {
-      return NextResponse.json({ error: "Choose a valid minimum age and dress code." }, { status: 400 });
     }
     if (!(cover instanceof File) || !IMAGE_TYPES.has(cover.type)) {
       return NextResponse.json({ error: "Upload a JPG, PNG or WebP cover image." }, { status: 415 });
@@ -245,8 +223,6 @@ export async function POST(request) {
       venueContact,
       artistDetails,
       artistInstagram,
-      minimumAge,
-      dressCode,
       capacity,
       tableInformation,
       entryConditions,

@@ -58,8 +58,8 @@ export async function PATCH(request) {
     if (!Number.isSafeInteger(eventId) || eventId <= 0) {
       return NextResponse.json({ error: "Choose a valid event." }, { status: 400 });
     }
-    if (!new Set(["interested", "going"]).has(status)) {
-      return NextResponse.json({ error: "Choose interested or going." }, { status: 400 });
+    if (!new Set(["interested", "going", "none"]).has(status)) {
+      return NextResponse.json({ error: "Choose interested, going or none." }, { status: 400 });
     }
 
     await connectMongo();
@@ -91,8 +91,17 @@ export async function PATCH(request) {
     }
 
     const profile = await getAuthenticatedProfile(user);
+    const current = (profile.events || []).find((entry) => entry.eventId === eventId)?.status;
+    // "Going" comes from a confirmed booking, so a click can't undo or downgrade it.
+    if (current === "going" && status !== "going") {
+      return NextResponse.json(
+        { error: "You're confirmed as going. Manage this from your ticket or guest-list entry." },
+        { status: 409 },
+      );
+    }
     profile.events = (profile.events || []).filter((entry) => entry.eventId !== eventId);
-    profile.events.push({ eventId, status });
+    // "none" removes the choice (for example, taking back "Interested").
+    if (status !== "none") profile.events.push({ eventId, status });
     await profile.save();
 
     return NextResponse.json({ activity: serializeActivity(profile) });

@@ -6,57 +6,38 @@ import FeaturedEvent from "@/components/events/FeaturedEvent";
 import EventGrid from "@/components/events/EventGrid";
 import FilterDrawer from "@/components/events/FilterDrawer";
 import CreateEventModal from "@/components/events/CreateEventModal";
+import { Footer } from "@/components/ui/footer-section";
 import { events } from "@/data/events";
+import { addDays, todayISO, weekendRange } from "@/lib/eventDates";
+import { NO_FILTERS, hasFilters, toggleChoice } from "@/lib/eventFilters";
 import { useEventActivity } from "@/components/social/EventActivityProvider";
 
 function filterEvents(eventsToFilter, filters) {
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
+  const today = todayISO();
+  const tomorrow = addDays(today, 1);
+  const weekEnd = addDays(today, 7);
+  const [weekendStart, weekendEnd] = weekendRange(today);
 
-  const tomorrow = new Date(today);
-  tomorrow.setDate(today.getDate() + 1);
-
-  const weekEnd = new Date(today);
-  weekEnd.setDate(today.getDate() + 7);
-
-  const daysUntilSaturday = (6 - today.getDay() + 7) % 7;
-  const weekendStart = new Date(today);
-  weekendStart.setDate(today.getDate() + daysUntilSaturday);
-  const weekendEnd = new Date(weekendStart);
-  weekendEnd.setDate(weekendStart.getDate() + 1);
+  const dateTests = {
+    Today: (date) => date === today,
+    Tomorrow: (date) => date === tomorrow,
+    "This Week": (date) => date <= weekEnd,
+    "This Weekend": (date) => date >= weekendStart && date <= weekendEnd,
+  };
+  const priceTests = {
+    Free: (price) => price === 0,
+    Paid: (price) => price > 0,
+    "Under ₹2,000": (price) => price <= 2000,
+    "Under ₹5,000": (price) => price <= 5000,
+  };
+  const matchesAny = (selected, test) => !selected.length || selected.some(test);
 
   return eventsToFilter.filter((event) => {
-    const eventDate = new Date(`${event.dateISO}T00:00:00`);
     const price = Number(event.price.replace(/[^0-9.]/g, "")) || 0;
-
-    const matchesDate =
-      filters.date === "Anytime" ||
-      (filters.date === "Today" && eventDate.getTime() === today.getTime()) ||
-      (filters.date === "Tomorrow" &&
-        eventDate.getTime() === tomorrow.getTime()) ||
-      (filters.date === "This Week" &&
-        eventDate >= today &&
-        eventDate <= weekEnd) ||
-      (filters.date === "This Weekend" &&
-        eventDate >= weekendStart &&
-        eventDate <= weekendEnd);
-
-    const matchesPrice =
-      filters.price === "Any Price" ||
-      (filters.price === "Free" && price === 0) ||
-      (filters.price === "Paid" && price > 0) ||
-      (filters.price === "Under ₹2,000" && price <= 2000) ||
-      (filters.price === "Under ₹5,000" && price <= 5000);
-
-    const matchesCity =
-      filters.city === "All Cities" ||
-      (event.city || "Mumbai") === filters.city;
-
     return (
-      matchesCity &&
-      matchesDate &&
-      matchesPrice &&
-      event.distance <= Number(filters.distance)
+      matchesAny(filters.city, (city) => event.city === city) &&
+      matchesAny(filters.date, (option) => dateTests[option](event.dateISO)) &&
+      matchesAny(filters.price, (option) => priceTests[option](price))
     );
   });
 }
@@ -65,22 +46,21 @@ export default function Events() {
   const [filterOpen, setFilterOpen] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
   const [uploadedEvents, setUploadedEvents] = useState([]);
-  const [filters, setFilters] = useState({
-    city: "All Cities",
-    date: "Anytime",
-    price: "Any Price",
-    distance: 50,
-  });
+  const [filters, setFilters] = useState(NO_FILTERS);
 
-  const allEvents = useMemo(
-    () => [...events, ...uploadedEvents],
-    [uploadedEvents],
-  );
+  // Only events that haven't happened yet, soonest first.
+  const allEvents = useMemo(() => {
+    const today = todayISO();
+    return [...events, ...uploadedEvents]
+      .filter((event) => event.dateISO >= today)
+      .sort((a, b) => a.dateISO.localeCompare(b.dateISO));
+  }, [uploadedEvents]);
   const filteredEvents = useMemo(
     () => filterEvents(allEvents, filters),
     [allEvents, filters],
   );
-  const { authenticated, setEventStatus } = useEventActivity();
+  const [counts, setCounts] = useState({});
+  const { authenticated, setEventStatus, activity } = useEventActivity();
   const handledAction = useRef("");
   const router = useRouter();
 
@@ -96,6 +76,20 @@ export default function Events() {
       active = false;
     };
   }, []);
+
+  // Headline Interested / Going numbers; refreshed after the visitor changes theirs.
+  useEffect(() => {
+    let active = true;
+    fetch("/api/events/counts", { cache: "no-store" })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((payload) => {
+        if (payload && active) setCounts(payload.counts || {});
+      })
+      .catch(() => null);
+    return () => {
+      active = false;
+    };
+  }, [activity]);
 
   useEffect(() => {
     if (!authenticated) return;
@@ -132,12 +126,18 @@ export default function Events() {
   };
 
   return (
-    <main className="relative min-h-screen overflow-x-hidden bg-bg text-ink">
-
+    <main className="relative min-h-screen overflow-x-clip bg-bg text-ink">
       <div className="relative z-10">
-        <FeaturedEvent />
+        <FeaturedEvent total={allEvents.length} shown={filteredEvents.length} />
         <EventGrid
           events={filteredEvents}
+          counts={counts}
+          authenticated={authenticated}
+          dates={filters.date}
+          onDate={(date) => setFilters((current) => ({ ...current, date: date ? toggleChoice(current.date, date) : [] }))}
+          // "Tomorrow" has no chip in the bar, so it counts on the Filters button.
+          extraFilters={filters.city.length + filters.price.length + Number(filters.date.includes("Tomorrow"))}
+          onClear={hasFilters(filters) ? () => setFilters(NO_FILTERS) : undefined}
           onFilterClick={() => setFilterOpen(true)}
           onCreateClick={openCreateEvent}
         />
@@ -155,11 +155,10 @@ export default function Events() {
         onCreated={(event) => {
           if (["Published", "published"].includes(event.status)) {
             setUploadedEvents((current) => [event, ...current]);
-          } else {
-            router.push("/promoter");
           }
         }}
       />
+      <Footer />
     </main>
   );
 }

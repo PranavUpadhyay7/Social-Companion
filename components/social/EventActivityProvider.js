@@ -16,6 +16,7 @@ export function EventActivityProvider({ children, authenticated = false }) {
   const [activity, setActivity] = useState({});
   const [pendingEventId, setPendingEventId] = useState(null);
   const [error, setError] = useState("");
+  const [errorEventId, setErrorEventId] = useState(null);
   const router = useRouter();
 
   useEffect(() => {
@@ -51,6 +52,7 @@ export function EventActivityProvider({ children, authenticated = false }) {
 
     setPendingEventId(eventId);
     setError("");
+    setErrorEventId(eventId);
     try {
       const response = await fetch("/api/events/activity", {
         method: "PATCH",
@@ -74,8 +76,8 @@ export function EventActivityProvider({ children, authenticated = false }) {
   }, [authenticated, router]);
 
   const value = useMemo(
-    () => ({ activity, setEventStatus, pendingEventId, error, authenticated }),
-    [activity, setEventStatus, pendingEventId, error, authenticated],
+    () => ({ activity, setEventStatus, pendingEventId, error, errorEventId, authenticated }),
+    [activity, setEventStatus, pendingEventId, error, errorEventId, authenticated],
   );
 
   return (

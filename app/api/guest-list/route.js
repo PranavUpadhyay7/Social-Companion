@@ -71,6 +71,10 @@ export async function POST(request) {
     return NextResponse.json({ error: "This guest list is not available yet." }, { status: 409 });
   }
   const isOwner = event.ownerProfileId === String(user.id);
+  const closesAt = event.guestListSettings.closesAt;
+  if (source === "public_request" && closesAt && closesAt < new Date()) {
+    return NextResponse.json({ error: "This guest list has closed." }, { status: 409 });
+  }
   if (source !== "public_request" && !isOwner) {
     return NextResponse.json({ error: "Only the event promoter can invite guests." }, { status: 403 });
   }

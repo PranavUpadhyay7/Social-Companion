@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { connectMongo } from "@/lib/mongodb";
 import { enforceRateLimit } from "@/lib/apiSecurity";
 import { getSessionUser } from "@/lib/session";
+import Block from "@/models/Block";
 import GuestEntry from "@/models/GuestEntry";
 import Profile from "@/models/Profile";
 
@@ -31,8 +32,14 @@ export async function GET(request, { params }) {
   }
 
   await connectMongo();
+  // Anyone I blocked, or who blocked me, is left out of both lists.
+  const viewerId = String(user.id);
+  const blocks = await Block.find({ $or: [{ blockerProfileId: viewerId }, { blockedProfileId: viewerId }] })
+    .select("blockerProfileId blockedProfileId")
+    .lean();
+  const hidden = new Set(blocks.map((block) => (block.blockerProfileId === viewerId ? block.blockedProfileId : block.blockerProfileId)));
   const [interestedProfiles, confirmedEntries] = await Promise.all([
-    Profile.find({ events: { $elemMatch: { eventId, status: "interested" } } })
+    Profile.find({ profileId: { $nin: [...hidden] }, events: { $elemMatch: { eventId, status: "interested" } } })
       .select("profileId name age image music")
       .limit(100)
       .lean(),
@@ -48,7 +55,7 @@ export async function GET(request, { params }) {
       .limit(100)
       .lean(),
   ]);
-  const goingIds = [...new Set(confirmedEntries.map((entry) => entry.userProfileId))];
+  const goingIds = [...new Set(confirmedEntries.map((entry) => entry.userProfileId))].filter((id) => !hidden.has(id));
   const goingProfiles = goingIds.length
     ? await Profile.find({ profileId: { $in: goingIds } })
         .select("profileId name age image music")

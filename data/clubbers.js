@@ -1,3 +1,5 @@
+import { sampleEvent } from "@/data/events";
+
 const nightlifeMedia = [
   "https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?auto=format&fit=crop&w=1200&h=2100&q=88",
   "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=1200&h=2100&q=88",
@@ -41,7 +43,7 @@ export const clubbers = [
     vibe: "Dancing first, conversations later",
     event: "After Dark",
     eventId: 6,
-    eventDate: "SEP 02",
+    eventDate: sampleEvent("After Dark").date,
     eventStatus: "going",
     events: [
       { eventId: 6, status: "going" },
@@ -67,7 +69,7 @@ export const clubbers = [
     vibe: "High energy, no early exits",
     event: "Night Signal",
     eventId: 1,
-    eventDate: "AUG 24",
+    eventDate: sampleEvent("Night Signal").date,
     eventStatus: "going",
     events: [
       { eventId: 1, status: "going" },
@@ -93,7 +95,7 @@ export const clubbers = [
     vibe: "Warm crowd, good conversation",
     event: "Rooftop Sessions",
     eventId: 3,
-    eventDate: "SEP 09",
+    eventDate: sampleEvent("Rooftop Sessions").date,
     eventStatus: "interested",
     events: [
       { eventId: 3, status: "interested" },
@@ -119,7 +121,7 @@ export const clubbers = [
     vibe: "Easygoing with a late finish",
     event: "Blue Hour",
     eventId: 5,
-    eventDate: "AUG 22",
+    eventDate: sampleEvent("Blue Hour").date,
     eventStatus: "going",
     events: [
       { eventId: 5, status: "going" },
@@ -145,7 +147,7 @@ export const clubbers = [
     vibe: "Social, spontaneous and upbeat",
     event: "Neon Garden",
     eventId: 7,
-    eventDate: "SEP 05",
+    eventDate: sampleEvent("Neon Garden").date,
     eventStatus: "interested",
     events: [
       { eventId: 7, status: "interested" },
@@ -171,7 +173,7 @@ export const clubbers = [
     vibe: "Curated plans, relaxed energy",
     event: "Frequency",
     eventId: 9,
-    eventDate: "SEP 12",
+    eventDate: sampleEvent("Frequency").date,
     eventStatus: "going",
     events: [
       { eventId: 9, status: "going" },
@@ -197,7 +199,7 @@ export const clubbers = [
     vibe: "Friendly crowd and a packed dance floor",
     event: "After Dark",
     eventId: 6,
-    eventDate: "SEP 02",
+    eventDate: sampleEvent("After Dark").date,
     eventStatus: "going",
     events: [
       { eventId: 6, status: "going" },
@@ -223,7 +225,7 @@ export const clubbers = [
     vibe: "Easy plans and serious music",
     event: "Night Signal",
     eventId: 1,
-    eventDate: "AUG 24",
+    eventDate: sampleEvent("Night Signal").date,
     eventStatus: "going",
     events: [
       { eventId: 1, status: "going" },
@@ -249,7 +251,7 @@ export const clubbers = [
     vibe: "Good conversation with room to dance",
     event: "Rooftop Sessions",
     eventId: 3,
-    eventDate: "SEP 09",
+    eventDate: sampleEvent("Rooftop Sessions").date,
     eventStatus: "interested",
     events: [
       { eventId: 3, status: "interested" },
@@ -275,7 +277,7 @@ export const clubbers = [
     vibe: "Big nights with a dependable crew",
     event: "Neon Garden",
     eventId: 7,
-    eventDate: "SEP 05",
+    eventDate: sampleEvent("Neon Garden").date,
     eventStatus: "interested",
     events: [
       { eventId: 7, status: "interested" },

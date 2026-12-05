@@ -1,150 +1,165 @@
-export const events = [
+// Demo house parties for the prototype. Dates are set relative to today so the
+// listing never goes stale; replace this file with real events before launch.
+import { addDays, longDate, shortDate, todayISO } from "@/lib/eventDates";
+
+const samples = [
   {
     id: 1,
-    title: "Underground Electronic Sessions",
+    title: "Night Signal: Basement House Party",
     shortTitle: "Night Signal",
     category: "NIGHTLIFE",
-    date: "AUG 24",
-    dateISO: "2026-08-24",
-    distance: 4,
-    fullDate: "Mon, Aug 24, 2026",
-    venue: "The Black Box, Lower Parel",
+    city: "Mumbai",
+    inDays: 0,
+    venue: "Basement flat, Lower Parel",
     time: "10:00 PM - 4:00 AM",
     price: "₹1,499",
+    description:
+      "A low-lit basement house party with driving electronic sets from two local DJs. Music starts at eleven and the floor stays full until late. 18+. Partywear.",
+    entryConditions: "Carry a government ID. Last entry is at 1:00 AM.",
     image:
       "https://images.unsplash.com/photo-1574391884720-bbc3740c59d1?auto=format&fit=crop&w=1400&q=90",
   },
-
   {
     id: 2,
-    title: "AI Innovators Summit 2026: Generative Intelligence & Future Tech",
+    title: "Future State: Synth Night at the Loft",
     shortTitle: "Future State",
-    category: "TECH",
-    date: "AUG 20",
-    dateISO: "2026-08-20",
-    distance: 12,
-    fullDate: "Thu, Aug 20, 2026",
-    venue: "Jio World Convention Centre, BKC",
-    time: "9:00 AM - 6:00 PM",
-    price: "₹7,999",
+    category: "NIGHTLIFE",
+    city: "Delhi NCR",
+    inDays: 1,
+    venue: "Private loft, Hauz Khas",
+    time: "8:00 PM - 1:00 AM",
+    price: "₹999",
+    description:
+      "A loft party with live synth sets, coloured light and a small dance floor. Come early to claim a corner and meet people before it fills up. 18+. Come as you are.",
+    entryConditions: "Show your pass at the door. No re-entry after midnight.",
     image:
-      "https://images.unsplash.com/photo-1505373877841-8d25f7d46678?auto=format&fit=crop&w=1400&q=90",
+      "https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?auto=format&fit=crop&w=1400&q=90",
   },
-
   {
     id: 3,
-    title: "Sunset Rooftop Acoustic Sessions & Natural Wine",
+    title: "Rooftop Sessions: Sunset and Wine",
     shortTitle: "Rooftop Sessions",
-    category: "MUSIC",
-    date: "AUG 18",
-    dateISO: "2026-08-18",
-    distance: 7,
-    fullDate: "Tue, Aug 18, 2026",
-    venue: "AER, Worli",
-    time: "6:00 PM - 9:30 PM",
+    category: "NIGHTLIFE",
+    city: "Goa",
+    inDays: 2,
+    venue: "Terrace villa, Assagao",
+    time: "6:00 PM - 10:00 PM",
     price: "₹1,999",
+    description:
+      "A sunset terrace get-together with acoustic music, wine and small plates. Seating is limited, so arrive early for the best spot. 21+. Smart casual.",
+    entryConditions: "Carry a government ID. Seating is limited.",
     image:
       "https://images.unsplash.com/photo-1510812431401-41d2bd2722f3?auto=format&fit=crop&w=1400&q=90",
   },
-
   {
     id: 4,
-    title: "Secret Standup Comedy Underground Showcase",
+    title: "Late Set: Friends of Friends",
     shortTitle: "Late Set",
-    category: "COMEDY",
-    date: "AUG 17",
-    dateISO: "2026-08-17",
-    distance: 19,
-    fullDate: "Mon, Aug 17, 2026",
-    venue: "The Habitat, Khar",
-    time: "8:00 PM - 10:00 PM",
+    category: "NIGHTLIFE",
+    city: "Bengaluru",
+    inDays: 4,
+    venue: "Terrace flat, Indiranagar",
+    time: "8:00 PM - 12:00 AM",
     price: "Free",
+    description:
+      "A relaxed free hangout for people new to the city. Bring a snack to share, pick a song for the queue and stay as long as you like. 18+. Casual.",
+    entryConditions: "Arrive by 9:00 PM. Be kind to the neighbours.",
     image:
-      "https://images.unsplash.com/photo-1585699324551-f6c309eedeca?auto=format&fit=crop&w=1400&q=90",
+      "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=1400&q=90",
   },
-
   {
     id: 5,
-    title: "Midnight Jazz & Cocktails",
+    title: "Blue Hour: Jazz in the Living Room",
     shortTitle: "Blue Hour",
-    category: "MUSIC",
-    date: "AUG 22",
-    dateISO: "2026-08-22",
-    distance: 28,
-    fullDate: "Sat, Aug 22, 2026",
-    venue: "The Piano Room, Lower Parel",
-    time: "8:00 PM - 1:00 AM",
+    category: "NIGHTLIFE",
+    city: "Pune",
+    inDays: 6,
+    venue: "Apartment, Koregaon Park",
+    time: "8:00 PM - 12:00 AM",
     price: "₹1,750",
+    description:
+      "A living-room jazz night with a live horn player, a short cocktail menu and room for only a few guests. 21+. Smart casual.",
+    entryConditions: "Carry a government ID. Last entry is at 10:00 PM.",
     image:
       "https://images.unsplash.com/photo-1511192336575-5a79af67a629?auto=format&fit=crop&w=1400&q=90",
   },
-
   {
     id: 6,
-    title: "After Dark: Warehouse Sessions",
+    title: "After Dark: House and Techno",
     shortTitle: "After Dark",
     category: "NIGHTLIFE",
-    date: "SEP 02",
-    dateISO: "2026-09-02",
-    distance: 8,
-    fullDate: "Wed, Sep 2, 2026",
-    venue: "Famous Studios, Mahalaxmi",
+    city: "Mumbai",
+    inDays: 9,
+    venue: "Studio house, Mahalaxmi",
     time: "10:00 PM - 4:00 AM",
     price: "₹2,499",
+    description:
+      "A late house party with two rooms of house and techno. Expect a big sound system, minimal lighting and a crowd that stays until the end. 18+. Partywear.",
+    entryConditions: "Carry a government ID. No re-entry after 2:00 AM.",
     image:
       "https://images.unsplash.com/photo-1524368535928-5b5e00ddc76b?auto=format&fit=crop&w=1400&q=90",
   },
-
   {
     id: 7,
-    title: "Neon Garden Open Air",
+    title: "Neon Garden: Lawn Party",
     shortTitle: "Neon Garden",
-    category: "MUSIC",
-    date: "SEP 05",
-    dateISO: "2026-09-05",
-    distance: 34,
-    fullDate: "Sat, Sep 5, 2026",
-    venue: "Bayview Lawns, Mazgaon",
+    category: "NIGHTLIFE",
+    city: "Goa",
+    inDays: 13,
+    venue: "Garden bungalow, Anjuna",
     time: "7:00 PM - 1:00 AM",
+    price: "₹5,500",
+    description:
+      "A garden party with neon decor, confetti at midnight and DJs out on the lawn. Come in a group and make a night of it. 18+. Wear something bright.",
+    entryConditions: "Carry a government ID. No outside drinks.",
+    image:
+      "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=1400&q=90",
+  },
+  {
+    id: 8,
+    title: "Supper Club: Dinner and Vinyl",
+    shortTitle: "Supper Club",
+    category: "NIGHTLIFE",
+    city: "Mumbai",
+    inDays: 20,
+    venue: "Heritage home, Bandra",
+    time: "7:30 PM - 11:00 PM",
+    price: "Free",
+    description:
+      "A home dinner at a long shared table, with vinyl playing through the evening. Courses are served together, so please arrive on time. 21+. Smart casual.",
+    entryConditions: "Share dietary needs when you request your spot. Seating starts at 7:30 PM.",
+    image:
+      "https://images.unsplash.com/photo-1527529482837-4698179dc6ce?auto=format&fit=crop&w=1400&q=90",
+  },
+  {
+    id: 9,
+    title: "Frequency: Open House Rave",
+    shortTitle: "Frequency",
+    category: "NIGHTLIFE",
+    city: "Hyderabad",
+    inDays: 30,
+    venue: "Duplex, Jubilee Hills",
+    time: "9:00 PM - 3:00 AM",
     price: "₹3,499",
+    description:
+      "A high-energy open house with a rotating line-up of friends on the decks. Loud, friendly and easy to join even if you come alone. 18+. Come as you are.",
+    entryConditions: "Carry a government ID. Last entry is at midnight.",
     image:
       "https://images.unsplash.com/photo-1501386761578-eac5c94b800a?auto=format&fit=crop&w=1400&q=90",
   },
-
-  {
-    id: 8,
-    title: "Candlelight Dinner & Vinyl",
-    shortTitle: "Supper Club",
-    category: "FOOD",
-    date: "SEP 09",
-    dateISO: "2026-09-09",
-    distance: 14,
-    fullDate: "Wed, Sep 9, 2026",
-    venue: "The Conservatory, Bandra",
-    time: "7:30 PM - 11:00 PM",
-    price: "₹4,500",
-    image:
-      "https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&w=1400&q=90",
-  },
-
-  {
-    id: 9,
-    title: "Immersive Light and Sound Installation",
-    shortTitle: "Frequency",
-    category: "TECH",
-    date: "SEP 12",
-    dateISO: "2026-09-12",
-    distance: 47,
-    fullDate: "Sat, Sep 12, 2026",
-    venue: "NMACC Studio, BKC",
-    time: "8:00 PM - 12:00 AM",
-    price: "₹1,299",
-    image:
-      "https://images.unsplash.com/photo-1531058020387-3be344556be6?auto=format&fit=crop&w=1400&q=90",
-  },
 ];
 
-export const categories = ["All", "Music", "Nightlife", "Food", "Comedy"];
+const today = todayISO();
+
+export const events = samples.map(({ inDays, ...event }) => {
+  const dateISO = addDays(today, inDays);
+  return { ...event, dateISO, date: shortDate(dateISO), fullDate: longDate(dateISO) };
+});
+
+// The date and photo of a sample event, for demo groups and clubbers that mention it.
+export function sampleEvent(shortTitle) {
+  return events.find((event) => event.shortTitle === shortTitle);
+}
 
 export const eventCities = [
   "Mumbai",
