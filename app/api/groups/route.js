@@ -34,7 +34,7 @@ function serialize(group, userId = "") {
 }
 
 export async function GET(request) {
-  const limited = enforceRateLimit(request, 100);
+  const limited = await enforceRateLimit(request, 100);
   if (limited) return limited;
   const user = await getSessionUser();
   await connectMongo();
@@ -47,7 +47,7 @@ export async function POST(request) {
   if (originError) return originError;
   const sizeError = rejectBodyOverLimit(request, 16 * 1024);
   if (sizeError) return sizeError;
-  const limited = enforceRateLimit(request, 5, 60 * 60_000);
+  const limited = await enforceRateLimit(request, 5, 60 * 60_000);
   if (limited) return limited;
   const user = await getSessionUser();
   if (!user) return NextResponse.json({ error: "Login to create a group." }, { status: 401 });
@@ -71,7 +71,7 @@ export async function PATCH(request) {
   if (originError) return originError;
   const sizeError = rejectBodyOverLimit(request, 8 * 1024);
   if (sizeError) return sizeError;
-  const limited = enforceRateLimit(request, 30);
+  const limited = await enforceRateLimit(request, 30);
   if (limited) return limited;
   const user = await getSessionUser();
   if (!user) return NextResponse.json({ error: "Login to join a group." }, { status: 401 });

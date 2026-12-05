@@ -19,7 +19,7 @@ async function findMediaFile(mediaId) {
 }
 
 export async function GET(request, { params }) {
-  const limited = enforceRateLimit(request, 300);
+  const limited = await enforceRateLimit(request, 600);
   if (limited) return limited;
   const user = await getSessionUser();
   if (!user) return new NextResponse(null, { status: 401 });
@@ -63,7 +63,7 @@ export async function GET(request, { params }) {
 export async function DELETE(request, { params }) {
   const originError = rejectCrossOrigin(request);
   if (originError) return originError;
-  const limited = enforceRateLimit(request, 20);
+  const limited = await enforceRateLimit(request, 20);
   if (limited) return limited;
   const user = await getSessionUser();
   if (!user) {

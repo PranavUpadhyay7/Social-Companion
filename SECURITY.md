@@ -19,6 +19,7 @@ when authentication is unavailable.
 2. Use a newly rotated Google OAuth client secret and exact HTTPS redirect URIs.
 3. Set `AUTH_TRUST_HOST=true` only behind a proxy/host you control.
 4. Set `TRUST_PROXY_HEADERS=true` only when that proxy overwrites forwarded IP headers.
+   On Vercel this is detected automatically.
 5. Use MongoDB Atlas with TLS, a least-privilege database user and a narrow IP
    access list or private endpoint. Do not use `0.0.0.0/0` in production.
 6. Enable MFA for Google Cloud, MongoDB Atlas and hosting-provider administrators.

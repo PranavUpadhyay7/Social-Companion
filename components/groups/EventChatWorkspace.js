@@ -1,7 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { MessageCircle, Send } from "lucide-react";
+import { mergeMessages } from "@/lib/chatMessages.mjs";
+import { usePolling } from "@/lib/usePolling";
 
 export default function EventChatWorkspace() {
   const [rooms, setRooms] = useState([]);
@@ -21,19 +23,26 @@ export default function EventChatWorkspace() {
       .catch((loadError) => setError(loadError.message));
   }, []);
 
-  const loadMessages = useCallback(async () => {
-    if (!activeId) return;
-    const response = await fetch(`/api/event-chats/${activeId}/messages`, { cache: "no-store" });
-    const payload = await response.json();
-    if (response.ok) setMessages(payload.messages || []);
-  }, [activeId]);
+  // Which room is on screen, and when it was last checked.
+  const roomRef = useRef({ id: null, cursor: null });
 
   useEffect(() => {
-    loadMessages();
-    if (!activeId) return undefined;
-    const timer = window.setInterval(loadMessages, 5000);
-    return () => window.clearInterval(timer);
-  }, [activeId, loadMessages]);
+    roomRef.current = { id: activeId, cursor: null };
+    setMessages([]);
+  }, [activeId]);
+
+  const loadMessages = useCallback(async () => {
+    if (!activeId) return;
+    const { cursor } = roomRef.current;
+    const query = cursor ? `?after=${encodeURIComponent(cursor)}` : "";
+    const response = await fetch(`/api/event-chats/${activeId}/messages${query}`, { cache: "no-store" });
+    const payload = await response.json();
+    if (!response.ok || roomRef.current.id !== activeId) return;
+    roomRef.current.cursor = payload.cursor;
+    setMessages((current) => (payload.replace ? payload.messages : mergeMessages(current, payload.messages)));
+  }, [activeId]);
+
+  usePolling(loadMessages, 5000, Boolean(activeId));
 
   const send = async (event) => {
     event.preventDefault();
@@ -42,7 +51,7 @@ export default function EventChatWorkspace() {
     const response = await fetch(`/api/event-chats/${activeId}/messages`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text }) });
     const payload = await response.json();
     if (!response.ok) return setError(payload.error || "Message could not be sent.");
-    setMessages((current) => [...current, payload.message]);
+    setMessages((current) => mergeMessages(current, [payload.message]));
     setDraft("");
   };
 

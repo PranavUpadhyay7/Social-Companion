@@ -10,7 +10,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function GET(request) {
-  const limited = enforceRateLimit(request, 80);
+  const limited = await enforceRateLimit(request, 80);
   if (limited) return limited;
   const user = await getSessionUser();
   if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });

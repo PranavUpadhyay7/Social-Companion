@@ -11,7 +11,7 @@ export async function POST(request) {
   if (originError) return originError;
   const sizeError = rejectBodyOverLimit(request, 8 * 1024);
   if (sizeError) return sizeError;
-  const limited = enforceRateLimit(request, 5, 60 * 60_000);
+  const limited = await enforceRateLimit(request, 5, 60 * 60_000);
   if (limited) return limited;
   const user = await getSessionUser();
   if (!user) return NextResponse.json({ error: "Login to submit a report." }, { status: 401 });

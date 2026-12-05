@@ -45,8 +45,8 @@ Google passwords are never available to SceneMates. Provider access, refresh and
 - Use a separate OAuth client and database user for production.
 - Use HTTPS in production and replace the local Google origin and callback with the exact production URLs.
 - Give the production MongoDB user only the permissions this application needs.
-- Profile uploads are type, signature, size and count checked before being stored.
-- The in-memory API rate limiter is suitable for local development. Replace it with a shared Redis-backed limiter before running multiple production instances.
+- Profile uploads are type, signature, size and count checked before being stored. Photos are shrunk in the browser first; videos are sent as they are, so hosts with a request size limit (about 4.5 MB on Vercel) will refuse larger ones.
+- The in-memory API rate limiter counts signed-in users by account and others by network address. It is suitable for local development. Replace it with a shared Redis-backed limiter before running multiple production instances.
 
 Run the project checks with:
 

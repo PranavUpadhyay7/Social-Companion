@@ -6,6 +6,7 @@ import { ImagePlus, MapPin, X } from "lucide-react";
 import { eventCities } from "@/data/events";
 import { todayISO } from "@/lib/eventDates";
 import { useDialog } from "@/lib/useDialog";
+import { MAX_SOURCE_IMAGE_BYTES, shrinkImage } from "@/lib/shrinkImage";
 
 const MAX_COVER_BYTES = 8 * 1024 * 1024;
 
@@ -79,8 +80,8 @@ export default function CreateEventModal({ open, onClose, onCreated }) {
   };
 
   const chooseCover = (file) => {
-    if (file && file.size > MAX_COVER_BYTES) {
-      setError("Cover images must be 8 MB or smaller.");
+    if (file && file.size > MAX_SOURCE_IMAGE_BYTES) {
+      setError("Choose a cover image of 25 MB or smaller.");
       return;
     }
     setError("");
@@ -96,11 +97,15 @@ export default function CreateEventModal({ open, onClose, onCreated }) {
     try {
       const payload = new FormData();
       Object.entries(form).forEach(([key, value]) => payload.set(key, value));
-      if (cover) payload.set("cover", cover);
+      if (cover) {
+        const upload = await shrinkImage(cover);
+        if (upload.size > MAX_COVER_BYTES) throw new Error("This cover could not be made small enough. Try another image.");
+        payload.set("cover", upload);
+      }
 
       const response = await fetch("/api/events", { method: "POST", body: payload });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.error || "The event could not be submitted.");
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || (response.status === 413 ? "The cover is too large to upload. Try a smaller image." : "The event could not be submitted."));
 
       onCreated(result.event);
       setForm(initialForm);
@@ -184,7 +189,7 @@ export default function CreateEventModal({ open, onClose, onCreated }) {
                 ) : (
                   <span className="flex flex-col items-center gap-3 px-6 text-center text-muted">
                     <ImagePlus size={24} strokeWidth={1.4} />
-                    JPG, PNG or WebP · max 8 MB
+                    JPG, PNG or WebP · max 25 MB
                   </span>
                 )}
                 <input

@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { currentUserProfile } from "@/data/currentUserProfile";
 import OverlayPortal from "./OverlayPortal";
+import { shrinkImage } from "@/lib/shrinkImage";
 
 const fieldClass =
   "mt-2 w-full rounded-xl border border-line bg-surface px-4 py-3 text-sm text-ink outline-none transition placeholder:text-muted hover:border-silver focus:border-silver focus:ring-2 focus:ring-silver/20";
@@ -243,14 +244,14 @@ export default function ProfilePanel({ compact = false }) {
       let savedProfile = profilePayload.profile;
       for (const item of draft.media.filter((entry) => entry.file)) {
         const formData = new FormData();
-        formData.set("file", item.file);
+        formData.set("file", item.type === "image" ? await shrinkImage(item.file) : item.file);
         formData.set("featured", String(item.id === draft.featuredMediaId));
         const response = await fetch("/api/profile/media", {
           method: "POST",
           body: formData,
         });
-        const payload = await response.json();
-        if (!response.ok) throw new Error(payload.error || "Media could not be uploaded.");
+        const payload = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(payload.error || (response.status === 413 ? `${item.name} is too large to upload. Try a smaller file.` : "Media could not be uploaded."));
         savedProfile = payload.profile;
       }
 

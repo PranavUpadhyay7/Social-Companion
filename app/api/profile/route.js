@@ -17,7 +17,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function GET(request) {
-  const limited = enforceRateLimit(request, 80);
+  const limited = await enforceRateLimit(request, 80);
   if (limited) return limited;
   const user = await getSessionUser();
   if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
@@ -37,7 +37,7 @@ export async function PATCH(request) {
   if (originError) return originError;
   const sizeError = rejectBodyOverLimit(request);
   if (sizeError) return sizeError;
-  const limited = enforceRateLimit(request, 20);
+  const limited = await enforceRateLimit(request, 20);
   if (limited) return limited;
   const user = await getSessionUser();
   if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });

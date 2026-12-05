@@ -7,7 +7,7 @@ import Event from "@/models/Event";
 import GuestEntry from "@/models/GuestEntry";
 
 export async function GET(request) {
-  const limited = enforceRateLimit(request, 120);
+  const limited = await enforceRateLimit(request, 120);
   if (limited) return limited;
   const access = await getAccessContext();
   if (!access) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
@@ -36,7 +36,7 @@ export async function POST(request) {
   if (originError) return originError;
   const sizeError = rejectBodyOverLimit(request, 8 * 1024);
   if (sizeError) return sizeError;
-  const limited = enforceRateLimit(request, 60);
+  const limited = await enforceRateLimit(request, 60);
   if (limited) return limited;
   const access = await getAccessContext();
   if (!access) return NextResponse.json({ error: "Authentication required." }, { status: 401 });

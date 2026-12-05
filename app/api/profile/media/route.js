@@ -25,7 +25,7 @@ export async function POST(request) {
   if (originError) return originError;
   const sizeError = rejectBodyOverLimit(request, MAX_VIDEO_BYTES + 1024 * 1024);
   if (sizeError) return sizeError;
-  const limited = enforceRateLimit(request, 10, 10 * 60_000);
+  const limited = await enforceRateLimit(request, 10, 10 * 60_000);
   if (limited) return limited;
 
   const user = await getSessionUser();
@@ -38,7 +38,8 @@ export async function POST(request) {
     const formData = await request.formData();
     const file = formData.get("file");
     const makeFeatured = formData.get("featured") === "true";
-    if (!(file instanceof File)) {
+    // Blob, not File: Node 18 has no global File.
+    if (!(file instanceof Blob)) {
       return NextResponse.json({ error: "Choose an image or video to upload." }, { status: 400 });
     }
 

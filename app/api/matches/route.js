@@ -21,7 +21,7 @@ export async function POST(request) {
   if (originError) return originError;
   const sizeError = rejectBodyOverLimit(request);
   if (sizeError) return sizeError;
-  const limited = enforceRateLimit(request, 30);
+  const limited = await enforceRateLimit(request, 30);
   if (limited) return limited;
 
   const user = await getSessionUser();
@@ -94,7 +94,7 @@ export async function DELETE(request) {
   if (originError) return originError;
   const sizeError = rejectBodyOverLimit(request);
   if (sizeError) return sizeError;
-  const limited = enforceRateLimit(request, 20);
+  const limited = await enforceRateLimit(request, 20);
   if (limited) return limited;
 
   const user = await getSessionUser();

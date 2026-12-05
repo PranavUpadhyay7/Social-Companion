@@ -92,7 +92,7 @@ function serializeEvent(event, promoter = null, promoterStats = {}) {
 }
 
 export async function GET(request) {
-  const limited = enforceRateLimit(request, 100);
+  const limited = await enforceRateLimit(request, 100);
   if (limited) return limited;
 
   try {
@@ -125,7 +125,7 @@ export async function POST(request) {
   if (originError) return originError;
   const sizeError = rejectBodyOverLimit(request, MAX_IMAGE_BYTES + 256 * 1024);
   if (sizeError) return sizeError;
-  const limited = enforceRateLimit(request, 6, 60 * 60_000);
+  const limited = await enforceRateLimit(request, 6, 60 * 60_000);
   if (limited) return limited;
 
   const user = await getSessionUser();
@@ -176,7 +176,8 @@ export async function POST(request) {
     if (artistInstagram === null) {
       return NextResponse.json({ error: "Enter a valid artist Instagram handle or profile URL." }, { status: 400 });
     }
-    if (!(cover instanceof File) || !IMAGE_TYPES.has(cover.type)) {
+    // Blob, not File: Node 18 has no global File.
+    if (!(cover instanceof Blob) || !IMAGE_TYPES.has(cover.type)) {
       return NextResponse.json({ error: "Upload a JPG, PNG or WebP cover image." }, { status: 415 });
     }
     if (cover.size <= 0 || cover.size > MAX_IMAGE_BYTES) {

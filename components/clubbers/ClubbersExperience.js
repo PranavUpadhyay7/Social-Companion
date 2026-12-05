@@ -1,17 +1,23 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Users } from "lucide-react";
 import ProfilePanel from "./ProfilePanel";
 import SwipeDeck from "./SwipeDeck";
 import ChatPanel from "./ChatPanel";
 import MatchesPanel from "./MatchesPanel";
+import { applyChatUpdates, mergeMessages, sameConversations } from "@/lib/chatMessages.mjs";
+import { usePolling } from "@/lib/usePolling";
 
 export default function ClubbersExperience() {
   const [chats, setChats] = useState([]);
   const [activeChatId, setActiveChatId] = useState(null);
   const [activeView, setActiveView] = useState("discover");
   const [chatState, setChatState] = useState({ loading: true, error: "" });
+
+  const cursorRef = useRef(null);
+  const chatsRef = useRef(chats);
+  chatsRef.current = chats;
 
   const loadChats = useCallback(async ({ quiet = false } = {}) => {
     if (!quiet) setChatState({ loading: true, error: "" });
@@ -20,6 +26,7 @@ export default function ClubbersExperience() {
       const payload = await response.json();
       if (!response.ok) throw new Error(payload.error || "Could not load chats.");
 
+      cursorRef.current = payload.cursor || null;
       setChats(payload.conversations || []);
       setActiveChatId((current) =>
         payload.conversations?.some((chat) => chat.id === current)
@@ -36,11 +43,23 @@ export default function ClubbersExperience() {
     loadChats();
   }, [loadChats]);
 
-  useEffect(() => {
-    if (activeView !== "chats") return undefined;
-    const interval = window.setInterval(() => loadChats({ quiet: true }), 4000);
-    return () => window.clearInterval(interval);
-  }, [activeView, loadChats]);
+  // While chats are open, ask only for what is new. A full reload happens when
+  // a conversation appears or disappears.
+  const checkForUpdates = useCallback(async () => {
+    if (!cursorRef.current) return loadChats({ quiet: true });
+    const response = await fetch(`/api/chat/updates?after=${encodeURIComponent(cursorRef.current)}`, { cache: "no-store" });
+    if (!response.ok) return undefined;
+    const payload = await response.json();
+    if (payload.reload || !sameConversations(chatsRef.current, payload.conversationIds)) {
+      return loadChats({ quiet: true });
+    }
+    cursorRef.current = payload.cursor;
+    setChats((current) => applyChatUpdates(current, payload.messages));
+    setChatState((current) => (current.error ? { loading: false, error: "" } : current));
+    return undefined;
+  }, [loadChats]);
+
+  usePolling(checkForUpdates, 4000, activeView === "chats");
 
   const saveSwipe = useCallback(async (clubber, decision = "like") => {
     try {
@@ -132,7 +151,7 @@ export default function ClubbersExperience() {
       setChats((current) =>
         current.map((chat) =>
           chat.id === chatId
-            ? { ...chat, messages: [...chat.messages, payload.message] }
+            ? { ...chat, messages: mergeMessages(chat.messages, [payload.message]) }
             : chat,
         ),
       );

@@ -7,7 +7,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function GET(request, { params }) {
-  const limited = enforceRateLimit(request, 300);
+  const limited = await enforceRateLimit(request, 600);
   if (limited) return limited;
 
   const { mediaId } = await params;

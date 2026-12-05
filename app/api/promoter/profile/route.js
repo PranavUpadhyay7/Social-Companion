@@ -67,7 +67,7 @@ function serialize(profile, stats = {}) {
 }
 
 export async function GET(request) {
-  const limited = enforceRateLimit(request, 60);
+  const limited = await enforceRateLimit(request, 60);
   if (limited) return limited;
   const user = await getSessionUser();
   if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
@@ -91,7 +91,7 @@ export async function PUT(request) {
   if (originError) return originError;
   const sizeError = rejectBodyOverLimit(request, 64 * 1024);
   if (sizeError) return sizeError;
-  const limited = enforceRateLimit(request, 20);
+  const limited = await enforceRateLimit(request, 20);
   if (limited) return limited;
   const user = await getSessionUser();
   if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });

@@ -22,7 +22,7 @@ async function getConversation(conversationId, currentUserId) {
 }
 
 export async function GET(request, { params }) {
-  const limited = enforceRateLimit(request, 100);
+  const limited = await enforceRateLimit(request, 100);
   if (limited) return limited;
   const user = await getSessionUser();
   if (!user) {
@@ -56,7 +56,7 @@ export async function POST(request, { params }) {
   if (originError) return originError;
   const sizeError = rejectBodyOverLimit(request, 8 * 1024);
   if (sizeError) return sizeError;
-  const limited = enforceRateLimit(request, 30);
+  const limited = await enforceRateLimit(request, 30);
   if (limited) return limited;
 
   const user = await getSessionUser();

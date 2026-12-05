@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 // Public headline numbers for the event cards. Counts only, no names, so it is
 // safe without login. The people lists stay behind /api/events/[eventId]/attendees.
 export async function GET(request) {
-  const limited = enforceRateLimit(request, 60);
+  const limited = await enforceRateLimit(request, 60);
   if (limited) return limited;
 
   try {
