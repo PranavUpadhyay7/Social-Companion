@@ -6,10 +6,23 @@ import SwipeDeck from "./SwipeDeck";
 import ChatPanel from "./ChatPanel";
 import MatchesPanel from "./MatchesPanel";
 import ClubbersRail from "./ClubbersRail";
+import ViewSwitch from "./ViewSwitch";
+import WhosGoingWall from "./WhosGoingWall";
+import CommandCenter from "./CommandCenter";
+import CityLineup from "./CityLineup";
+import { useMediaQuery } from "@/lib/useMediaQuery";
 import { applyChatUpdates, mergeMessages, sameConversations } from "@/lib/chatMessages.mjs";
 import { usePolling } from "@/lib/usePolling";
 
-export default function ClubbersExperience() {
+export default function ClubbersExperience({ initialLayout = "stage", initialEventId = null }) {
+  const [layout, setLayout] = useState(initialLayout);
+  const [eventId, setEventId] = useState(initialEventId);
+  // The command centre and lineup have three columns, so they need a laptop.
+  const wide = useMediaQuery("(min-width: 1280px)");
+  const needsWidth = layout === "command" || layout === "lineup";
+  const shown = needsWidth ? (wide === null ? null : wide ? layout : "stage") : layout;
+  // Saves from every view queue here.
+  const saving = useRef(Promise.resolve());
   const [chats, setChats] = useState([]);
   const [activeChatId, setActiveChatId] = useState(null);
   const [activeView, setActiveView] = useState("discover");
@@ -60,7 +73,23 @@ export default function ClubbersExperience() {
     return undefined;
   }, [loadChats]);
 
-  usePolling(checkForUpdates, 4000, activeView === "chats");
+  usePolling(checkForUpdates, 4000, activeView === "chats" || (activeView === "discover" && shown === "command"));
+
+  // The view and party stay in the address, so a refresh keeps them.
+  useEffect(() => {
+    const params = new URLSearchParams();
+    if (layout !== "stage") {
+      params.set("view", layout);
+      if (eventId) params.set("event", String(eventId));
+    }
+    const query = params.toString();
+    window.history.replaceState(window.history.state, "", query ? `/clubbers?${query}` : "/clubbers");
+  }, [layout, eventId]);
+
+  const changeLayout = useCallback((next) => {
+    setLayout(next);
+    setActiveView("discover");
+  }, []);
 
   // Both report back, so the deck can roll a card back when a save fails.
   const saveSwipe = useCallback(async (person, decision, eventName) => {
@@ -158,10 +187,17 @@ export default function ClubbersExperience() {
     }
   };
 
+  const switcher = (placement) => <ViewSwitch view={shown || layout} wide={Boolean(wide)} onChange={changeLayout} placement={placement} />;
+  const shared = { active: activeView === "discover", saving, initialEventId: eventId, onEvent: setEventId, onSwipeSave: saveSwipe, onMessage: openThread };
+
   return (
     <div className="cl-shell">
-      <ClubbersRail view={activeView} onChange={setActiveView} />
-      <SwipeDeck active={activeView === "discover"} onSwipeSave={saveSwipe} onUndoSave={undoSwipe} onMessage={openThread} />
+      <ClubbersRail view={activeView} onChange={setActiveView} viewSwitch={switcher("rail")} />
+      {shown === "stage" && <SwipeDeck {...shared} onUndoSave={undoSwipe} viewSwitch={switcher("header")} />}
+      {shown === "wall" && <WhosGoingWall {...shared} viewSwitch={switcher("header")} />}
+      {shown === "command" && <CommandCenter {...shared} onUndoSave={undoSwipe} chats={chats} />}
+      {shown === "lineup" && <CityLineup {...shared} onShowWall={() => changeLayout("wall")} />}
+      {shown === null && <main className="cl-main" aria-busy="true" />}
       <ChatPanel
         chats={chats}
         activeChatId={activeChatId}

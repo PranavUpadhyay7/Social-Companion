@@ -14,4 +14,6 @@ export const PersonIcon = (props) => <Icon {...props}><circle cx="12" cy="8" r="
 export const UndoIcon = (props) => <Icon size={18} stroke={1.7} {...props}><path d="M9 7L4 12l5 5" /><path d="M4 12h10a6 6 0 0 1 0 12" /></Icon>;
 export const CloseIcon = (props) => <Icon size={18} stroke={1.8} {...props}><path d="M6 6l12 12M18 6L6 18" /></Icon>;
 export const BackIcon = (props) => <Icon size={18} stroke={1.8} {...props}><path d="M15 6l-6 6 6 6" /></Icon>;
+export const ChevronIcon = ({ way = "up", ...props }) => <Icon size={16} stroke={2} {...props}><path d={way === "up" ? "M6 15l6-6 6 6" : "M6 9l6 6 6-6"} /></Icon>;
 export const PlayIcon = () => <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z" /></svg>;
+export const ViewIcon = (props) => <Icon {...props}><rect x="4" y="4" width="7" height="7" rx="1.5" /><rect x="13" y="4" width="7" height="7" rx="1.5" /><rect x="4" y="13" width="7" height="7" rx="1.5" /><rect x="13" y="13" width="7" height="7" rx="1.5" /></Icon>;

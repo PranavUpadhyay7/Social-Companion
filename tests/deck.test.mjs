@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildDeck, clipLength, nightDate, pronounWords, sharedGenres, startTime, viewerNights } from "../lib/deck.mjs";
+import { buildDeck, buildLineup, chatTime, clipLength, nightDate, pronounWords, sharedGenres, startTime, viewerNights } from "../lib/deck.mjs";
 import { distanceBetween } from "../lib/areas.mjs";
 
 const today = "2026-12-05";
@@ -102,4 +102,42 @@ test("profile wording follows pronouns, and clip lengths read as minutes", () =>
   assert.equal(clipLength(75.4), "1:15");
   assert.equal(clipLength(null), "");
   assert.equal(clipLength(Infinity), "");
+});
+
+test("the lineup lists that city's parties that night: mine first, then the busiest", () => {
+  const people = [
+    person("a", [[1, "going"]], { music: ["Jazz"] }),
+    person("b", [[1, "interested"], [3, "going"]], { music: ["Techno"] }),
+    person("c", [[3, "going"], [2, "interested"]], { area: "Jakhan", sameArea: true }),
+    person("d", [[5, "going"], [4, "going"]]),
+  ];
+  const lineup = buildLineup({ viewer, people, selected: eventsById.get(1), eventsById, today });
+  assert.deepEqual(ids(lineup.parties), [1, 3, 2]);
+  assert.deepEqual(lineup.parties.map((party) => [party.going, party.interested]), [[1, 1], [2, 0], [0, 1]]);
+  assert.deepEqual(ids(lineup.parties[0].attendees), ["a", "b"]);
+  assert.equal(lineup.total, 3);
+  assert.deepEqual(ids(lineup.people).sort(), ["a", "b", "c"]);
+
+  const [b, c] = lineup.parties[1].attendees;
+  assert.equal(b.caption, "Both like techno");
+  assert.equal(b.reason, "Going to Deep Hours at Deep Hours House tonight · both like techno");
+  assert.equal(b.goingToo, false);
+  assert.equal(c.caption, "Same area as you");
+  assert.equal(c.reason, "Going to Deep Hours at Deep Hours House tonight · same area as you");
+  assert.equal(lineup.parties[0].attendees[0].goingToo, true);
+});
+
+test("someone interested in a party that is not mine is described as only interested", () => {
+  const lineup = buildLineup({ viewer, people: [person("a", [[3, "interested"]], { mutualCount: 3 })], selected: eventsById.get(1), eventsById, today });
+  const [attendee] = lineup.parties.find((party) => party.id === 3).attendees;
+  assert.equal(attendee.reason, "Interested in Deep Hours · 3 mutual vibes");
+  assert.equal(attendee.caption, "3 mutual vibes");
+});
+
+test("chat times shorten as they age", () => {
+  const now = new Date(2026, 11, 5, 23, 0);
+  assert.equal(chatTime(new Date(2026, 11, 5, 21, 14).toISOString(), now), "21:14");
+  assert.equal(chatTime(new Date(2026, 11, 4, 23, 30).toISOString(), now), "FRI");
+  assert.equal(chatTime(new Date(2026, 10, 28, 9, 0).toISOString(), now), "28 NOV");
+  assert.equal(chatTime(null, now), "");
 });

@@ -9,7 +9,7 @@ const ITEMS = [
 ];
 
 // Left rail on larger screens, bottom tab bar on phones.
-export default function ClubbersRail({ view, onChange }) {
+export default function ClubbersRail({ view, onChange, viewSwitch }) {
   return (
     <nav aria-label="Clubbers" className="cl-rail">
       <Link href="/" aria-label="SceneMates home" className="cl-logo">SM</Link>
@@ -19,6 +19,7 @@ export default function ClubbersRail({ view, onChange }) {
           <span>{label}</span>
         </button>
       ))}
+      {viewSwitch}
     </nav>
   );
 }

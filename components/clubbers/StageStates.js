@@ -18,21 +18,23 @@ export function KeyHints() {
     <div className="cl-hints">
       <span><span className="cl-num cl-key">←</span> Pass</span>
       <span><span className="cl-num cl-key">→</span> Vibe</span>
-      <span><span className="cl-num cl-key">Esc</span> Close</span>
+      <span><span className="cl-num cl-key">↑ ↓</span> Pictures</span>
+      <span><span className="cl-num cl-key">Z</span> Undo</span>
+      <span><span className="cl-num cl-key">Enter</span> Profile</span>
     </div>
   );
 }
 
 export function LoadingStage({ eventName }) {
   return (
-    <>
-      <div className="cl-stage" aria-label="Loading people">
-        <div className="cl-cards">
-          <div className="cl-peek cl-pulse" />
-          <div className="cl-slot">
-            <div className="cl-card">
+    <div className="dx-wrap">
+      <div className="dx" aria-label="Loading people">
+        <div className="dx-play">
+          <div className="dx-slot">
+            <div className="dx-ghostcard" style={{ transform: "translateY(32px) scale(0.9)", opacity: 0.35 }} />
+            <div className="dx-ghostcard" style={{ transform: "translateY(16px) scale(0.95)", opacity: 0.6 }} />
+            <div className="dx-ghostcard">
               <div className="cl-pulse absolute inset-0 bg-skeleton" />
-              <div className="cl-bars"><span className="!bg-line" /><span className="!bg-line" /><span className="!bg-line" /></div>
               <div className="absolute inset-x-6 bottom-6 flex flex-col gap-3">
                 <span className="cl-pulse h-[26px] w-[55%] rounded-lg bg-line" />
                 <span className="cl-pulse h-3.5 w-[38%] rounded-md bg-line" />
@@ -40,12 +42,11 @@ export function LoadingStage({ eventName }) {
               </div>
             </div>
           </div>
-          <div className="cl-peek cl-pulse" />
+          <div className="cl-actions"><Actions disabled canUndo={false} /></div>
+          <p role="status" className="cl-status">Finding people {eventName ? `going to ${eventName}` : "for your nights"}</p>
         </div>
-        <div className="cl-actions"><Actions disabled canUndo={false} /></div>
       </div>
-      <p role="status" className="cl-status">Finding people {eventName ? `going to ${eventName}` : "for your nights"}</p>
-    </>
+    </div>
   );
 }
 

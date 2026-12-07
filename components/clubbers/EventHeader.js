@@ -80,7 +80,7 @@ function EventChip({ events, selected, onSelect }) {
   );
 }
 
-export default function EventHeader({ events, selected, onSelect, tab, counts, onTab, loading }) {
+export default function EventHeader({ events, selected, onSelect, tab, counts, onTab, loading, viewSwitch }) {
   // Left and right arrows move between tabs, as tab lists do.
   const moveTab = (event) => {
     if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
@@ -94,13 +94,16 @@ export default function EventHeader({ events, selected, onSelect, tab, counts, o
 
   return (
     <header className="cl-header">
-      {selected ? (
-        <EventChip events={events} selected={selected} onSelect={onSelect} />
-      ) : loading ? (
-        <span className="cl-pulse h-[54px] w-full rounded-[14px] bg-surface md:w-72 min-[1440px]:h-[69px]" />
-      ) : (
-        <h1 className="text-2xl font-medium tracking-[-0.03em]">Clubbers</h1>
-      )}
+      <div className="cl-headrow">
+        {selected ? (
+          <EventChip events={events} selected={selected} onSelect={onSelect} />
+        ) : loading ? (
+          <span className="cl-pulse h-[54px] w-full rounded-[14px] bg-surface md:w-72 min-[1440px]:h-[69px]" />
+        ) : (
+          <h1 className="text-2xl font-medium tracking-[-0.03em]">Clubbers</h1>
+        )}
+        {viewSwitch}
+      </div>
       {loading ? (
         <div aria-hidden="true" className="cl-tabs">
           <span className="cl-pulse h-[34px] w-[130px] flex-1 rounded-full bg-line md:flex-none" />

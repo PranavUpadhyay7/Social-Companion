@@ -19,6 +19,8 @@ const contentSecurityPolicy = `
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   poweredByHeader: false,
+  // The development badge would otherwise cover the view switch on /clubbers.
+  devIndicators: { position: "bottom-right" },
   images: {
     qualities: [75, 90],
     remotePatterns: [

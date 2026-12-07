@@ -52,3 +52,17 @@ from the rules above, that file wins here only.
 - The only gradient is the dark fade at the bottom of photos.
 - Layout: bottom tabs below 768px, 72px icon rail from 768px, 88px labelled
   rail from 1440px. Sizes live in `app/clubbers/clubbers.css`.
+- Views: Stage (default), Wall, Command and Lineup, picked from the button at
+  the foot of the rail (beside the header on phones). Command and Lineup need
+  1280px; narrower windows show the Stage.
+- Wall captions and card reasons state only shared parties, shared music,
+  mutual vibe counts or area.
+- Discover (the Stage) no longer follows the reference file: it is a draggable
+  stack of three cards on the plain page background, with a side panel from
+  1100px. Motion answers the person's actions; with reduced motion
+  everything changes at once.
+- Discover controls: sideways (drag, trackpad, arrow keys, buttons) passes or
+  vibes; up and down (drag, wheel, arrow keys, the rail on the card) moves
+  through pictures. Z undoes and Enter opens the profile.
+- Demo people use drawn stand-ins. Real photos go in
+  `public/images/people/<name>/` (up to five, first one is the main picture).

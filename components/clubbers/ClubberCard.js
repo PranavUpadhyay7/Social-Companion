@@ -9,8 +9,8 @@ export function placeLine(person) {
   return { area: person.area || person.city, distance };
 }
 
-export function PersonPhoto({ src, alt = "", sizes = "432px", priority = false }) {
-  return <Image src={src} alt={alt} fill sizes={sizes} priority={priority} draggable={false} unoptimized={src.startsWith("/api/") || src.endsWith(".svg")} />;
+export function PersonPhoto({ src, alt = "", sizes = "432px", priority = false, eager = false }) {
+  return <Image src={src} alt={alt} fill sizes={sizes} priority={priority} loading={eager && !priority ? "eager" : undefined} draggable={false} unoptimized={src.startsWith("/api/") || src.endsWith(".svg")} />;
 }
 
 export default function ClubberCard({ person, onSwipe, onOpen, reducedMotion }) {
