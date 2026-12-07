@@ -5,7 +5,7 @@ import ProfilePanel from "./ProfilePanel";
 import SwipeDeck from "./SwipeDeck";
 import ChatPanel from "./ChatPanel";
 import MatchesPanel from "./MatchesPanel";
-import ClubbersRail from "./ClubbersRail";
+import ClubbersRail, { unreadChats } from "./ClubbersRail";
 import ViewSwitch from "./ViewSwitch";
 import WhosGoingWall from "./WhosGoingWall";
 import CommandCenter from "./CommandCenter";
@@ -192,7 +192,7 @@ export default function ClubbersExperience({ initialLayout = "stage", initialEve
 
   return (
     <div className="cl-shell">
-      <ClubbersRail view={activeView} onChange={setActiveView} viewSwitch={switcher("rail")} />
+      <ClubbersRail view={activeView} onChange={setActiveView} unread={unreadChats(chats)} viewSwitch={switcher("rail")} />
       {shown === "stage" && <SwipeDeck {...shared} onUndoSave={undoSwipe} viewSwitch={switcher("header")} />}
       {shown === "wall" && <WhosGoingWall {...shared} viewSwitch={switcher("header")} />}
       {shown === "command" && <CommandCenter {...shared} onUndoSave={undoSwipe} chats={chats} />}

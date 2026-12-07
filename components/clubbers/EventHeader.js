@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import { ChevronIcon } from "./icons";
 
 export const TAB_LABELS = { same: "Same party", interests: "Interests", city: "City" };
 
@@ -40,11 +41,13 @@ function EventChip({ events, selected, onSelect }) {
   return (
     <div className="cl-chipwrap" ref={wrap} onKeyDown={close}>
       <div className="cl-chip">
-        <Flyer src={selected.image} />
         <div className="cl-chiptext">
-          <h1>{selected.name}</h1>
+          <h1>
+            {selected.name}
+            {events.length > 1 && <ChevronIcon way="down" className="cl-chipchevron" data-open={open} />}
+          </h1>
           <div className="cl-chipmeta">
-            <span className="cl-num">{selected.dateLabel} · {selected.time}</span> ·{" "}
+            <span className="cl-num">{selected.dateLabel} / {selected.time}</span>
             <span className="cl-venue-full">{selected.venue}</span>
             <span className="cl-venue-short">{selected.venueShort}</span>
           </div>

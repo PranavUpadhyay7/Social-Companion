@@ -173,7 +173,7 @@ export default function ChatPanel({ chats, activeChatId, threadRequest, onSelect
     <OverlayPortal>
       <AnimatePresence>
         {isOpen && (
-          <motion.div initial={reducedMotion ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-x-0 bottom-[72px] top-0 z-[45] bg-bg p-3 text-ink md:bottom-0 md:left-[72px] md:p-6 min-[1440px]:left-[88px]">
+          <motion.div initial={reducedMotion ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-x-0 bottom-[72px] top-20 z-[45] bg-bg p-3 text-ink md:bottom-0 md:left-[72px] md:p-6 min-[1440px]:left-[88px]">
             <div className="relative mx-auto h-full max-w-[1160px]">
               <button type="button" onClick={onClose} aria-label="Return to discover" className="absolute right-3 top-3 z-20 hidden h-9 w-9 items-center justify-center rounded-full border border-line bg-surface text-muted transition hover:text-ink md:flex"><X size={16} /></button>
               {panel(true)}

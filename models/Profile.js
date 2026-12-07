@@ -40,6 +40,7 @@ const profileSchema = new mongoose.Schema(
     },
     featuredMediaId: { type: String, trim: true, maxlength: 120, default: "" },
     demoSeeded: { type: Boolean, default: false },
+    demoLevel: { type: Number, default: 0 },
     bio: { type: String, trim: true, maxlength: 500 },
     music: [{ type: String, maxlength: 50 }],
     favoriteSong: { type: String, trim: true, maxlength: 120 },
@@ -48,6 +49,8 @@ const profileSchema = new mongoose.Schema(
     interests: [{ type: String, maxlength: 50 }],
     vibe: { type: String, trim: true, maxlength: 120 },
     events: [eventSchema],
+    // Off hides the profile from everyone else's Clubbers page. On by default.
+    showInClubbers: { type: Boolean, default: true },
     compatibility: { type: Number, min: 0, max: 100 },
   },
   { timestamps: true },

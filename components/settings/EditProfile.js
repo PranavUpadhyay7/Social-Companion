@@ -9,7 +9,7 @@ import { DEHRADUN_AREAS } from "@/lib/areas.mjs";
 
 const GENDERS = ["Man", "Woman", "Non-binary", "Prefer not to say"];
 const BIO_LIMIT = 240; // same as the editor on the Clubbers page
-const FIELDS = ["name", "age", "gender", "pronouns", "city", "area", "bio", "favoriteSong", "partyGenres", "nightlifeStyle"];
+const FIELDS = ["name", "age", "gender", "pronouns", "city", "area", "bio", "favoriteSong", "partyGenres", "nightlifeStyle", "showInClubbers"];
 
 const inputClass =
   "mt-2 min-h-12 w-full rounded-md border border-line bg-bg px-4 text-sm text-ink outline-none transition placeholder:text-muted focus:border-silver";
@@ -71,8 +71,8 @@ export default function SettingsForm() {
   }, [changed]);
 
   const update = (event) => {
-    const { name, value } = event.target;
-    setDraft((current) => ({ ...current, [name]: value }));
+    const { name, value, type, checked } = event.target;
+    setDraft((current) => ({ ...current, [name]: type === "checkbox" ? checked : value }));
     setDone(false);
     setError("");
   };
@@ -162,6 +162,20 @@ export default function SettingsForm() {
             {field("partyGenres", "Favourite party genres", { maxLength: 180, placeholder: "House, Bollywood nights" }, true)}
             {field("nightlifeStyle", "Nightlife style", { maxLength: 180, placeholder: "Late sets, small groups" }, true)}
           </Section>
+
+          <fieldset className="rounded-lg border border-line bg-surface p-5 sm:p-7">
+            <legend className="sr-only">Clubbers</legend>
+            <label className="flex cursor-pointer items-start justify-between gap-6">
+              <span>
+                <span aria-hidden="true" className="block text-xl font-medium tracking-[-0.03em]">Show me in Clubbers</span>
+                <span className="mt-2 block max-w-[52ch] text-sm leading-6 text-muted">
+                  People in your city can find you on the Clubbers page, even when you have no plans yet. Turn this off to stay hidden. It stays as you leave it.
+                </span>
+              </span>
+              <input type="checkbox" role="switch" name="showInClubbers" checked={draft.showInClubbers} onChange={update} aria-label="Show me in Clubbers" className="peer sr-only" />
+              <span aria-hidden="true" className="relative mt-1 h-6 w-11 shrink-0 rounded-full border border-line-strong bg-bg transition peer-checked:border-ink peer-checked:bg-ink peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-silver after:absolute after:left-[3px] after:top-[3px] after:h-4 after:w-4 after:rounded-full after:bg-muted after:transition peer-checked:after:translate-x-5 peer-checked:after:bg-bg" />
+            </label>
+          </fieldset>
 
           <div className="flex flex-wrap items-center gap-4">
             <button type="submit" disabled={saving || !changed} className={`${buttonClass} border-silver bg-bg hover:bg-line disabled:cursor-default disabled:opacity-50`}>

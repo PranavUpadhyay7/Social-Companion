@@ -19,7 +19,7 @@ const person = (id, events, extra = {}) => ({ id, name: id, music: [], events: e
 const deckFor = (people, who = viewer) => buildDeck({ viewer: who, people, selectedId: 1, eventsById, today });
 const ids = (list) => list.map((item) => item.id);
 
-test("deck order is same party, then interests, then city, each person once", () => {
+test("same party and interests hold each person once; city holds everyone with an event in the city", () => {
   const decks = deckFor([
     person("city", [[3, "going"]]),
     person("interest", [[2, "interested"]]),
@@ -29,18 +29,44 @@ test("deck order is same party, then interests, then city, each person once", ()
   assert.deepEqual(Object.keys(decks), ["same", "interests", "city"]);
   assert.deepEqual(ids(decks.same), ["same"]);
   assert.deepEqual(ids(decks.interests).sort(), ["interest", "interestedInSelected"]);
-  assert.deepEqual(ids(decks.city), ["city"]);
+  assert.deepEqual(ids(decks.city).sort(), ["city", "interest", "interestedInSelected", "same"]);
 });
 
 test("people with no real link are left out", () => {
   const decks = deckFor([
     person("otherCity", [[5, "going"]]),
-    person("otherDay", [[4, "going"]]),
     person("past", [[6, "going"]]),
-    person("onlyInterestedElsewhere", [[3, "interested"]]),
     person("nothing", []),
   ]);
   assert.deepEqual([...decks.same, ...decks.interests, ...decks.city], []);
+});
+
+test("city lists anyone going to or interested in an upcoming event in the city", () => {
+  const decks = deckFor([
+    person("otherDay", [[4, "going"]]),
+    person("onlyInterestedElsewhere", [[3, "interested"]]),
+  ]);
+  assert.deepEqual(ids(decks.city).sort(), ["onlyInterestedElsewhere", "otherDay"]);
+  assert.equal(decks.city.find((item) => item.id === "otherDay").reason, "Going to Later Night at Later Night House on SAT 12 DEC");
+  assert.equal(decks.city.find((item) => item.id === "onlyInterestedElsewhere").reason, "Interested in Deep Hours at Deep Hours House tonight");
+});
+
+test("city also lists people who live there with no plans, after anyone with plans", () => {
+  const decks = deckFor([
+    person("idle", [], { city: " dehradun ", music: ["Techno"] }),
+    person("idleElsewhere", [], { city: "Mumbai" }),
+    person("interested", [[3, "interested"]], { music: ["Techno", "Afro house"] }),
+    person("going", [[4, "going"]]),
+    person("planElsewhere", [[5, "going"]], { city: "Dehradun" }),
+  ]);
+  assert.deepEqual(ids(decks.city), ["going", "interested", "idle", "planElsewhere"]);
+  const idle = decks.city.find((item) => item.id === "idle");
+  assert.equal(idle.reason, "No plans yet · both like techno");
+  assert.deepEqual(idle.reasons, ["Lives in Dehradun, no plans yet", "You both like techno"]);
+  assert.equal(idle.noPlans, true);
+  assert.equal(idle.matchEventId, null);
+  assert.equal(idle.goingToo, false);
+  assert.deepEqual([...decks.same, ...decks.interests], []);
 });
 
 test("within a tab, shared music, then mutual vibes, then distance decide the order", () => {
@@ -68,7 +94,7 @@ test("reasons are built only from what two people really share", () => {
   assert.equal(b.reason, "Both going · 2 mutual vibes");
   assert.equal(decks.interests[0].reason, "Both interested in Boiler Room");
   assert.equal(decks.interests[0].goingToo, false);
-  assert.equal(decks.city[0].reason, "Going to Deep Hours at Deep Hours House tonight");
+  assert.equal(decks.city.find((item) => item.id === "d").reason, "Going to Deep Hours at Deep Hours House tonight");
 });
 
 test("a viewer who is only interested is never told both are going", () => {

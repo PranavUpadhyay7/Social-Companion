@@ -124,17 +124,19 @@ export async function DELETE(request) {
     // This also marks the one-time sample conversation as seeded so removing
     // it does not cause the demo bootstrap to recreate the connection.
     await seedTrialData(user);
-    const match = await Match.findOne({
+    const pair = {
       $or: [
         { userProfileId: user.id, vibedProfileId: profileId },
         { userProfileId: profileId, vibedProfileId: user.id },
       ],
-    });
-    if (!match) {
-      return NextResponse.json({ error: "This vibe no longer exists." }, { status: 404 });
-    }
-
-    const conversations = await Conversation.find({ matchId: match._id })
+    };
+    const matches = await Match.find(pair).select({ _id: 1 }).lean();
+    // A pair can have more than one match or chat record (an older sample, or a
+    // removal that stopped half way). Unvibing clears all of them, so the person
+    // does not come back when someone else is removed.
+    const conversations = await Conversation.find({
+      $or: [{ matchId: { $in: matches.map((item) => item._id) } }, { participantIds: { $all: [String(user.id), profileId] } }],
+    })
       .select({ _id: 1 })
       .lean();
     const conversationIds = conversations.map((conversation) => conversation._id);
@@ -142,7 +144,7 @@ export async function DELETE(request) {
       await Message.deleteMany({ conversationId: { $in: conversationIds } });
       await Conversation.deleteMany({ _id: { $in: conversationIds } });
     }
-    await Match.deleteOne({ _id: match._id });
+    await Match.deleteMany(pair);
     await Swipe.deleteMany({
       $or: [
         { fromProfileId: user.id, toProfileId: profileId },

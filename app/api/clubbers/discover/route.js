@@ -33,15 +33,16 @@ export async function GET(request) {
       return NextResponse.json({ ...base, decks: { same: [], interests: [], city: [] } });
     }
 
-    // Only people connected to one of my nights, or to a party in the same city that night.
+    // People connected to one of my nights or to an upcoming event in the same
+    // city, plus everyone who lives there (City lists them all).
     const relevant = [
       ...new Set([
         ...nights.map((night) => night.id),
-        ...[...eventsById.values()].filter((event) => event.dateISO === selected.dateISO && event.city === selected.city).map((event) => event.id),
+        ...[...eventsById.values()].filter((event) => event.dateISO >= today && event.city === selected.city).map((event) => event.id),
       ]),
     ];
     const excluded = [viewerId, ...context.hidden, ...context.matched, ...context.swipes.keys()];
-    const people = await loadPeople({ context, eventIds: relevant, excluded });
+    const people = await loadPeople({ context, eventIds: relevant, excluded, city: selected.city });
 
     const decks = buildDeck({ viewer: mine, people, selectedId: selected.id, eventsById, today });
     for (const tab of TABS) decks[tab] = decks[tab].map((person) => withNights(person, eventsById, today));

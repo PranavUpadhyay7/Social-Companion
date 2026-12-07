@@ -13,18 +13,6 @@ export function Actions({ onUndo, onPass, onVibe, canUndo, disabled }) {
   );
 }
 
-export function KeyHints() {
-  return (
-    <div className="cl-hints">
-      <span><span className="cl-num cl-key">←</span> Pass</span>
-      <span><span className="cl-num cl-key">→</span> Vibe</span>
-      <span><span className="cl-num cl-key">↑ ↓</span> Pictures</span>
-      <span><span className="cl-num cl-key">Z</span> Undo</span>
-      <span><span className="cl-num cl-key">Enter</span> Profile</span>
-    </div>
-  );
-}
-
 export function LoadingStage({ eventName }) {
   return (
     <div className="dx-wrap">
@@ -53,7 +41,7 @@ export function LoadingStage({ eventName }) {
 const TITLES = {
   same: (event) => `You've seen everyone going to ${event.name}`,
   interests: () => "You've seen everyone interested in your nights",
-  city: (event) => `You've seen everyone out in ${event.city} ${event.isTonight ? "tonight" : "that night"}`,
+  city: (event) => `You've seen everyone in ${event.city}`,
 };
 
 export function EmptyStage({ tab, event, counts, seen, onTab, canUndo, onUndo }) {

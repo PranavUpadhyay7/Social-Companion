@@ -45,24 +45,35 @@ from the rules above, that file wins here only.
 - Fonts: Geist for text, Geist Mono for numbers. Nothing below 12px.
 - Extra tokens: `surface-hover` #1a2027, `line-strong` #3a4552, `skeleton`
   #161b21, `tab-hover` #181d23.
-- Wine: the Vibe button, Going / Going too badges, the selected event's border
-  and the match heart. Nothing else.
+- Look (from Dec 2026): minimal and editorial, in the spirit of a premium club
+  site. Large uppercase Geist titles with tight tracking (-0.05em), small
+  uppercase Geist Mono labels (12px, +0.08em), plain-word controls, and no
+  pills, glows or shadows.
+- Wine is a 6px dot only: before "Going" / "Going too" labels, and the match
+  heart. Vibe is the off-white (`ink`) button; Pass is a hairline outline.
+- Corners: photos and cards 4px, buttons 4px, menus 4px. Avatars stay round.
+- Tabs are mono words; the chosen one is ink with a 1px underline.
 - Every person image is a 3:4 portrait. Event flyers are 4:5.
-- Cards 20-22px radius; buttons, tabs and badges are pills.
 - The only gradient is the dark fade at the bottom of photos.
-- Layout: bottom tabs below 768px, 72px icon rail from 768px, 88px labelled
-  rail from 1440px. Sizes live in `app/clubbers/clubbers.css`.
+- Layout: bottom tabs below 768px; from 768px, a 72px icon rail with no logo
+  (88px with mono labels from 1440px). The active item gets a 2px ink bar, and
+  unread chats show as a small number.
+- Discover: the person's picture is the centre of the page. From 1100px it uses
+  three columns. On the left is the party (Going label, title at 40-72px, date
+  and venue, tabs stacked). The card with Undo / Pass / Vibe at its width sits
+  in the middle. On the right, at the bottom, is why this person is here, the
+  shared music, Full profile, and a "01 / 14" count. Below 1100px it is one
+  column with the card centred.
+- City tab: everyone whose profile is in the party's city, going to an event
+  there first, then interested, then "No plans yet". People who turn off
+  "Show me in Clubbers" in Settings (on by default) never appear.
+- Card caption: a mono label (Going too, area / distance), then the name in
+  uppercase. Pictures are thin 2px bars on the right edge.
 - Views: Stage (default), Wall, Command and Lineup, picked from the button at
   the foot of the rail (beside the header on phones). Command and Lineup need
-  1280px; narrower windows show the Stage.
-- Wall captions and card reasons state only shared parties, shared music,
-  mutual vibe counts or area.
-- Discover (the Stage) no longer follows the reference file: it is a draggable
-  stack of three cards on the plain page background, with a side panel from
-  1100px. Motion answers the person's actions; with reduced motion
-  everything changes at once.
+  1280px.
 - Discover controls: sideways (drag, trackpad, arrow keys, buttons) passes or
-  vibes; up and down (drag, wheel, arrow keys, the rail on the card) moves
+  vibes; up and down (drag, wheel, arrow keys, the bars on the card) moves
   through pictures. Z undoes and Enter opens the profile.
 - Demo people use drawn stand-ins. Real photos go in
   `public/images/people/<name>/` (up to five, first one is the main picture).

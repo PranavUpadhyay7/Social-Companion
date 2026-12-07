@@ -4,13 +4,13 @@
 
 const picture = (key, number) => `/images/placeholders/people/${key}-${number}.webp`;
 
-const person = ([key, name, age, pronouns, area, uploads, music, events, bio, willMatch = false]) => ({
+const person = ([key, name, age, pronouns, area, uploads, music, events, bio, willMatch = false, { city = "Dehradun", showInClubbers = true } = {}]) => ({
   id: `demo-${key}`,
   name,
   age,
   gender: pronouns === "he/him" ? "Man" : "Woman",
   pronouns,
-  city: "Dehradun",
+  city,
   area,
   image: picture(key, 1),
   media: Array.from({ length: uploads }, (_, index) => ({
@@ -23,6 +23,7 @@ const person = ([key, name, age, pronouns, area, uploads, music, events, bio, wi
   events: events.map(([eventId, status]) => ({ eventId, status })),
   bio,
   willMatch,
+  showInClubbers,
 });
 
 const going = [[10, "going"]];
@@ -39,4 +40,53 @@ export const clubbers = [
   ["zoya", "Zoya", 26, "she/her", "Prem Nagar", 3, ["Techno", "Electronic"], [[10, "interested"], [11, "going"], [14, "going"]], "Looking for a friendly crowd and a loud floor."],
   ["sanya", "Sanya", 24, "she/her", "Kishan Nagar", 4, ["Disco", "Pop"], [[10, "interested"], [13, "going"], [14, "interested"]], "Sunsets, terraces and anyone who will sing along."],
   ["dev", "Dev", 28, "he/him", "Mussoorie Road", 3, ["Deep house", "Jazz"], [[12, "going"]], "Slow sets, small rooms, good conversation."],
+  ["aarav", "Aarav", 27, "he/him", "Ballupur", 3, ["Techno", "House"], [...going, [11, "going"]], "Sound engineer. I will tell you which speaker is slightly out of phase."],
+  ["myra", "Myra", 24, "she/her", "Dalanwala", 4, ["Afro house", "Disco"], [...going, [14, "going"]], "Dance floor regular, usually with a water bottle and a plan.", true],
+  ["arjun", "Arjun", 25, "he/him", "Rajpur Road", 3, ["Techno", "Drum and bass"], [...going, [13, "going"]], "Photography student. Finds the best corner of every venue.", true],
+  ["diya", "Diya", 23, "she/her", "Jakhan", 4, ["Melodic house", "Indie"], [...going, [12, "going"]], "Here for the sunrise set and the chai after.", true],
+  ["kiara", "Kiara", 25, "she/her", "Race Course", 3, ["Deep house", "R&B"], [...going, [12, "going"]], "Pilates teacher, late-night dancer. Balance, apparently."],
+  ["aditya", "Aditya", 29, "he/him", "Mussoorie Road", 3, ["Jazz", "Deep house"], [...going, [12, "going"]], "Chef. Will feed the whole group before the doors open."],
+  ["riya", "Riya", 22, "she/her", "Clement Town", 4, ["Techno", "Electronic"], [...going, [11, "going"]], "Design student chasing loud rooms and good lighting.", true],
+  ["ishaan", "Ishaan", 26, "he/him", "Vasant Vihar", 3, ["Hip-hop", "Techno"], [...going, [13, "going"]], "Weekend DJ, weekday spreadsheet person.", true],
+  ["anika", "Anika", 24, "she/her", "Hathibarkala", 4, ["Techno", "Melodic house"], [...going, [11, "going"], [14, "going"]], "Always early, always at the front. Say hi.", true],
+  ["samar", "Samar", 27, "he/him", "Premnagar", 3, ["Afro house", "UK Garage"], [...going, [14, "going"]], "Runs a small coffee cart. Knows everyone by their order."],
+  ["tara", "Tara", 25, "she/her", "Sahastradhara Road", 3, ["Disco", "Bollywood nights"], [...going, [13, "going"]], "Singing along to every word, usually off-key."],
+  ["nikhil", "Nikhil", 28, "he/him", "Dalanwala", 3, ["Techno", "Indie"], [...going, [11, "going"]], "Software by day, queue-for-the-bar by night."],
+  ["simran", "Simran", 23, "she/her", "Kishan Nagar", 3, ["Pop", "R&B"], [...going, [14, "going"]], "Collects wristbands. Has a drawer full of them."],
+  ["yash", "Yash", 26, "he/him", "Ballupur", 3, ["Hip-hop", "Electronic"], [[10, "interested"], [13, "going"]], "Ride organiser: tell me where you live and I will sort a lift."],
+
+  // One or more of each City case. The demo account goes to Saturday Tribe (10)
+  // and is interested in Boiler Room 3.0 (11) and Sunset Sessions (14).
+  // Interests: linked to one of the demo account's other nights.
+  ["varun", "Varun", 27, "he/him", "Race Course", 3, ["Techno", "Melodic house"], [[11, "interested"]], "Still deciding on Boiler Room. Convince me."],
+  ["ira", "Ira", 24, "she/her", "Rajpur Road", 3, ["Afro house", "Disco"], [[14, "going"]], "Sunset sets are the whole point of weekends."],
+  // City: only at Dehradun parties the demo account is not on.
+  ["rhea", "Rhea", 25, "she/her", "Jakhan", 3, ["Hip-hop", "Bollywood nights"], [[13, "going"]], "Desi Bass every time. I know all the words."],
+  ["kunal", "Kunal", 28, "he/him", "Vasant Vihar", 3, ["Deep house", "Jazz"], [[12, "interested"]], "Architect. Prefers small rooms with a good sound system."],
+  ["neha", "Neha", 23, "she/her", "Dalanwala", 3, ["Pop", "Hip-hop"], [[13, "interested"]], "Thinking about Desi Bass if I can find a crew."],
+  // City, last: in Dehradun with no plans yet.
+  ["kavya", "Kavya", 24, "she/her", "Hathibarkala", 3, ["Techno", "Indie"], [], "No plans this weekend yet. Open to whatever is loudest."],
+  ["aryan", "Aryan", 26, "he/him", "Ballupur", 3, ["Afro house", "House"], [], "New to Dehradun and looking for people to go out with."],
+  ["pooja", "Pooja", 25, "she/her", "Clement Town", 3, ["Melodic house", "Disco"], [], "Will go anywhere with a good opener and a friendly crowd."],
+  ["rehan", "Rehan", 29, "he/him", "Mussoorie Road", 3, ["Deep house", "UK Garage"], [], "Weekends are free. Tell me where the good room is."],
+  // Never shown: "Show me in Clubbers" turned off.
+  ["mira", "Mira", 24, "she/her", "Race Course", 2, ["Disco"], [], "Hidden from Clubbers.", false, { showInClubbers: false }],
+  ["rahul", "Rahul", 27, "he/him", "Jakhan", 2, ["Techno"], going, "Hidden from Clubbers.", false, { showInClubbers: false }],
+  // Never shown on a Dehradun night: they live in Mumbai.
+  ["omar", "Omar", 26, "he/him", "", 2, ["Hip-hop"], [], "Mumbai, no plans yet.", false, { city: "Mumbai" }],
+  ["leela", "Leela", 25, "she/her", "", 2, ["Techno"], [[1, "going"]], "Mumbai regular.", false, { city: "Mumbai" }],
 ].map(person);
+
+// Who is already connected to a new demo account. "vibe" is a mutual vibe that
+// nobody has messaged yet; "chat" already has a conversation (them: 1 means
+// they sent the last message and it has not been read).
+export const connections = {
+  tara: { type: "vibe", event: "Saturday Tribe" },
+  aditya: { type: "vibe", event: "Saturday Tribe" },
+  simran: { type: "vibe", event: "Saturday Tribe" },
+  kiara: { type: "chat", event: "Saturday Tribe", unread: true, messages: [["them", "Hey! Saw you are going to Saturday Tribe too", 190], ["me", "Yes! Do you know the lineup yet?", 175], ["them", "Opener starts at 10. Want to meet by the bar around 9:30?", 20]] },
+  samar: { type: "chat", event: "Saturday Tribe", messages: [["me", "Hey Samar, are you doing Saturday Tribe?", 1500], ["them", "Always. I will bring the good coffee for after", 1440], ["me", "Perfect, see you there", 1430]] },
+  nikhil: { type: "chat", event: "Saturday Tribe", unread: true, messages: [["them", "Techno fan too? Who are you most excited for?", 55], ["them", "I am saving a spot near the speakers", 50]] },
+  yash: { type: "chat", event: "Saturday Tribe", messages: [["them", "Need a ride from Rajpur Road?", 4300], ["me", "That would be great, thank you", 4200], ["them", "Done. Leaving at 9, message me your pin", 4180]] },
+  aarav: { type: "chat", event: "Saturday Tribe", messages: [["me", "Your sound tip about standing left of centre, is that real?", 300], ["them", "100%. The mix is cleanest there.", 280]] },
+};

@@ -100,9 +100,6 @@ export default function Navbar({ user = null }) {
     };
   }, [user]);
 
-  // Clubbers has its own rail and bottom tabs instead of this bar.
-  if (pathname === "/clubbers") return null;
-
   return (
     <header
       className={`sticky inset-x-0 top-0 z-50 h-20 border-b transition-colors duration-200 ${

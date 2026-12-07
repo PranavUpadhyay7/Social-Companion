@@ -93,9 +93,12 @@ export function useDeck({ active, saving, initialEventId, onEvent, onSwipeSave, 
 
   const found = data?.events.find((event) => event.id === data.selectedEventId);
   const selected = found ? { ...found, isTonight: found.dateISO === todayISO() } : null;
-  const deck = decks[tab];
+  // A person can be in City and another tab; once swiped in one, they leave both.
+  const swiped = new Set(Object.values(decks).flatMap((item) => item.seen.map((person) => person.id)));
+  const waiting = (id) => decks[id].queue.filter((person) => !swiped.has(person.id));
+  const deck = { queue: waiting(tab), seen: decks[tab].seen };
   const current = deck.queue[0];
-  const counts = Object.fromEntries(Object.entries(decks).map(([id, item]) => [id, item.queue.length]));
+  const counts = Object.fromEntries(TABS.map((id) => [id, waiting(id).length]));
   const ready = status === "ready";
 
   const swipe = useCallback(

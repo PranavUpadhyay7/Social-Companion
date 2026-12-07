@@ -8,7 +8,7 @@
 import { useEffect, useRef } from "react";
 import { AnimatePresence, animate, motion, useMotionValue, useMotionValueEvent, usePresence, usePresenceData, useTransform } from "framer-motion";
 import { PersonPhoto, placeLine } from "./ClubberCard";
-import { ChevronIcon, CloseIcon, HeartIcon, UndoIcon } from "./icons";
+import { CloseIcon, HeartIcon, UndoIcon } from "./icons";
 
 const POSES = [
   { y: 0, scale: 1 },
@@ -42,15 +42,13 @@ function CardPhotos({ person, shown, track, top, reducedMotion }) {
   );
 }
 
-// Up, one dot for each picture, and down, on the edge of the card.
-function PictureRail({ count, at, onGo, onPick }) {
+// A thin bar for each picture, on the edge of the card.
+function PictureRail({ count, at, onPick }) {
   return (
     <div className="dx-rail" role="group" aria-label="Pictures">
-      <button type="button" className="dx-arrow" aria-label="Previous picture" disabled={at === 0} onClick={(event) => onGo(event, -1)}><ChevronIcon way="up" /></button>
       {Array.from({ length: count }, (_, index) => (
         <button key={index} type="button" className="dx-dot" aria-label={`Picture ${index + 1} of ${count}`} aria-current={index === at ? "true" : undefined} onClick={(event) => onPick(event, index)}><span /></button>
       ))}
-      <button type="button" className="dx-arrow" aria-label="Next picture" disabled={at === count - 1} onClick={(event) => onGo(event, 1)}><ChevronIcon way="down" /></button>
     </div>
   );
 }
@@ -196,7 +194,7 @@ function StackCard({ person, depth, returnedFrom, shown, onPhoto, onSwipe, onOpe
               {/* Tapping the sides is a shortcut for the arrows on the rail. */}
               <button type="button" tabIndex={-1} aria-hidden="true" className="dx-tap left-0" data-tap="previous" onClick={(event) => tapped(event) && go(-1)} />
               <button type="button" tabIndex={-1} aria-hidden="true" className="dx-tap right-0" data-tap="next" onClick={(event) => tapped(event) && go(1)} />
-              <PictureRail count={uploads.length} at={at} onGo={(event, by) => tapped(event) && go(by)} onPick={(event, index) => tapped(event) && onPhoto(index)} />
+              <PictureRail count={uploads.length} at={at} onPick={(event, index) => tapped(event) && onPhoto(index)} />
               <p className="sr-only" aria-live="polite">Picture {at + 1} of {uploads.length}</p>
             </>
           )}
@@ -204,17 +202,11 @@ function StackCard({ person, depth, returnedFrom, shown, onPhoto, onSwipe, onOpe
           <motion.span aria-hidden="true" className="dx-stamp dx-stamp-pass" style={{ opacity: pass }}>Pass</motion.span>
           <div className="cl-fade">
             <button type="button" className="cl-about" aria-haspopup="dialog" onClick={(event) => tapped(event) && onOpen(person)}>
-              <span className="cl-namerow">
-                <h2 className="cl-name">{name}</h2>
-                {person.goingToo && <span className="cl-badge">Going too</span>}
+              <span className="dx-eyebrow cl-num">
+                {person.goingToo && <span className="dx-going">Going too</span>}
+                {(area || distance) && <span className="dx-place">{[area, distance].filter(Boolean).join(" / ")}</span>}
               </span>
-              {(area || distance) && (
-                <span className="cl-where">
-                  {area}
-                  {area && distance ? " · " : ""}
-                  {distance && <span className="cl-num">{distance}</span>}
-                </span>
-              )}
+              <h2 className="cl-name">{name}</h2>
               <span className="cl-reason dx-cardreason">{person.reason}</span>
               <span className="sr-only">Open profile</span>
             </button>
@@ -309,8 +301,8 @@ export default function DiscoverDeck({ people, direction, returned, shown, onPho
 
 // Undo, Pass and Vibe. Pass or Vibe grows as the card is dragged towards it.
 export function DiscoverActions({ pull, onUndo, onPass, onVibe, canUndo, disabled }) {
-  const passScale = useTransform(pull, [-1, 0], [1.16, 1]);
-  const vibeScale = useTransform(pull, [0, 1], [1, 1.16]);
+  const passScale = useTransform(pull, [-1, 0], [1.04, 1]);
+  const vibeScale = useTransform(pull, [0, 1], [1, 1.04]);
   return (
     <div className="cl-actions">
       <motion.button type="button" className="cl-undo" aria-label="Undo last swipe" disabled={!canUndo} onClick={onUndo} whileTap={{ scale: 0.88 }}><UndoIcon /></motion.button>
