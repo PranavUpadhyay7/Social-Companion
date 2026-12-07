@@ -6,6 +6,8 @@ import { loadPeople, loadViewer, viewerSummary, withNights } from "@/lib/clubber
 import { getSessionUser } from "@/lib/session";
 import { logServerError } from "@/lib/securityLog";
 import { buildDeck, TABS } from "@/lib/deck.mjs";
+import { arrangeDecks, DAILY_NEW } from "@/lib/passes.mjs";
+import Swipe from "@/models/Swipe";
 import { todayISO } from "@/lib/eventDates";
 
 export const runtime = "nodejs";
@@ -28,9 +30,10 @@ export async function GET(request) {
     const { viewer, mine, eventsById, nights } = context;
     const requested = Number(new URL(request.url).searchParams.get("eventId"));
     const selected = nights.find((night) => night.id === requested) || nights[0] || null;
-    const base = { viewer: viewerSummary(viewer), events: nights, selectedEventId: selected?.id || null };
+    // demo: the end of the deck offers to reset demo swipes, for testing.
+    const base = { viewer: viewerSummary(viewer), events: nights, selectedEventId: selected?.id || null, demo: process.env.ENABLE_DEMO_DATA === "true" };
     if (!selected) {
-      return NextResponse.json({ ...base, decks: { same: [], interests: [], city: [] } });
+      return NextResponse.json({ ...base, decks: { same: [], interests: [], city: [] }, limit: null });
     }
 
     // People connected to one of my nights or to an upcoming event in the same
@@ -41,14 +44,25 @@ export async function GET(request) {
         ...[...eventsById.values()].filter((event) => event.dateISO >= today && event.city === selected.city).map((event) => event.id),
       ]),
     ];
-    const excluded = [viewerId, ...context.hidden, ...context.matched, ...context.swipes.keys()];
+    // Passed people stay in: lib/passes.mjs decides when they come back.
+    const liked = [...context.swipes].filter(([, decision]) => decision === "like").map(([id]) => id);
+    const excluded = [viewerId, ...context.hidden, ...context.matched, ...liked];
     const people = await loadPeople({ context, eventIds: relevant, excluded, city: selected.city });
+    const changes = new Map(people.filter((person) => person.cardChange).map((person) => [person.id, person.cardChange]));
 
-    const decks = buildDeck({ viewer: mine, people, selectedId: selected.id, eventsById, today });
-    for (const tab of TABS) decks[tab] = decks[tab].map((person) => withNights(person, eventsById, today));
+    // New people a day are limited, except on the night of the party itself.
+    const partyNight = selected.dateISO === today;
+    const startOfDay = new Date(`${today}T00:00:00+05:30`);
+    const newToday = partyNight ? 0 : await Swipe.countDocuments({ fromProfileId: viewerId, createdAt: { $gte: startOfDay } });
+    const newLeft = partyNight ? null : Math.max(0, DAILY_NEW - newToday);
+
+    const built = buildDeck({ viewer: mine, people, selectedId: selected.id, eventsById, today });
+    const { decks, held } = arrangeDecks({ decks: built, records: context.records, changes, selected, now: Date.now(), newLeft });
+    for (const tab of TABS) decks[tab] = decks[tab].map(({ cardChange, ...person }) => withNights(person, eventsById, today));
     const counts = Object.fromEntries(TABS.map((tab) => [tab, decks[tab].length]));
 
-    return NextResponse.json({ ...base, decks, counts });
+    const limit = { perDay: DAILY_NEW, left: newLeft, held, partyNight };
+    return NextResponse.json({ ...base, decks, counts, limit });
   } catch (error) {
     logServerError("Discover clubbers failed", error);
     return NextResponse.json(

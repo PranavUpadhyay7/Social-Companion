@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { useMotionValue, useReducedMotion } from "framer-motion";
 import DiscoverDeck, { DiscoverActions } from "./DiscoverDeck";
 import DiscoverSide from "./DiscoverSide";
@@ -12,31 +12,27 @@ import { useDeck } from "./useDeck";
 // The Discover page: a stack of the people for the selected night.
 export default function SwipeDeck({ active, viewSwitch, onMessage, ...deckProps }) {
   const state = useDeck({ active, ...deckProps });
-  const { data, status, load, selected, tab, setTab, deck, current, counts, history, swipe, undo, onKeyDown, setViewing, viewing, match, direction, returned } = state;
+  const { data, status, load, selected, tab, setTab, deck, current, counts, swipe, onKeyDown, setViewing, viewing, match, direction, returned } = state;
   const stageRef = useRef(null);
   const reducedMotion = useReducedMotion();
   const pull = useMotionValue(0);
-  // Which picture of the top person is showing; a new person starts at the first.
-  const [picture, setPicture] = useState({ id: null, at: 0 });
-  const shown = current && picture.id === current.id ? picture.at : 0;
-  const showPicture = (at) => current && setPicture({ id: current.id, at });
+  // The top card's swipe and scroll controls (see DiscoverDeck).
+  const controls = useRef(null);
 
   // Keyboard swiping works as soon as the page is ready.
   useEffect(() => {
     if (status === "ready" && active && document.activeElement === document.body) stageRef.current?.focus({ preventScroll: true });
   }, [status, active]);
 
-  // Left and right swipe (see useDeck). Up and down look through pictures, Z or
-  // Backspace undoes, and Enter on the page itself opens the profile.
+  // Left and right swipe (see useDeck). Up and down scroll the profile, and
+  // Enter on the page itself opens the profile. There is no undo: a choice
+  // stands (People you passed is the way back).
   const keys = (event) => {
     if (viewing || match || event.altKey || event.ctrlKey || event.metaKey || event.target.closest("input, textarea, select, [role='dialog'], .cl-menu")) return onKeyDown(event);
     const way = event.key === "ArrowDown" ? 1 : event.key === "ArrowUp" ? -1 : 0;
     if (way && current) {
       event.preventDefault();
-      showPicture(Math.max(0, Math.min(current.uploads.length - 1, shown + way)));
-    } else if ((event.key === "z" || event.key === "Z" || event.key === "Backspace") && !event.repeat) {
-      event.preventDefault();
-      undo();
+      controls.current?.scrollBy(way);
     } else if (event.key === "Enter" && event.target === stageRef.current && current) {
       event.preventDefault();
       setViewing(current);
@@ -45,8 +41,16 @@ export default function SwipeDeck({ active, viewSwitch, onMessage, ...deckProps 
     }
   };
 
+  // A wheel or trackpad anywhere on the page scrolls the person's profile, so
+  // the whole window feels like one page while the columns beside it stay put.
+  const wheel = (event) => {
+    if (event.ctrlKey || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+    if (event.target.closest(".dx-scroll, .cl-menu, [role='dialog']")) return;
+    controls.current?.scrollPixels(event.deltaY * (event.deltaMode === 1 ? 32 : 1));
+  };
+
   return (
-    <main ref={stageRef} tabIndex={0} className="cl-main dx-main" inert={!active} aria-busy={status === "loading"} aria-label="Discover. Left arrow to pass, right arrow to vibe, up and down for pictures, Z to undo, Enter for the profile." onKeyDown={keys}>
+    <main ref={stageRef} onWheel={wheel} tabIndex={0} className="cl-main dx-main" inert={!active} aria-busy={status === "loading"} aria-label="Discover. Left arrow to pass, right arrow to vibe, up and down to scroll the profile, Enter for the full profile." onKeyDown={keys}>
       <div className="dx-feed">
         <EventHeader
           events={data?.events || []}
@@ -67,7 +71,7 @@ export default function SwipeDeck({ active, viewSwitch, onMessage, ...deckProps 
           <MessageStage title="Pick a party first" text="Mark a party as Interested, or get on its guest list, and the people connected to it show up here." action={{ label: "Browse events", href: "/events" }} />
         ) : (
           <div className="dx-wrap">
-            {!current && <EmptyStage tab={tab} event={selected} counts={counts} seen={deck.seen} onTab={setTab} canUndo={history.length > 0} onUndo={undo} />}
+            {!current && <EmptyStage tab={tab} event={selected} events={data?.events} counts={counts} seen={deck.seen} limit={data?.limit} onTab={setTab} onEvent={(id) => load(id)} onPassed={() => state.setPassedOpen(true)} onResetDemo={data?.demo ? state.resetDemo : null} />}
             {/* Stays mounted when the last card goes, so it can finish its flight. */}
             <div className="dx" data-empty={!current}>
               <section aria-label="Cards" className="dx-play">
@@ -77,15 +81,16 @@ export default function SwipeDeck({ active, viewSwitch, onMessage, ...deckProps 
                     people={deck.queue.slice(0, 3)}
                     direction={direction}
                     returned={returned}
-                    shown={shown}
-                    onPhoto={showPicture}
+                    controls={controls}
                     onSwipe={swipe}
                     onOpen={setViewing}
                     pull={pull}
                     reducedMotion={reducedMotion}
                   />
+                  {/* Beside the card: how far down the profile you are (see ProfileTiles). */}
+                  {current && <span className="dx-scrollbar" aria-hidden="true" hidden><span /></span>}
                 </div>
-                {current && <DiscoverActions pull={pull} onUndo={undo} onPass={() => swipe(-1)} onVibe={() => swipe(1)} canUndo={history.length > 0} />}
+                {current && <DiscoverActions pull={pull} onPass={() => swipe(-1)} onVibe={() => swipe(1)} />}
               </section>
             </div>
           </div>

@@ -14,7 +14,9 @@ export function Flyer({ src }) {
   );
 }
 
-// The selected night. Pressing it lists my other upcoming nights.
+// The selected night, as a small marker (flyer, name, status, date, venue):
+// context for the people below, not the headline. Pressing it lists my other
+// upcoming nights.
 function EventChip({ events, selected, onSelect }) {
   const [open, setOpen] = useState(false);
   const wrap = useRef(null);
@@ -40,19 +42,20 @@ function EventChip({ events, selected, onSelect }) {
 
   return (
     <div className="cl-chipwrap" ref={wrap} onKeyDown={close}>
-      <div className="cl-chip">
+      <div className="cl-chip" data-switch={events.length > 1}>
+        {selected.image && <Flyer src={selected.image} />}
         <div className="cl-chiptext">
           <h1>
-            {selected.name}
+            <span className="cl-chipname">{selected.name}</span>
             {events.length > 1 && <ChevronIcon way="down" className="cl-chipchevron" data-open={open} />}
           </h1>
           <div className="cl-chipmeta">
+            <span className={selected.status === "going" ? "cl-badge" : "cl-badge-quiet"}>{selected.status === "going" ? "Going" : "Interested"}</span>
             <span className="cl-num">{selected.dateLabel} / {selected.time}</span>
-            <span className="cl-venue-full">{selected.venue}</span>
-            <span className="cl-venue-short">{selected.venueShort}</span>
+            <span className="cl-venue cl-venue-full">{selected.venue}</span>
+            <span className="cl-venue cl-venue-short">{selected.venueShort}</span>
           </div>
         </div>
-        <span className={selected.status === "going" ? "cl-badge" : "cl-badge-quiet"}>{selected.status === "going" ? "Going" : "Interested"}</span>
         {events.length > 1 && (
           <button ref={trigger} type="button" className="cl-chipbutton" aria-expanded={open} aria-label={`Switch party. Showing ${selected.name}`} onClick={() => setOpen((value) => !value)} />
         )}
@@ -101,7 +104,7 @@ export default function EventHeader({ events, selected, onSelect, tab, counts, o
         {selected ? (
           <EventChip events={events} selected={selected} onSelect={onSelect} />
         ) : loading ? (
-          <span className="cl-pulse h-[54px] w-full rounded-[14px] bg-surface md:w-72 min-[1440px]:h-[69px]" />
+          <span className="cl-pulse h-[59px] w-full rounded-[4px] bg-surface md:w-72" />
         ) : (
           <h1 className="text-2xl font-medium tracking-[-0.03em]">Clubbers</h1>
         )}

@@ -49,8 +49,22 @@ const profileSchema = new mongoose.Schema(
     interests: [{ type: String, maxlength: 50 }],
     vibe: { type: String, trim: true, maxlength: 120 },
     events: [eventSchema],
+    // Optional basics and prompts shown on the Discover card (lib/profileFields.mjs).
+    work: { type: String, trim: true, maxlength: 80, default: "" },
+    hometown: { type: String, trim: true, maxlength: 60, default: "" },
+    languages: { type: String, trim: true, maxlength: 120, default: "" },
+    drinks: { type: String, enum: ["", "Yes", "Sometimes", "No"], default: "" },
+    smokes: { type: String, enum: ["", "Yes", "Sometimes", "No"], default: "" },
+    prompts: {
+      type: [{ _id: false, question: { type: String, trim: true, maxlength: 80 }, answer: { type: String, trim: true, maxlength: 160 } }],
+      validate: { validator: (items) => items.length <= 3, message: "A profile can have up to three prompts." },
+    },
     // Off hides the profile from everyone else's Clubbers page. On by default.
     showInClubbers: { type: Boolean, default: true },
+    // When a photo or prompt was last added, so people who passed can see the
+    // profile again (lib/passes.mjs).
+    cardChangedAt: { type: Date, default: null },
+    cardChange: { type: String, enum: ["", "photo", "prompt"], default: "" },
     compatibility: { type: Number, min: 0, max: 100 },
   },
   { timestamps: true },

@@ -107,6 +107,11 @@ export async function POST(request) {
       alt: isVideo ? "Profile video" : "Profile photo",
       ...(isVideo && seconds > 0 && seconds <= 3600 ? { duration: Math.round(seconds * 10) / 10 } : {}),
     });
+    if (isImage) {
+      // People who passed on this profile get to see it again.
+      profile.cardChangedAt = new Date();
+      profile.cardChange = "photo";
+    }
     if (isImage && (makeFeatured || !profile.featuredMediaId)) {
       profile.featuredMediaId = uploadedMediaId;
       profile.image = uploadedSrc;

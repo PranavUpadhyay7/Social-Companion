@@ -14,6 +14,8 @@ import Message from "@/models/Message";
 import Profile from "@/models/Profile";
 import Swipe from "@/models/Swipe";
 import { logServerError } from "@/lib/securityLog";
+import { passEntry, PASSES_KEPT } from "@/lib/passes.mjs";
+import { TABS } from "@/lib/deck.mjs";
 
 export const runtime = "nodejs";
 
@@ -35,6 +37,10 @@ export async function POST(request) {
     const profileId = String(body.profileId || "");
     const eventName = String(body.eventName || "").trim().slice(0, 140);
     const decision = body.decision === "pass" ? "pass" : "like";
+    // The party and tab the swipe was made on; a pass counts only there.
+    const eventId = Number.isSafeInteger(body.eventId) ? body.eventId : null;
+    const tab = TABS.includes(body.tab) ? body.tab : "";
+    const city = String(body.city || "").trim().slice(0, 80);
     if (!/^[a-zA-Z0-9_-]{1,120}$/.test(profileId) || !eventName) {
       return NextResponse.json({ error: "A valid profile and event are required." }, { status: 400 });
     }
@@ -55,11 +61,11 @@ export async function POST(request) {
       return NextResponse.json({ error: "Profile not found." }, { status: 404 });
     }
 
-    await Swipe.findOneAndUpdate(
-      { fromProfileId: user.id, toProfileId: profileId },
-      { decision, eventName },
-      { upsert: true, returnDocument: "after" },
-    );
+    const update = { $set: { decision, eventName } };
+    if (decision === "pass") {
+      update.$push = { passes: { $each: [passEntry({ event: { id: eventId, name: eventName, city }, tab })], $slice: -PASSES_KEPT } };
+    }
+    await Swipe.findOneAndUpdate({ fromProfileId: user.id, toProfileId: profileId }, update, { upsert: true, returnDocument: "after" });
     if (decision === "pass") {
       return NextResponse.json({ matched: false }, { status: 202 });
     }
@@ -145,12 +151,14 @@ export async function DELETE(request) {
       await Conversation.deleteMany({ _id: { $in: conversationIds } });
     }
     await Match.deleteMany(pair);
-    await Swipe.deleteMany({
-      $or: [
-        { fromProfileId: user.id, toProfileId: profileId },
-        { fromProfileId: profileId, toProfileId: user.id },
-      ],
-    });
+    // Their vibe goes. Mine becomes a pass that counts everywhere, so they come
+    // back as a second look after the cooldown, not straight away.
+    await Swipe.deleteOne({ fromProfileId: profileId, toProfileId: user.id });
+    await Swipe.findOneAndUpdate(
+      { fromProfileId: user.id, toProfileId: profileId },
+      { $set: { decision: "pass" }, $push: { passes: { $each: [passEntry({ event: null, tab: "" })], $slice: -PASSES_KEPT } } },
+      { upsert: true },
+    );
 
     return NextResponse.json({
       ok: true,

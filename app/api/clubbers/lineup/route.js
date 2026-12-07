@@ -50,7 +50,7 @@ export async function GET(request) {
       isTonight: selected.dateISO === today,
       parties: lineup.parties,
       total: lineup.total,
-      people: Object.fromEntries(lineup.people.map((person) => [person.id, { ...withNights(person, eventsById, today), swiped: context.swipes.get(person.id) || null }])),
+      people: Object.fromEntries(lineup.people.map(({ cardChange, ...person }) => [person.id, { ...withNights(person, eventsById, today), swiped: context.swipes.get(person.id) || null }])),
     });
   } catch (error) {
     logServerError("Clubbers lineup failed", error);

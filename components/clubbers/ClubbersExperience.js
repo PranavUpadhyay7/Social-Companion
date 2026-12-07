@@ -92,12 +92,13 @@ export default function ClubbersExperience({ initialLayout = "stage", initialEve
   }, []);
 
   // Both report back, so the deck can roll a card back when a save fails.
-  const saveSwipe = useCallback(async (person, decision, eventName) => {
+  // `event` is the party being browsed and `tab` the deck: a pass counts only there.
+  const saveSwipe = useCallback(async (person, decision, event, tab) => {
     try {
       const response = await fetch("/api/matches", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ profileId: person.id, eventName: eventName || "SceneMates night", decision }),
+        body: JSON.stringify({ profileId: person.id, eventName: event?.name || "SceneMates night", eventId: event?.id ?? null, city: event?.city || "", tab: tab || "", decision }),
       });
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(payload.error || "Could not save that swipe.");
@@ -105,21 +106,6 @@ export default function ClubbersExperience({ initialLayout = "stage", initialEve
       setChats((current) => [payload.conversation, ...current.filter((chat) => chat.id !== payload.conversation.id)]);
       setChatState({ loading: false, error: "" });
       return { ok: true, conversation: payload.conversation };
-    } catch (error) {
-      return { ok: false, error: error.message };
-    }
-  }, []);
-
-  const undoSwipe = useCallback(async (profileId) => {
-    try {
-      const response = await fetch("/api/matches/undo", {
-        method: "DELETE",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ profileId }),
-      });
-      const payload = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(payload.error || "Could not undo that swipe.");
-      return { ok: true };
     } catch (error) {
       return { ok: false, error: error.message };
     }
@@ -193,9 +179,9 @@ export default function ClubbersExperience({ initialLayout = "stage", initialEve
   return (
     <div className="cl-shell">
       <ClubbersRail view={activeView} onChange={setActiveView} unread={unreadChats(chats)} viewSwitch={switcher("rail")} />
-      {shown === "stage" && <SwipeDeck {...shared} onUndoSave={undoSwipe} viewSwitch={switcher("header")} />}
+      {shown === "stage" && <SwipeDeck {...shared} viewSwitch={switcher("header")} />}
       {shown === "wall" && <WhosGoingWall {...shared} viewSwitch={switcher("header")} />}
-      {shown === "command" && <CommandCenter {...shared} onUndoSave={undoSwipe} chats={chats} />}
+      {shown === "command" && <CommandCenter {...shared} chats={chats} />}
       {shown === "lineup" && <CityLineup {...shared} onShowWall={() => changeLayout("wall")} />}
       {shown === null && <main className="cl-main" aria-busy="true" />}
       <ChatPanel

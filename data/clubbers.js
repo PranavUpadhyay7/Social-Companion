@@ -4,6 +4,11 @@
 
 const picture = (key, number) => `/images/placeholders/people/${key}-${number}.webp`;
 
+function extrasFor(key) {
+  const [work = "", hometown = "", languages = "", drinks = "", smokes = "", prompts = []] = details[key] || [];
+  return { work, hometown, languages, drinks, smokes, prompts: prompts.map(([question, answer]) => ({ question, answer })) };
+}
+
 const person = ([key, name, age, pronouns, area, uploads, music, events, bio, willMatch = false, { city = "Dehradun", showInClubbers = true } = {}]) => ({
   id: `demo-${key}`,
   name,
@@ -24,9 +29,58 @@ const person = ([key, name, age, pronouns, area, uploads, music, events, bio, wi
   bio,
   willMatch,
   showInClubbers,
+  ...extrasFor(key),
 });
 
 const going = [[10, "going"]];
+
+// The hand-written parts of each demo profile: work, hometown, languages,
+// drinking, smoking, and prompts as [question, answer]. Some are left short on
+// purpose, so cards with fewer tiles show too.
+const MY_NIGHT = "My ideal night out";
+const SONG = "The song that gets me on the floor";
+const FIND = "Find me at the party";
+const AFTER = "After the party, we're getting";
+const FLAG = "A green flag in a party buddy";
+const SET = "The best set I've ever heard";
+const ALONG = "We'll get along if";
+const MOVE = "My go-to dance move";
+const details = {
+  ananya: ["Architect", "Lucknow", "Hindi, English", "Sometimes", "No", [[FIND, "Front left, right by the speaker, mouthing the drop before it lands."], [SET, "A four-hour closing set in a Goa warehouse. Nobody left."], [AFTER, "Maggi from the stall outside, no debate."]]],
+  kabir: ["Product designer", "Dehradun", "Hindi, English, Punjabi", "Yes", "No", [[SONG, "Anything with a rolling bassline after midnight."], [ALONG, "You don't mind leaving at 4 and getting chai at 4:30."]]],
+  ishita: ["Content writer", "Mussoorie", "Hindi, English", "Sometimes", "No", [[MY_NIGHT, "A long warm-up set, a small crowd and a terrace to cool off on."], [FLAG, "Checks everyone has a ride home before the last song."]]],
+  rohan: ["Physiotherapist", "Delhi", "Hindi, English", "Yes", "Sometimes", [[MOVE, "The two-step that turns into a full routine by the second chorus."]]],
+  meher: ["Masters student", "Chandigarh", "Punjabi, Hindi, English", "Sometimes", "No", [[ALONG, "You're new in town too and want a weekend crew."], [FIND, "Near the bar, asking strangers what the opener just played."]]],
+  tanvi: ["Dance teacher", "Haridwar", "Hindi, English", "No", "No", [[MOVE, "I teach this for a living. Ask and I will show you."], [SONG, "Any Bollywood remix with a horn section."]]],
+  vihaan: ["Backend engineer", "Pune", "Marathi, Hindi, English", "Sometimes", "No", [[SET, "A sunrise techno set that ended with the whole room clapping."], [AFTER, "Filter coffee and a long drive up to the viewpoint."]]],
+  naina: ["Photographer", "Shimla", "Hindi, English", "Sometimes", "No", [[FIND, "Wherever the light is good, camera forgotten in my bag."], [MY_NIGHT, "Deep house, low lights, people who actually dance."]]],
+  zoya: ["Graphic designer", "Aligarh", "Urdu, Hindi, English", "Yes", "No", [[ALONG, "You think the loudest room is the best room."]]],
+  sanya: ["Hotel manager", "Rishikesh", "Hindi, English", "Sometimes", "No", [[SONG, "The one everyone pretends not to know but sings anyway."], [AFTER, "Parathas at the place that opens at five."]]],
+  dev: ["Jazz pianist", "Kolkata", "Bengali, Hindi, English", "Sometimes", "Sometimes", [[MY_NIGHT, "A small room, a good sound system and a slow build."]]],
+  aarav: ["Sound engineer", "Dehradun", "Hindi, English", "Yes", "No", [[FLAG, "Wears earplugs and offers you a pair."], [SET, "Any set where the low end is tuned properly. Rarer than you think."]]],
+  myra: ["Nutritionist", "Jaipur", "Hindi, English", "No", "No", [[FIND, "Dancing with a water bottle and handing out spares."], [MOVE, "Shoulders first, feet follow."]]],
+  arjun: ["Photography student", "Roorkee", "Hindi, English", "Sometimes", "No", [[ALONG, "You're happy to find a quiet corner between sets."]]],
+  diya: ["UX researcher", "Bengaluru", "Kannada, Hindi, English", "Sometimes", "No", [[MY_NIGHT, "Melodic house until sunrise, then chai and a walk."], [SONG, "Anything that builds for three minutes before it drops."]]],
+  kiara: ["Pilates instructor", "Mumbai", "Hindi, English", "No", "No", [[MOVE, "Perfect balance, terrible rhythm. I own it."]]],
+  aditya: ["Chef", "Dehradun", "Hindi, English, Garhwali", "Yes", "No", [[AFTER, "Back to mine. I'm cooking for everyone."], [FLAG, "Eats before going out. Respect."]]],
+  riya: ["Design student", "Indore", "Hindi, English", "Sometimes", "No", [[FIND, "Under the lights, filming the visuals for my portfolio."]]],
+  ishaan: ["Financial analyst, weekend DJ", "Dehradun", "Hindi, English", "Sometimes", "No", [[SET, "My own, obviously. Ask me about the transition at 1:40."], [ALONG, "You request a song and actually dance when I play it."]]],
+  anika: ["Teacher", "Nainital", "Hindi, English", "No", "No", [[FIND, "Always early, always at the front. Say hi."], [MY_NIGHT, "Doors at ten, dancing by ten past."]]],
+  samar: ["Coffee cart owner", "Dehradun", "Hindi, English", "Sometimes", "No", [[AFTER, "Coffee. I bring the beans."]]],
+  tara: ["Journalist", "Allahabad", "Hindi, English", "Sometimes", "No", [[SONG, "Anything I can sing along to, badly."]]],
+  nikhil: ["Software developer", "Hyderabad", "Telugu, Hindi, English", "Yes", "No", [[FIND, "In the bar queue making friends."]]],
+  simran: ["Event planner", "Amritsar", "Punjabi, Hindi, English", "Sometimes", "No", [[FLAG, "Keeps track of the group without being asked."]]],
+  yash: ["Logistics coordinator", "Dehradun", "Hindi, English", "No", "No", [[ALONG, "You need a lift. I've got a car and a playlist."]]],
+  varun: ["Civil engineer", "Meerut", "Hindi, English", "Sometimes", "No", [[ALONG, "You can talk me into Boiler Room this weekend."], [SONG, "Melodic techno with a long breakdown."]]],
+  ira: ["Yoga teacher", "Goa", "Konkani, Hindi, English", "No", "No", [[MY_NIGHT, "A sunset set outdoors, barefoot if they let me."]]],
+  rhea: ["Fashion student", "Ludhiana", "Punjabi, Hindi, English", "Sometimes", "No", [[MOVE, "Full bhangra the second the dhol comes in."], [FIND, "Front row at Desi Bass, voice gone by midnight."]]],
+  kunal: ["Architect", "Ahmedabad", "Gujarati, Hindi, English", "Sometimes", "No", [[SET, "A tiny jazz-house set in a basement in Bengaluru."]]],
+  neha: ["Marketing associate", "Dehradun", "Hindi, English", "Sometimes", "No", [[ALONG, "You'll come to Desi Bass with me so I'm not going alone."]]],
+  kavya: ["Data analyst", "Pauri", "Hindi, English, Garhwali", "Sometimes", "No", [[MY_NIGHT, "No plan, a good group, and whichever room is loudest."], [FLAG, "Says yes to last-minute plans."]]],
+  aryan: ["Mechanical engineer", "Kanpur", "Hindi, English", "Yes", "No", [[ALONG, "You show me where the good nights in Dehradun are."]]],
+  pooja: ["Doctor", "Haldwani", "Hindi, English", "No", "No", [[FIND, "Near the opener, before it gets crowded."]]],
+  rehan: ["Sound designer", "Srinagar", "Kashmiri, Urdu, Hindi, English", "Sometimes", "Sometimes", [[SET, "A UK garage set in a Delhi basement that I still think about."], [AFTER, "Kahwa and a long talk about the set."]]],
+};
 
 export const clubbers = [
   ["ananya", "Ananya", 24, "she/her", "Rajpur Road", 4, ["Techno", "Melodic house", "Afro house", "Hindi indie", "Disco"], going, "Architect by day, front-left of the dance floor by night. Usually the one who knows the opener's set. Looking for people who stay till the last track.", true],

@@ -52,7 +52,14 @@ export async function PATCH(request) {
     await connectMongo();
     const profile = await getAuthenticatedProfile(user);
     const { featuredMediaId, ...profileFields } = validated.profile;
+    const promptKey = (list) => JSON.stringify((list || []).map(({ question, answer }) => [question, answer]));
+    const before = promptKey(profile.prompts);
     Object.assign(profile, profileFields);
+    // A new or rewritten prompt lets people who passed see the profile again.
+    if (profileFields.prompts && promptKey(profileFields.prompts) !== before && profileFields.prompts.length) {
+      profile.cardChangedAt = new Date();
+      profile.cardChange = "prompt";
+    }
     const featuredMedia = featuredMediaId
       ? profile.media.find(
           (item) => item.mediaId === featuredMediaId && item.type === "image",

@@ -21,6 +21,7 @@ import OverlayPortal from "./OverlayPortal";
 import { shrinkImage } from "@/lib/shrinkImage";
 import { videoSeconds } from "@/lib/videoSeconds";
 import { DEHRADUN_AREAS } from "@/lib/areas.mjs";
+import { BasicsFields, PromptFields } from "@/components/profile/MoreAboutYou";
 
 const fieldClass =
   "mt-2 w-full rounded-xl border border-line bg-surface px-4 py-3 text-sm text-ink outline-none transition placeholder:text-muted hover:border-silver focus:border-silver focus:ring-2 focus:ring-silver/20";
@@ -658,6 +659,22 @@ export default function ProfilePanel({ open, onClose }) {
                         className={fieldClass}
                       />
                     </label>
+                  </div>
+                </fieldset>
+
+                <fieldset>
+                  <legend className="text-sm font-semibold text-ink">Basics</legend>
+                  <p className="mt-1 text-xs leading-5 text-muted">Shown as short points on your card. Leave any empty to hide it.</p>
+                  <div className="mt-4 grid gap-5 sm:grid-cols-2">
+                    <BasicsFields draft={draft} onChange={updateField} fieldClass={fieldClass} labelClass="text-xs font-medium text-ink" />
+                  </div>
+                </fieldset>
+
+                <fieldset>
+                  <legend className="text-sm font-semibold text-ink">Prompts</legend>
+                  <p className="mt-1 text-xs leading-5 text-muted">Pick up to three and answer them. Each shows between your photos.</p>
+                  <div className="mt-4 grid gap-5 sm:grid-cols-2">
+                    <PromptFields draft={draft} setDraft={setDraft} fieldClass={fieldClass} labelClass="text-xs font-medium text-ink" mutedClass="text-xs text-muted" />
                   </div>
                 </fieldset>
 

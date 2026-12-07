@@ -6,10 +6,13 @@ import { LogOut } from "lucide-react";
 import { signOut } from "next-auth/react";
 import PersonAvatar from "@/components/events/PersonAvatar";
 import { DEHRADUN_AREAS } from "@/lib/areas.mjs";
+import { BasicsFields, PromptFields } from "@/components/profile/MoreAboutYou";
 
 const GENDERS = ["Man", "Woman", "Non-binary", "Prefer not to say"];
 const BIO_LIMIT = 240; // same as the editor on the Clubbers page
-const FIELDS = ["name", "age", "gender", "pronouns", "city", "area", "bio", "favoriteSong", "partyGenres", "nightlifeStyle", "showInClubbers"];
+const FIELDS = ["name", "age", "gender", "pronouns", "city", "area", "bio", "favoriteSong", "partyGenres", "nightlifeStyle", "showInClubbers", "work", "hometown", "languages", "drinks", "smokes", "prompts"];
+// Prompts count as unchanged while only empty slots differ.
+const comparable = (value) => (Array.isArray(value) ? JSON.stringify(value.filter((item) => item.question && item.answer.trim())) : String(value ?? ""));
 
 const inputClass =
   "mt-2 min-h-12 w-full rounded-md border border-line bg-bg px-4 text-sm text-ink outline-none transition placeholder:text-muted focus:border-silver";
@@ -57,7 +60,7 @@ export default function SettingsForm() {
     load();
   }, [load]);
 
-  const changed = Boolean(draft) && FIELDS.some((key) => String(draft[key]) !== String(saved[key]));
+  const changed = Boolean(draft) && FIELDS.some((key) => comparable(draft[key]) !== comparable(saved[key]));
 
   // Warn before leaving the page with edits that have not been saved.
   useEffect(() => {
@@ -161,6 +164,14 @@ export default function SettingsForm() {
             {field("favoriteSong", "Favourite song", { maxLength: 120 }, true)}
             {field("partyGenres", "Favourite party genres", { maxLength: 180, placeholder: "House, Bollywood nights" }, true)}
             {field("nightlifeStyle", "Nightlife style", { maxLength: 180, placeholder: "Late sets, small groups" }, true)}
+          </Section>
+
+          <Section title="Basics" note="Shown as short points on your Clubbers profile. Leave any of them empty to hide it.">
+            <BasicsFields draft={draft} onChange={update} fieldClass={inputClass} labelClass={labelClass} />
+          </Section>
+
+          <Section title="Prompts" note="Pick up to three and answer them in your own words. Each one shows between your photos.">
+            <PromptFields draft={draft} setDraft={(next) => { setDraft(next); setDone(false); setError(""); }} fieldClass={inputClass} labelClass={labelClass} mutedClass="font-mono text-[10px] text-muted" />
           </Section>
 
           <fieldset className="rounded-lg border border-line bg-surface p-5 sm:p-7">

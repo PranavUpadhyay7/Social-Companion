@@ -2,13 +2,15 @@
 
 // The Discover card stack. Left and right decide: the top card follows the
 // pointer, tilts, and is thrown off to that side while the cards behind rise.
-// Up and down look: the pictures inside the card slide with the pointer.
+// Up and down scroll the person's profile: photos with text tiles between them.
 // A trackpad or mouse wheel does both.
 
 import { useEffect, useRef } from "react";
 import { AnimatePresence, animate, motion, useMotionValue, useMotionValueEvent, usePresence, usePresenceData, useTransform } from "framer-motion";
-import { PersonPhoto, placeLine } from "./ClubberCard";
-import { CloseIcon, HeartIcon, UndoIcon } from "./icons";
+import { placeLine } from "./ClubberCard";
+import ProfileTiles from "./ProfileTiles";
+import { MapPin, Route } from "lucide-react";
+import { ChevronIcon, CloseIcon, HeartIcon } from "./icons";
 
 const POSES = [
   { y: 0, scale: 1 },
@@ -17,43 +19,8 @@ const POSES = [
 ];
 const SETTLE = { type: "spring", stiffness: 420, damping: 34 };
 const OFFSCREEN = 1300;
-const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
-// Dragging past the first or last picture gets stiffer.
-const resist = (value, last) => (value < 0 ? value * 0.25 : value > last ? last + (value - last) * 0.25 : value);
 
-function CardPhotos({ person, shown, track, top, reducedMotion }) {
-  // Behind the top card only the main picture is needed.
-  const uploads = top ? person.uploads.slice(0, 5) : person.uploads.slice(0, 1);
-  return (
-    <motion.div className="dx-track" style={{ y: track }}>
-      {uploads.map((upload, index) => {
-        const on = index === (top ? shown : 0);
-        return (
-          <div key={upload.id} className="dx-photo" style={{ top: `${index * 100}%` }} data-on={on} aria-hidden={!on}>
-            {upload.type === "video" ? (
-              <video src={upload.url} aria-label={upload.alt} autoPlay={on && top && !reducedMotion} muted loop playsInline preload="metadata" />
-            ) : (
-              <PersonPhoto src={upload.url} alt={on ? upload.alt : ""} sizes="(min-width: 768px) 480px, 100vw" priority={index === 0} eager={top} />
-            )}
-          </div>
-        );
-      })}
-    </motion.div>
-  );
-}
-
-// A thin bar for each picture, on the edge of the card.
-function PictureRail({ count, at, onPick }) {
-  return (
-    <div className="dx-rail" role="group" aria-label="Pictures">
-      {Array.from({ length: count }, (_, index) => (
-        <button key={index} type="button" className="dx-dot" aria-label={`Picture ${index + 1} of ${count}`} aria-current={index === at ? "true" : undefined} onClick={(event) => onPick(event, index)}><span /></button>
-      ))}
-    </div>
-  );
-}
-
-function StackCard({ person, depth, returnedFrom, shown, onPhoto, onSwipe, onOpen, pull, controls, reducedMotion }) {
+function StackCard({ person, depth, returnedFrom, onSwipe, onOpen, pull, controls, reducedMotion }) {
   const [present, remove] = usePresence();
   const way = usePresenceData();
   const x = useMotionValue(returnedFrom && !reducedMotion ? returnedFrom * OFFSCREEN : 0);
@@ -70,18 +37,8 @@ function StackCard({ person, depth, returnedFrom, shown, onPhoto, onSwipe, onOpe
   const card = useRef(null);
   const gesture = useRef(null);
   const top = depth === 0 && present;
-  const uploads = person.uploads.slice(0, 5);
-  const last = uploads.length - 1;
-  const at = Math.min(shown, last);
-  // Where the picture track is, counted in pictures.
-  const position = useMotionValue(at);
-  const track = useTransform(position, (value) => `${-value * 100}%`);
   const settle = reducedMotion ? { duration: 0 } : SETTLE;
-
-  useEffect(() => {
-    const slide = animate(position, at, reducedMotion ? { duration: 0 } : SETTLE);
-    return () => slide.stop();
-  }, [at, position, reducedMotion]);
+  const scroller = () => card.current?.querySelector(".dx-scroll");
 
   useEffect(() => {
     if (!returnedFrom) return undefined;
@@ -109,53 +66,45 @@ function StackCard({ person, depth, returnedFrom, shown, onPhoto, onSwipe, onOpe
     if (top) pull.set(Math.max(-1, Math.min(1, value / 140)));
   });
 
-  // Moves one picture on or back; at either end the picture just nudges.
-  const go = (by) => {
-    const next = clamp(at + by, 0, last);
-    if (next !== at) onPhoto(next);
-    else if (!reducedMotion && last > 0) animate(position, [at, at + by * 0.07, at], { duration: 0.32 });
-  };
+  // Scrolls the profile by most of a card, up or down.
+  const scrollBy = (by) => scroller()?.scrollBy({ top: by * card.current.offsetHeight * 0.7, behavior: reducedMotion ? "auto" : "smooth" });
   const spring = () => {
     animate(x, 0, settle);
     animate(y, 0, settle);
   };
 
-  // A drag is either sideways (decide) or up and down (pictures), set by how it starts.
-  const panStart = (_, info) => {
+  // A drag is sideways (decide) or up and down (scroll), set by how it starts.
+  // Fingers scroll natively; a mouse drag scrolls the profile here.
+  const panStart = (event, info) => {
     dragged.current = true;
     x.stop();
-    position.stop();
-    gesture.current = Math.abs(info.offset.x) >= Math.abs(info.offset.y) || last === 0 ? "swipe" : "pictures";
+    const sideways = Math.abs(info.offset.x) >= Math.abs(info.offset.y);
+    gesture.current = sideways ? "swipe" : event.pointerType === "mouse" ? { from: scroller()?.scrollTop || 0 } : null;
   };
   const pan = (_, info) => {
     if (gesture.current === "swipe") {
       x.set(info.offset.x);
       y.set(info.offset.y * 0.25);
-    } else if (gesture.current === "pictures") {
-      position.set(resist(at - info.offset.y / card.current.offsetHeight, last));
+    } else if (gesture.current) {
+      const list = scroller();
+      if (list) list.scrollTop = gesture.current.from - info.offset.y;
     }
   };
   const panEnd = (_, info) => {
     const kind = gesture.current;
     gesture.current = null;
-    if (kind === "swipe") {
-      // A short, quick flick counts as much as a long, slow drag.
-      const reach = info.offset.x + info.velocity.x * 0.15;
-      const far = Math.abs(reach) > card.current.offsetWidth * 0.32 && Math.abs(info.offset.x) > 36;
-      if (far && Math.sign(reach) === Math.sign(info.offset.x)) onSwipe(Math.sign(reach));
-      else spring();
-    } else if (kind === "pictures") {
-      const reach = info.offset.y + info.velocity.y * 0.15;
-      const next = Math.abs(reach) > card.current.offsetHeight * 0.16 ? clamp(at - Math.sign(reach), 0, last) : at;
-      if (next !== at) onPhoto(next);
-      else animate(position, at, settle);
-    }
+    if (kind !== "swipe") return;
+    // A short, quick flick counts as much as a long, slow drag.
+    const reach = info.offset.x + info.velocity.x * 0.15;
+    const far = Math.abs(reach) > card.current.offsetWidth * 0.32 && Math.abs(info.offset.x) > 36;
+    if (far && Math.sign(reach) === Math.sign(info.offset.x)) onSwipe(Math.sign(reach));
+    else spring();
   };
 
-  // The wheel handler on the stack works on whichever card is on top.
+  // The wheel handler and the keyboard work on whichever card is on top.
   useEffect(() => {
     if (!top) return undefined;
-    const mine = { x, width: () => card.current.offsetWidth, swipe: onSwipe, go, spring };
+    const mine = { x, width: () => card.current.offsetWidth, swipe: onSwipe, scrollBy, scrollPixels: (top) => scroller()?.scrollBy({ top }), spring };
     controls.current = mine;
     return () => {
       if (controls.current === mine) controls.current = null;
@@ -166,6 +115,23 @@ function StackCard({ person, depth, returnedFrom, shown, onPhoto, onSwipe, onOpe
   const name = [person.name, person.age].filter(Boolean).join(", ");
   // A drag ends with a click; that click must not also act. Keyboard clicks have no pointer.
   const tapped = (event) => !dragged.current || event.detail === 0;
+
+  const hero = (
+    <div className="cl-fade">
+      <button type="button" className="cl-about" aria-haspopup="dialog" tabIndex={top ? 0 : -1} onClick={(event) => tapped(event) && onOpen(person)}>
+        <span className="dx-eyebrow cl-num">
+          {person.goingToo && <span className="dx-going">Going too</span>}
+          {person.seenLabel && <span className="dx-seen">{person.seenLabel}</span>}
+          {area && <span className="dx-place"><MapPin size={13} strokeWidth={1.75} aria-hidden="true" />{area}</span>}
+          {distance && <span className="dx-place"><Route size={13} strokeWidth={1.75} aria-hidden="true" />{distance}</span>}
+        </span>
+        <h2 className="cl-name">{name}</h2>
+        <span className="cl-reason dx-cardreason">{person.reason}</span>
+        <span className="sr-only">Open profile</span>
+      </button>
+      {top && <ChevronIcon way="down" className="dx-more" aria-hidden="true" />}
+    </div>
+  );
 
   return (
     <motion.div
@@ -188,29 +154,9 @@ function StackCard({ person, depth, returnedFrom, shown, onPhoto, onSwipe, onOpe
           onPan={top ? pan : undefined}
           onPanEnd={top ? panEnd : undefined}
         >
-          <CardPhotos person={person} shown={at} track={track} top={depth === 0} reducedMotion={reducedMotion} />
-          {depth === 0 && uploads.length > 1 && (
-            <>
-              {/* Tapping the sides is a shortcut for the arrows on the rail. */}
-              <button type="button" tabIndex={-1} aria-hidden="true" className="dx-tap left-0" data-tap="previous" onClick={(event) => tapped(event) && go(-1)} />
-              <button type="button" tabIndex={-1} aria-hidden="true" className="dx-tap right-0" data-tap="next" onClick={(event) => tapped(event) && go(1)} />
-              <PictureRail count={uploads.length} at={at} onPick={(event, index) => tapped(event) && onPhoto(index)} />
-              <p className="sr-only" aria-live="polite">Picture {at + 1} of {uploads.length}</p>
-            </>
-          )}
+          <ProfileTiles person={person} top={depth === 0} reducedMotion={reducedMotion} hero={hero} />
           <motion.span aria-hidden="true" className="dx-stamp dx-stamp-vibe" style={{ opacity: vibe }}>Vibe</motion.span>
           <motion.span aria-hidden="true" className="dx-stamp dx-stamp-pass" style={{ opacity: pass }}>Pass</motion.span>
-          <div className="cl-fade">
-            <button type="button" className="cl-about" aria-haspopup="dialog" onClick={(event) => tapped(event) && onOpen(person)}>
-              <span className="dx-eyebrow cl-num">
-                {person.goingToo && <span className="dx-going">Going too</span>}
-                {(area || distance) && <span className="dx-place">{[area, distance].filter(Boolean).join(" / ")}</span>}
-              </span>
-              <h2 className="cl-name">{name}</h2>
-              <span className="cl-reason dx-cardreason">{person.reason}</span>
-              <span className="sr-only">Open profile</span>
-            </button>
-          </div>
           <motion.span aria-hidden="true" className="dx-shade" style={{ opacity: shade }} />
         </motion.article>
       </motion.div>
@@ -218,8 +164,9 @@ function StackCard({ person, depth, returnedFrom, shown, onPhoto, onSwipe, onOpe
   );
 }
 
-// Two-finger trackpad swipes and the mouse wheel. One gesture does one thing,
-// and the momentum that follows it is ignored.
+// Two-finger trackpad swipes and the mouse wheel. Sideways decides, once per
+// gesture, ignoring the momentum after it; up and down scroll the profile as
+// normal.
 function useWheel(area, controls) {
   useEffect(() => {
     const element = area.current;
@@ -235,28 +182,20 @@ function useWheel(area, controls) {
     };
     const wheel = (event) => {
       if (event.ctrlKey) return;
-      // Also stops a sideways swipe from going back a page.
-      event.preventDefault();
       clearTimeout(timer);
       timer = setTimeout(end, 170);
+      axis ||= Math.abs(event.deltaX) > Math.abs(event.deltaY) ? "x" : "y";
+      if (axis === "y") return;
+      // Also stops a sideways swipe from going back a page.
+      event.preventDefault();
       const top = controls.current;
       if (done || !top) return;
-      const scale = event.deltaMode === 1 ? 32 : 1;
-      axis ||= Math.abs(event.deltaX) > Math.abs(event.deltaY) ? "x" : "y";
-      if (axis === "x") {
-        total -= event.deltaX * scale;
-        top.x.stop();
-        top.x.set(total);
-        if (Math.abs(total) > top.width() * 0.36) {
-          done = true;
-          top.swipe(Math.sign(total));
-        }
-      } else {
-        total += event.deltaY * scale;
-        if (Math.abs(total) > 30) {
-          done = true;
-          top.go(Math.sign(total));
-        }
+      total -= event.deltaX * (event.deltaMode === 1 ? 32 : 1);
+      top.x.stop();
+      top.x.set(total);
+      if (Math.abs(total) > top.width() * 0.36) {
+        done = true;
+        top.swipe(Math.sign(total));
       }
     };
     element.addEventListener("wheel", wheel, { passive: false });
@@ -267,9 +206,8 @@ function useWheel(area, controls) {
   }, [area, controls]);
 }
 
-export default function DiscoverDeck({ people, direction, returned, shown, onPhoto, onSwipe, onOpen, pull, reducedMotion }) {
+export default function DiscoverDeck({ people, direction, returned, onSwipe, onOpen, pull, controls, reducedMotion }) {
   const area = useRef(null);
-  const controls = useRef(null);
   useWheel(area, controls);
   const topId = people[0]?.id;
   useEffect(() => {
@@ -285,8 +223,6 @@ export default function DiscoverDeck({ people, direction, returned, shown, onPho
             person={person}
             depth={depth}
             returnedFrom={returned?.id === person.id ? returned.way : 0}
-            shown={depth === 0 ? shown : 0}
-            onPhoto={onPhoto}
             onSwipe={onSwipe}
             onOpen={onOpen}
             pull={pull}
@@ -299,13 +235,12 @@ export default function DiscoverDeck({ people, direction, returned, shown, onPho
   );
 }
 
-// Undo, Pass and Vibe. Pass or Vibe grows as the card is dragged towards it.
-export function DiscoverActions({ pull, onUndo, onPass, onVibe, canUndo, disabled }) {
+// Pass and Vibe. Each grows as the card is dragged towards it.
+export function DiscoverActions({ pull, onPass, onVibe, disabled }) {
   const passScale = useTransform(pull, [-1, 0], [1.04, 1]);
   const vibeScale = useTransform(pull, [0, 1], [1, 1.04]);
   return (
     <div className="cl-actions">
-      <motion.button type="button" className="cl-undo" aria-label="Undo last swipe" disabled={!canUndo} onClick={onUndo} whileTap={{ scale: 0.88 }}><UndoIcon /></motion.button>
       <motion.span style={{ scale: passScale }}>
         <motion.button type="button" className="cl-pass" disabled={disabled} onClick={onPass} whileTap={{ scale: 0.92 }}><CloseIcon />Pass</motion.button>
       </motion.span>

@@ -1,12 +1,15 @@
+"use client";
+
 import Link from "next/link";
+import { useState } from "react";
+import { History, RotateCcw, Share2 } from "lucide-react";
 import { PersonPhoto } from "./ClubberCard";
 import { TAB_LABELS } from "./EventHeader";
-import { UndoIcon, CloseIcon, HeartIcon } from "./icons";
+import { CloseIcon, HeartIcon } from "./icons";
 
-export function Actions({ onUndo, onPass, onVibe, canUndo, disabled }) {
+export function Actions({ onPass, onVibe, disabled }) {
   return (
     <>
-      <button type="button" className="cl-undo" aria-label="Undo last swipe" disabled={!canUndo} onClick={onUndo}><UndoIcon /></button>
       <button type="button" className="cl-pass" disabled={disabled} onClick={onPass}><CloseIcon />Pass</button>
       <button type="button" className="cl-vibe" disabled={disabled} onClick={onVibe}><HeartIcon size={18} stroke={1.8} />Vibe</button>
     </>
@@ -30,7 +33,7 @@ export function LoadingStage({ eventName }) {
               </div>
             </div>
           </div>
-          <div className="cl-actions"><Actions disabled canUndo={false} /></div>
+          <div className="cl-actions"><Actions disabled /></div>
           <p role="status" className="cl-status">Finding people {eventName ? `going to ${eventName}` : "for your nights"}</p>
         </div>
       </div>
@@ -44,13 +47,43 @@ const TITLES = {
   city: (event) => `You've seen everyone in ${event.city}`,
 };
 
-export function EmptyStage({ tab, event, counts, seen, onTab, canUndo, onUndo }) {
+// Shares the app with a friend, or copies the link where sharing isn't there.
+function InviteButton({ event }) {
+  const [copied, setCopied] = useState(false);
+  const invite = async () => {
+    const url = `${window.location.origin}/events`;
+    const text = `I'm looking at ${event.name} on SceneMates. Come find people to go with.`;
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: "SceneMates", text, url });
+        return;
+      }
+      await navigator.clipboard.writeText(`${text} ${url}`);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2500);
+    } catch {
+      // Closing the share sheet is not an error.
+    }
+  };
+  return (
+    <button type="button" className="cl-link" onClick={invite}>
+      <Share2 size={14} aria-hidden="true" />
+      <span aria-live="polite">{copied ? "Link copied" : "Invite friends"}</span>
+    </button>
+  );
+}
+
+// The end of a deck: why it ran out, and somewhere to go next (another tab,
+// another party, the people you passed, or friends to invite).
+export function EmptyStage({ tab, event, events = [], counts, seen, limit, onTab, onEvent, onPassed, onResetDemo }) {
   const others = Object.keys(TAB_LABELS).filter((id) => id !== tab);
   const elsewhere = [
     others.includes("same") && counts.same > 0 && [counts.same, `going to ${event.name}`],
     others.includes("interests") && counts.interests > 0 && [counts.interests, "interested in your nights"],
     others.includes("city") && counts.city > 0 && [counts.city, "out in the city"],
   ].filter(Boolean);
+  const held = limit?.held || 0;
+  const parties = events.filter((night) => night.id !== event.id).slice(0, 3);
 
   return (
     <section className="cl-empty">
@@ -58,9 +91,17 @@ export function EmptyStage({ tab, event, counts, seen, onTab, canUndo, onUndo })
         {seen.slice(-2).map((person) => <div key={person.id} className="cl-tile"><PersonPhoto src={person.image} sizes="72px" /></div>)}
         <div className="cl-tile cl-tile-blank" />
       </div>
-      <h2>{TITLES[tab](event)}</h2>
+      <h2>{held > 0 ? `That's your ${limit.perDay} new people for today` : TITLES[tab](event)}</h2>
       <p>
-        {tab === "same" ? "New people appear here when they join the guest list. " : "New people appear here as they choose their nights. "}
+        {held > 0 ? (
+          <>
+            <span className="cl-num">{held}</span> more {held === 1 ? "person is" : "people are"} waiting. They show up tomorrow, or all at once on the night of the party.{" "}
+          </>
+        ) : tab === "same" ? (
+          "New people appear here when they join the guest list. People you passed come back after 3 days. "
+        ) : (
+          "New people appear here as they choose their nights. People you passed come back after 3 days. "
+        )}
         {elsewhere.length > 0 && (
           <>
             Until then, there {elsewhere[0][0] === 1 ? "is" : "are"}{" "}
@@ -75,7 +116,27 @@ export function EmptyStage({ tab, event, counts, seen, onTab, canUndo, onUndo })
           <button key={id} type="button" className={index === 0 ? "cl-primary" : "cl-ghost"} onClick={() => onTab(id)}>Switch to {TAB_LABELS[id]}</button>
         ))}
       </div>
-      {canUndo && <button type="button" className="cl-link" onClick={onUndo}>Undo last pass</button>}
+      {parties.length > 0 && (
+        <div className="cl-otherparties">
+          <span className="cl-otherlabel">Your other parties</span>
+          <div className="cl-row">
+            {parties.map((night) => (
+              <button key={night.id} type="button" className="cl-ghost cl-party" onClick={() => onEvent(night.id)}>
+                {night.name}<span className="cl-num">{night.dateLabel}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+      <div className="cl-links">
+        <button type="button" className="cl-link" onClick={onPassed}><History size={14} aria-hidden="true" />See people you passed</button>
+        <InviteButton event={event} />
+      </div>
+      {onResetDemo && (
+        <button type="button" className="cl-link cl-demo" onClick={onResetDemo}>
+          <RotateCcw size={14} aria-hidden="true" />Reset demo swipes<span className="cl-num">Testing only</span>
+        </button>
+      )}
     </section>
   );
 }

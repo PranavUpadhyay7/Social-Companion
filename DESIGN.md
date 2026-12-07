@@ -46,34 +46,60 @@ from the rules above, that file wins here only.
 - Extra tokens: `surface-hover` #1a2027, `line-strong` #3a4552, `skeleton`
   #161b21, `tab-hover` #181d23.
 - Look (from Dec 2026): minimal and editorial, in the spirit of a premium club
-  site. Large uppercase Geist titles with tight tracking (-0.05em), small
+  site. Uppercase Geist titles kept to a firm, modest size (weight 600,
+  -0.02em tracking; page titles may go tighter), small
   uppercase Geist Mono labels (12px, +0.08em), plain-word controls, and no
   pills, glows or shadows.
 - Wine is a 6px dot only: before "Going" / "Going too" labels, and the match
   heart. Vibe is the off-white (`ink`) button; Pass is a hairline outline.
 - Corners: photos and cards 4px, buttons 4px, menus 4px. Avatars stay round.
 - Tabs are mono words; the chosen one is ink with a 1px underline.
-- Every person image is a 3:4 portrait. Event flyers are 4:5.
+- A person's first picture is a 3:4 portrait; later pictures on a Discover
+  card are 4:5. Event flyers are 4:5.
 - The only gradient is the dark fade at the bottom of photos.
 - Layout: bottom tabs below 768px; from 768px, a 72px icon rail with no logo
   (88px with mono labels from 1440px). The active item gets a 2px ink bar, and
   unread chats show as a small number.
 - Discover: the person's picture is the centre of the page. From 1100px it uses
-  three columns. On the left is the party (Going label, title at 40-72px, date
-  and venue, tabs stacked). The card with Undo / Pass / Vibe at its width sits
-  in the middle. On the right, at the bottom, is why this person is here, the
-  shared music, Full profile, and a "01 / 14" count. Below 1100px it is one
+  three columns. On the left is the party (a small marker, not a headline: flyer
+  thumbnail, the name at 15-16px, then Going, date and venue as mono
+  details; pressing it switches party. Tabs stacked below). In the middle, the person fills the column from
+  the top bar to the bottom of the window and scrolls as one long page, with
+  Pass / Vibe fixed at its foot over a dark fade; a wheel or trackpad
+  anywhere on the page scrolls it. On the right, at the bottom, is why this
+  person is here, Full profile, and a "01 / 14" count. Below 1100px it is one
   column with the card centred.
 - City tab: everyone whose profile is in the party's city, going to an event
   there first, then interested, then "No plans yet". People who turn off
   "Show me in Clubbers" in Settings (on by default) never appear.
 - Card caption: a mono label (Going too, area / distance), then the name in
-  uppercase. Pictures are thin 2px bars on the right edge.
+  uppercase, and a small down arrow as the scroll hint.
+- Discover card: one profile that scrolls inside the card. Photos alternate
+  with text tiles (About with the basics, Why you're seeing them, Music,
+  Their nights, Nightlife style). Text tiles sit on `surface`, with a mono
+  label and 20-24px text; shared genres have an ink outline, the rest a
+  `line-strong` outline. 6px gaps between tiles.
+- Everything on the card is the person's own: basics (age, pronouns, area,
+  work, hometown, languages, drinking, smoking) are a grid of icon + mono
+  value cells; up to three prompts (picked from a fixed list, answered in
+  160 characters) each get a tile. Empty fields are left out. Text tiles are
+  shared out evenly between the photos.
 - Views: Stage (default), Wall, Command and Lineup, picked from the button at
   the foot of the rail (beside the header on phones). Command and Lineup need
   1280px.
+- Passing (rules in `lib/passes.mjs`): a pass hides someone for that party
+  only (a pass on City hides them from City for that city). After 3 days
+  they come back at the end of the deck, tagged "You passed before"; if
+  they add a photo or prompt first, they come back after the new people,
+  tagged "New photo" / "New prompt". Tags are a hairline `line-strong` box
+  in the caption. Unvibing counts as a pass everywhere. New people are
+  limited to 20 a day, except on the night of the party being browsed.
+- End of a deck: why it ran out (or the daily limit), the other tabs, up to
+  three other parties, "See people you passed" (a list where you can still
+  vibe) and "Invite friends" (share sheet, or copies a link).
 - Discover controls: sideways (drag, trackpad, arrow keys, buttons) passes or
-  vibes; up and down (drag, wheel, arrow keys, the bars on the card) moves
-  through pictures. Z undoes and Enter opens the profile.
+  vibes; up and down (finger, wheel, trackpad, mouse drag, arrow keys)
+  scrolls the profile. Enter opens the full profile. There is no undo: a
+  swipe stands, and "See people you passed" is the only way back.
 - Demo people use drawn stand-ins. Real photos go in
   `public/images/people/<name>/` (up to five, first one is the main picture).

@@ -80,7 +80,7 @@ export function useLineup({ active, saving, initialEventId, onEvent, onSwipeSave
     setViewing(null);
     setSwiped(person.id, way > 0 ? "like" : "pass");
     saving.current = saving.current.then(async () => {
-      const result = await onSwipeSave(person, way > 0 ? "like" : "pass", party.name);
+      const result = await onSwipeSave(person, way > 0 ? "like" : "pass", party);
       if (!result.ok) {
         setSwiped(person.id, before);
         setError(result.error);

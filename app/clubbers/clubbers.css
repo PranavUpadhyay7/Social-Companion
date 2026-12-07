@@ -29,19 +29,26 @@
 /* Header: selected event and tabs */
 .cl-header { display: flex; flex: none; flex-direction: column; gap: 12px; padding: 20px 16px 0; }
 .cl-chipwrap { position: relative; }
-.cl-chip { position: relative; display: flex; flex-direction: column-reverse; align-items: flex-start; gap: 10px; padding: 4px 0; }
+/* The party marker: a small ticket stub, not a headline. */
+.cl-chip { position: relative; display: inline-flex; max-width: 100%; align-items: center; gap: 12px; padding: 6px 14px 6px 6px; border: 1px solid var(--color-line); border-radius: 4px; background: var(--color-surface); transition: border-color 0.2s ease; }
+.cl-chip[data-switch="true"]:hover { border-color: var(--color-line-strong); }
+.cl-chip > .cl-flyer { width: 36px; height: 45px; border-radius: 2px; }
 .cl-flyer { position: relative; flex: none; width: 34px; height: 42px; overflow: hidden; border-radius: 7px; }
 .cl-flyer img { object-fit: cover; }
-.cl-chiptext { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 3px; }
-.cl-chiptext h1 { display: flex; align-items: center; gap: 8px; overflow: hidden; font-size: 30px; font-weight: 600; letter-spacing: -0.045em; line-height: 0.95; text-overflow: ellipsis; text-transform: uppercase; white-space: nowrap; }
-.cl-chipchevron { flex: none; color: var(--color-muted); transition: transform 0.2s ease, color 0.2s ease; }
+.cl-chiptext { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 5px; }
+.cl-chiptext h1 { display: flex; min-width: 0; align-items: center; gap: 6px; font-size: 15px; font-weight: 500; letter-spacing: -0.01em; line-height: 1.2; }
+.cl-chipname { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cl-chipchevron { flex: none; width: 14px; height: 14px; color: var(--color-muted); transition: transform 0.2s ease, color 0.2s ease; }
 .cl-chipchevron[data-open="true"] { transform: rotate(180deg); }
 .cl-chip:hover .cl-chipchevron { color: var(--color-ink); }
-.cl-chipmeta { overflow: hidden; font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.06em; line-height: 1.35; color: var(--color-muted); text-overflow: ellipsis; text-transform: uppercase; white-space: nowrap; }
-.cl-chipmeta .cl-num { color: var(--color-ink); }
-.cl-chipmeta :is(.cl-venue-full, .cl-venue-short)::before { content: "  /  "; white-space: pre; }
+.cl-chipmeta { display: flex; min-width: 0; align-items: center; gap: 10px; overflow: hidden; font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.04em; line-height: 1.35; color: var(--color-muted); text-transform: uppercase; white-space: nowrap; }
+.cl-chipmeta .cl-num { color: var(--color-silver); }
+.cl-venue { overflow: hidden; text-overflow: ellipsis; }
+.cl-venue::before { content: "/"; margin-right: 10px; color: var(--color-line-strong); }
 .cl-venue-full { display: none; }
-.cl-chipbutton { position: absolute; inset: -4px -8px; border-radius: 12px; }
+.cl-chipbutton { position: absolute; inset: 0; border-radius: 4px; }
+/* No room for the venue on a phone; the date and status are what matter. */
+@media (max-width: 559px) { .cl-chipmeta .cl-venue { display: none; } }
 .cl-menu { position: absolute; top: calc(100% + 8px); left: 0; z-index: 30; display: grid; width: max(100%, 280px); gap: 2px; padding: 6px; border: 1px solid var(--color-line); border-radius: 4px; background: var(--color-surface); }
 .cl-menu button { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; border-radius: 2px; text-align: left; font-size: 13px; }
 .cl-menu button:hover, .cl-menu button[aria-current="true"] { background: var(--color-surface-hover); }
@@ -78,13 +85,12 @@
 
 /* Buttons */
 .cl-actions { display: flex; flex: none; align-items: center; justify-content: center; gap: 12px; }
-.cl-undo { display: flex; width: 48px; height: 48px; align-items: center; justify-content: center; border: 1px solid var(--color-line); border-radius: 4px; color: var(--color-silver); }
 .cl-pass, .cl-vibe { display: flex; width: 128px; height: 54px; align-items: center; justify-content: center; gap: 10px; border-radius: 4px; font-family: var(--font-mono); font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; }
 .cl-pass { border: 1px solid var(--color-line-strong); background: transparent; }
 .cl-vibe { background: var(--color-ink); color: var(--color-bg); font-weight: 500; }
 .cl-pass svg, .cl-vibe svg { display: none !important; }
 .cl-vibe:not(:disabled):hover { background: var(--color-silver); }
-.cl-undo:not(:disabled):hover, .cl-pass:not(:disabled):hover, .cl-ghost:not(:disabled):hover { border-color: var(--color-line-strong); background: var(--color-surface-hover); }
+.cl-pass:not(:disabled):hover, .cl-ghost:not(:disabled):hover { border-color: var(--color-line-strong); background: var(--color-surface-hover); }
 
 /* View switch: at the foot of the rail, or beside the header on phones. */
 .cl-headrow { display: flex; align-items: center; gap: 8px; }
@@ -217,6 +223,36 @@ button.cl-walltile:hover img { transform: scale(1.03); }
 .cl-ghost { border: 1px solid var(--color-line-strong); background: transparent; }
 .cl-link { margin-top: 4px; font-size: 13px; color: var(--color-silver); }
 .cl-link:hover { color: var(--color-ink); }
+.cl-link { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; }
+.cl-demo { padding: 0 14px; border: 1px dashed var(--color-line-strong); border-radius: 4px; }
+.cl-demo .cl-num { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-muted); }
+.cl-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 24px; }
+.cl-otherparties { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.cl-otherlabel { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-muted); }
+.cl-otherparties .cl-row { margin-top: 0; }
+.cl-ghost.cl-party { height: 44px; gap: 10px; padding: 0 16px; font-size: 12px; }
+.cl-party .cl-num { color: var(--color-muted); }
+.cl-ghost.cl-party:hover { border-color: var(--color-silver); }
+
+/* People you passed */
+.cl-passed { border-radius: 4px 4px 0 0; }
+@media (min-width: 640px) { .cl-passed { border-radius: 4px; } }
+.cl-passed-close { position: absolute; top: 14px; right: 14px; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 4px; color: var(--color-muted); }
+.cl-passed-close:hover { color: var(--color-ink); background: var(--color-surface-hover); }
+.cl-passed-title { padding-right: 48px; font-size: 28px; font-weight: 500; letter-spacing: -0.05em; text-transform: uppercase; }
+.cl-passed-note { margin-top: 8px; max-width: 460px; font-size: 14px; line-height: 1.5; color: var(--color-muted); }
+.cl-passed-error { margin-top: 12px; font-size: 14px; color: var(--color-ink); }
+.cl-passed-list { margin-top: 20px; border-top: 1px solid var(--color-line); }
+.cl-passed-list li { display: flex; align-items: center; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--color-line); }
+.cl-passed-photo { position: relative; flex: none; width: 56px; height: 70px; overflow: hidden; border-radius: 4px; border: 1px solid var(--color-line); }
+.cl-passed-photo img { object-fit: cover; }
+.cl-passed-who { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 4px; }
+.cl-passed-name { overflow: hidden; font-size: 16px; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+.cl-passed-when { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.04em; color: var(--color-muted); }
+.cl-passed-act { display: inline-flex; flex: none; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border: 1px solid var(--color-line-strong); border-radius: 4px; font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; }
+.cl-passed-act:not(:disabled):hover { border-color: var(--color-silver); background: var(--color-surface-hover); }
+.cl-passed-act:disabled { opacity: 0.5; }
+.cl-passed-act[data-on="true"] { border-color: var(--color-ink); }
 
 .cl-pulse { animation: cl-pulse 1.6s ease-in-out infinite; }
 @keyframes cl-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
@@ -331,7 +367,6 @@ button.cl-walltile:hover img { transform: scale(1.03); }
   .cl-main { padding: 22px 32px 24px; }
   .cl-header { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 0; }
   .cl-chiptext { flex: none; max-width: 340px; }
-  .cl-chiptext h1 { font-size: 34px; }
 
   .cl-stage { gap: 0; margin: 0; }
   .cl-cards { --w: min(390px, (100cqh - 88px) * 0.75); flex: 1; min-height: 0; gap: 32px; padding: 20px 0 16px; }
@@ -344,8 +379,6 @@ button.cl-walltile:hover img { transform: scale(1.03); }
   .cl-name { font-size: 26px; }
   .cl-reason { line-height: 1.4; }
   .cl-actions { gap: 14px; }
-  .cl-undo { width: 44px; height: 44px; }
-  .cl-undo svg { width: 16px; height: 16px; }
   .cl-pass, .cl-vibe { width: auto; height: 52px; }
   .cl-pass { padding: 0 26px; }
   .cl-vibe { padding: 0 30px; }
@@ -408,8 +441,8 @@ button.cl-walltile:hover img { transform: scale(1.03); }
 
   .cl-main { padding: 28px 40px 32px; }
   .cl-header { gap: 20px; }
-  .cl-chiptext { max-width: 460px; gap: 4px; }
-  .cl-chiptext h1 { font-size: 40px; }
+  .cl-chiptext { max-width: 460px; }
+  .cl-chiptext h1 { font-size: 16px; }
   .cl-venue-full { display: inline; }
   .cl-venue-short { display: none; }
   .cl-tabs { gap: 32px; }
@@ -420,8 +453,6 @@ button.cl-walltile:hover img { transform: scale(1.03); }
   .cl-about { gap: 8px; }
   .cl-name { font-size: 30px; }
   .cl-actions { gap: 16px; }
-  .cl-undo { width: 48px; height: 48px; }
-  .cl-undo svg { width: 18px; height: 18px; }
   .cl-pass, .cl-vibe { height: 56px; }
   .cl-pass { padding: 0 28px; }
   .cl-vibe { padding: 0 32px; }
@@ -445,28 +476,63 @@ button.cl-walltile:hover img { transform: scale(1.03); }
 .dx-play { container-type: size; position: relative; z-index: 4; display: flex; min-width: 0; min-height: 0; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 10px 0 12px; }
 .dx-slot, .dx-play > .cl-actions { --w: min(480px, 100cqw - 32px, (100cqh - 128px) * 0.75); }
 .dx-slot { position: relative; flex: none; width: var(--w); margin-bottom: 32px; aspect-ratio: 3 / 4; }
-.dx-play > .cl-actions { display: grid; width: var(--w); grid-template-columns: 48px minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+.dx-play > .cl-actions { display: grid; width: var(--w); grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
 .dx-play > .cl-actions > span { display: block; }
 .dx-play :is(.cl-pass, .cl-vibe) { width: 100%; padding: 0; }
+/* Over the photo's fade, an empty outline would let the picture show through. */
+.dx-play .cl-pass { background: var(--color-bg); }
 .dx-layer, .dx-lift, .dx-card { position: absolute; inset: 0; }
 .dx-layer, .dx-lift { transform-origin: 50% 100%; }
-.dx-card { overflow: hidden; border: 1px solid var(--color-line); border-radius: 4px; background: var(--color-surface); cursor: grab; touch-action: none; user-select: none; }
-.dx-track { position: absolute; inset: 0; }
-.dx-photo { position: absolute; left: 0; width: 100%; height: 100%; }
-.dx-photo :is(img, video) { width: 100%; height: 100%; object-fit: cover; object-position: center; pointer-events: none; }
-.dx-card:active, .dx-card:active .dx-tap { cursor: grabbing !important; }
-.dx-tap { position: absolute; top: 0; width: 38%; height: 66%; cursor: grab !important; }
-/* Pictures: a thin bar each down the right edge. */
-.dx-rail { position: absolute; top: 14px; right: 8px; z-index: 2; display: flex; flex-direction: column; }
-.dx-dot { display: flex; width: 24px; height: 26px; align-items: center; justify-content: center; }
-.dx-dot span { width: 2px; height: 18px; background: rgb(236 239 243 / 0.35); transition: background-color 0.2s; }
-.dx-dot:hover span, .dx-dot[aria-current="true"] span { background: var(--color-ink); }
+.dx-card { overflow: hidden; border: 1px solid var(--color-line); border-radius: 4px; background: var(--color-bg); cursor: grab; touch-action: pan-y; user-select: none; }
+.dx-card:active { cursor: grabbing; }
+/* The profile scrolls inside the card: photos with text tiles between them.
+   The first photo fills the card; later ones are 4:5, so the next tile
+   peeks in below them. */
+.dx-scroll { position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; touch-action: pan-y; }
+.dx-scroll::-webkit-scrollbar { display: none; }
+.dx-scroll[data-still] { overflow: hidden; }
+.dx-tiles { display: flex; flex-direction: column; gap: 6px; padding-bottom: 6px; }
+.dx-tilewrap { position: relative; }
+/* A short bar just right of the card showing there is more to scroll, and where. */
+.dx-scrollbar { position: absolute; top: 50%; right: -10px; z-index: 2; width: 3px; height: 88px; border-radius: 2px; background: rgb(236 239 243 / 0.18); transform: translateY(-50%); pointer-events: none; }
+.dx-scrollbar[hidden] { display: none; }
+.dx-scrollbar > span { position: absolute; top: 0; left: 0; width: 100%; height: var(--thumb, 24px); border-radius: 2px; background: rgb(236 239 243 / 0.7); transform: translateY(var(--at, 0)); transition: background-color 0.2s; }
+.dx-scrollbar[data-moving] > span { background: var(--color-ink); }
+.dx-tile { overflow: hidden; border-radius: 2px; }
+.dx-tile-photo { position: relative; aspect-ratio: 4 / 5; background: var(--color-surface); }
+.dx-tilewrap:first-child .dx-tile-photo { aspect-ratio: 3 / 4; }
+.dx-more { position: absolute; right: 16px; bottom: 18px; color: var(--color-silver); animation: dx-nudge 2.4s ease-in-out 1.2s 2; }
+@keyframes dx-nudge { 50% { transform: translateY(4px); } }
+.dx-tile-photo :is(img, video) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; pointer-events: none; }
+.dx-tile-text { padding: 28px 24px 32px; background: var(--color-surface); }
+.dx-tilelabel { margin-bottom: 16px; font-family: var(--font-mono); font-size: 12px; font-weight: 400; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-muted); }
+.dx-tilebody { font-size: 20px; font-weight: 500; letter-spacing: -0.03em; line-height: 1.25; text-wrap: pretty; }
+/* Basics: a grid of icon and value cells, so each reads as its own point. */
+.dx-facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(170px, 42%), 1fr)); gap: 14px 20px; margin-bottom: 24px; padding-bottom: 22px; border-bottom: 1px solid var(--color-line); font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.06em; line-height: 1.35; text-transform: uppercase; color: var(--color-ink); }
+.dx-facts li { display: flex; min-width: 0; align-items: flex-start; gap: 9px; overflow-wrap: anywhere; }
+.dx-facts svg { flex: none; margin-top: 1px; color: var(--color-silver); }
+.dx-facts:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: 0; }
+.dx-tilelist { display: grid; gap: 0; margin-top: 20px; font-size: 14px; line-height: 1.4; color: var(--color-silver); }
+.dx-tilelist li { display: flex; align-items: flex-start; gap: 12px; padding: 10px 0; border-top: 1px solid var(--color-line); }
+.dx-tilelist svg { flex: none; margin-top: 2px; color: var(--color-muted); }
+.dx-genres { display: flex; flex-wrap: wrap; gap: 8px; }
+.dx-genres li { padding: 7px 11px; border: 1px solid var(--color-line-strong); border-radius: 2px; font-size: 14px; color: var(--color-muted); }
+.dx-genres li[data-shared="true"] { border-color: var(--color-ink); color: var(--color-ink); }
+.dx-song { display: grid; gap: 0; margin-top: 24px; font-size: 17px; line-height: 1.35; }
+.dx-song .dx-tilelabel { margin-bottom: 6px; }
+.dx-nights li { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 12px 0; border-top: 1px solid var(--color-line); }
+.dx-nights li:first-child { padding-top: 0; border-top: 0; }
+.dx-nightname { font-size: 18px; font-weight: 500; letter-spacing: -0.02em; }
+.dx-nightwhen { flex: none; font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-silver); }
 /* Caption: a small label over the name, as on a poster. */
 .dx-eyebrow { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-silver); }
-.dx-place { white-space: nowrap; }
+.dx-place { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.dx-place svg { flex: none; }
 .dx-going { display: inline-flex; align-items: center; gap: 8px; color: var(--color-ink); }
 .dx-going::before { content: ""; width: 6px; height: 6px; border-radius: 999px; background: var(--color-wine); }
-.dx-card .cl-about { gap: 10px; }
+/* "You passed before" / "New photo": a hairline tag, so a second look reads as one. */
+.dx-seen { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border: 1px solid var(--color-line-strong); border-radius: 4px; color: var(--color-ink); background: var(--color-bg); }
+.dx-card .cl-about { gap: 10px; padding-right: 28px; }
 .dx-stamp { position: absolute; top: 20px; padding: 8px 14px; border: 1px solid var(--color-ink); border-radius: 2px; font-family: var(--font-mono); font-size: 14px; letter-spacing: 0.14em; text-transform: uppercase; pointer-events: none; }
 .dx-stamp-vibe { left: 20px; background: var(--color-ink); color: var(--color-bg); }
 .dx-stamp-pass { right: 44px; background: var(--color-bg); color: var(--color-ink); }
@@ -479,21 +545,37 @@ button.cl-walltile:hover img { transform: scale(1.03); }
    party is set large at the top left and the person's reason at the bottom
    right, so the two quiet columns balance around the picture. */
 @media (min-width: 1100px) {
-  .dx-main { --stage: min(540px, 40vw); display: grid; grid-template-columns: minmax(0, 1fr) var(--stage) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); column-gap: 48px; }
+  .dx-main { --stage: min(540px, 40vw); display: grid; grid-template-columns: minmax(0, 1fr) var(--stage) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); column-gap: 48px; padding-top: 0; padding-bottom: 0; }
   .dx-feed { display: contents; }
-  .dx-feed > .cl-header { grid-column: 1; grid-row: 1; flex-direction: column; align-items: flex-start; gap: 28px; padding-top: 12px; }
-  .dx-feed > .cl-header .cl-chiptext { max-width: none; gap: 14px; }
-  .dx-feed > .cl-header .cl-chiptext h1 { display: block; font-size: clamp(40px, 3.9vw, 72px); line-height: 0.88; letter-spacing: -0.05em; white-space: normal; overflow-wrap: anywhere; }
-  .dx-feed > .cl-header .cl-chipchevron { display: inline-block; width: 22px; height: 22px; margin-left: 8px; vertical-align: 0.35em; }
+  .dx-feed > .cl-header { grid-column: 1; grid-row: 1; flex-direction: column; align-items: flex-start; gap: 28px; padding-top: 34px; }
+  /* The marker gets a column to itself: details stack under the name. */
+  .dx-feed > .cl-header .cl-chipwrap { width: 100%; max-width: 340px; }
+  .dx-feed > .cl-header .cl-chip { display: flex; align-items: flex-start; padding: 8px 14px 8px 8px; }
+  .dx-feed > .cl-header .cl-chip > .cl-flyer { width: 48px; height: 60px; }
+  .dx-feed > .cl-header .cl-chiptext { max-width: none; gap: 6px; padding-top: 2px; }
+  .dx-feed > .cl-header .cl-chipname { white-space: normal; }
+  .dx-feed > .cl-header .cl-chipmeta { flex-direction: column; align-items: flex-start; gap: 4px; white-space: normal; }
+  .dx-feed > .cl-header .cl-venue::before { content: none; }
   .dx-feed > .cl-header .cl-tabs { flex-direction: column; align-items: flex-start; gap: 4px; }
   .dx-feed > .cl-header .cl-tab { height: 30px; }
   .dx-feed > :is(.dx-wrap, .cl-empty) { grid-column: 2; grid-row: 1 / 3; min-height: 0; }
   .dx-cardreason { display: none; }
 
-  .dx-side { grid-column: 3; grid-row: 1 / 3; display: flex; min-height: 0; flex-direction: column; justify-content: flex-end; gap: 40px; padding-bottom: 14px; }
+  /* The person fills the centre column from top to bottom and scrolls there,
+     like one long page; Pass and Vibe stay put at its foot. */
+  .dx-play { padding: 0; justify-content: flex-start; }
+  .dx-slot { width: 100%; height: 100%; margin: 0; flex: 1; aspect-ratio: auto; }
+  .dx-card { border-width: 0 1px; border-radius: 0; }
+  .dx-tiles { padding-bottom: 112px; }
+  .dx-tilewrap:first-child .dx-tile-photo { height: calc(100cqh - 104px); aspect-ratio: auto; }
+  .dx-play > .cl-actions { position: absolute; right: 1px; bottom: 0; left: 1px; z-index: 5; width: auto; padding: 40px 24px 24px; background: linear-gradient(to top, var(--color-bg) 50%, rgb(10 12 15 / 0)); }
+  .dx-stamp { top: 28px; }
+  .dx-scrollbar { right: -22px; height: 120px; margin-top: -48px; }
+
+  .dx-side { grid-column: 3; grid-row: 1 / 3; display: flex; min-height: 0; flex-direction: column; justify-content: flex-end; gap: 40px; padding-bottom: 40px; }
   .dx-about { display: flex; max-width: 440px; flex-direction: column; align-items: flex-start; gap: 14px; }
   .dx-label { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-muted); }
-  .dx-music { color: var(--color-silver); }
+  .dx-tilebody { font-size: 22px; }
   .dx-lead { font-size: 24px; font-weight: 500; letter-spacing: -0.035em; line-height: 1.15; text-wrap: balance; }
   .dx-textbutton { margin-top: 6px; font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.08em; text-decoration: underline; text-underline-offset: 6px; text-transform: uppercase; color: var(--color-ink); }
   .dx-textbutton:hover { color: var(--color-silver); }
@@ -513,6 +595,9 @@ button.cl-walltile:hover img { transform: scale(1.03); }
   .dx-main { --stage: min(640px, 40vw); column-gap: 64px; }
   .dx-slot, .dx-play > .cl-actions { --w: min(580px, 100cqw - 32px, (100cqh - 128px) * 0.75); }
   .dx-lead { font-size: 28px; }
+  .dx-tile-text { padding: 32px 28px 36px; }
+  .dx-tilebody { font-size: 24px; }
+  .dx-more { right: 20px; bottom: 22px; }
 }
 
 /* The mutual-vibe moment arrives from both sides. */
@@ -527,7 +612,6 @@ button.cl-walltile:hover img { transform: scale(1.03); }
 @keyframes dx-rise { from { opacity: 0; transform: translateY(16px); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .cl-pulse, .cl-match *, .dx-wrap > .cl-empty { animation: none !important; }
-  .dx-dot span { transition: none; }
+  .cl-pulse, .cl-match *, .dx-wrap > .cl-empty, .dx-more { animation: none !important; }
   .cl-walltile img { transition: none; }
 }

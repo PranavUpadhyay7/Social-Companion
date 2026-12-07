@@ -93,7 +93,7 @@ function VibesAndChats({ chats, onOpen }) {
 
 export default function CommandCenter({ active, chats, onMessage, ...deckProps }) {
   const state = useDeck({ active, ...deckProps });
-  const { data, status, load, selected, tab, setTab, deck, current, counts, history, swipe, undo, onKeyDown, setViewing, direction } = state;
+  const { data, status, load, selected, tab, setTab, deck, current, counts, swipe, onKeyDown, setViewing, direction } = state;
   const of = deck.seen.length + deck.queue.length;
   const position = { at: deck.seen.length + 1, of, tab: TAB_LABELS[tab] };
 
@@ -132,7 +132,7 @@ export default function CommandCenter({ active, chats, onMessage, ...deckProps }
                 <PassVibe onPass={() => swipe(-1)} onVibe={() => swipe(1)} />
               </div>
             ) : (
-              <EmptyStage tab={tab} event={selected} counts={counts} seen={deck.seen} onTab={setTab} canUndo={history.length > 0} onUndo={undo} />
+              <EmptyStage tab={tab} event={selected} events={data?.events} counts={counts} seen={deck.seen} limit={data?.limit} onTab={setTab} onEvent={(id) => load(id)} onPassed={() => state.setPassedOpen(true)} onResetDemo={data?.demo ? state.resetDemo : null} />
             )}
           </>
         )}

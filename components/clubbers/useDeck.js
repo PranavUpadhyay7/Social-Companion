@@ -1,9 +1,9 @@
 "use client";
 
-// The swipe deck for one of my nights: loading, optimistic swipes, undo, block
+// The swipe deck for one of my nights: loading, optimistic swipes, block
 // and arrow keys. The event stage and the command centre both run on it.
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { todayISO } from "@/lib/eventDates";
 import { TABS } from "@/lib/deck.mjs";
 
@@ -36,13 +36,12 @@ export function useToast() {
   return [error, setError];
 }
 
-// "saving" is shared by every view: saves run one after another, so an undo can
-// never overtake its swipe and a reload never misses one.
-export function useDeck({ active, saving, initialEventId, onEvent, onSwipeSave, onUndoSave }) {
+// "saving" is shared by every view: saves run one after another, so a reload
+// never misses one.
+export function useDeck({ active, saving, initialEventId, onEvent, onSwipeSave }) {
   const [data, setData] = useState(null);
   const [decks, setDecks] = useState(() => toDecks());
   const [tab, setTab] = useState("same");
-  const [history, setHistory] = useState([]);
   const [status, setStatus] = useState("loading");
   const [error, setError] = useToast();
   const [match, setMatch] = useState(null);
@@ -50,6 +49,8 @@ export function useDeck({ active, saving, initialEventId, onEvent, onSwipeSave, 
   const [direction, setDirection] = useState(1);
   // A card that came back, and the side it left from.
   const [returned, setReturned] = useState(null);
+  // The list of people you passed (PassedPanel).
+  const [passedOpen, setPassedOpen] = useState(false);
   const request = useRef(0);
   const eventRef = useRef(initialEventId);
   const report = useRef(onEvent);
@@ -68,7 +69,6 @@ export function useDeck({ active, saving, initialEventId, onEvent, onSwipeSave, 
       report.current?.(payload.selectedEventId);
       setData(payload);
       setDecks(toDecks(payload.decks));
-      setHistory([]);
       setStatus("ready");
     } catch {
       if (mine !== request.current) return;
@@ -91,8 +91,10 @@ export function useDeck({ active, saving, initialEventId, onEvent, onSwipeSave, 
     if (!active) setViewing(null);
   }, [active]);
 
-  const found = data?.events.find((event) => event.id === data.selectedEventId);
-  const selected = found ? { ...found, isTonight: found.dateISO === todayISO() } : null;
+  const selected = useMemo(() => {
+    const found = data?.events.find((event) => event.id === data.selectedEventId);
+    return found ? { ...found, isTonight: found.dateISO === todayISO() } : null;
+  }, [data]);
   // A person can be in City and another tab; once swiped in one, they leave both.
   const swiped = new Set(Object.values(decks).flatMap((item) => item.seen.map((person) => person.id)));
   const waiting = (id) => decks[id].queue.filter((person) => !swiped.has(person.id));
@@ -109,39 +111,20 @@ export function useDeck({ active, saving, initialEventId, onEvent, onSwipeSave, 
       setReturned(null);
       setViewing(null);
       setDecks((value) => move(value, from, id, "queue", "seen"));
-      setHistory((value) => [...value, { tab: from, id, way }]);
       saving.current = saving.current.then(async () => {
-        const result = await onSwipeSave(person, way > 0 ? "like" : "pass", selected?.name);
+        const result = await onSwipeSave(person, way > 0 ? "like" : "pass", selected, from);
         if (!result.ok) {
           // The save failed: put the card back.
           setReturned({ id, way });
           setDecks((value) => move(value, from, id, "seen", "queue"));
-          setHistory((value) => value.filter((item) => item.id !== id));
           setError(result.error);
         } else if (result.conversation) {
-          setHistory((value) => value.filter((item) => item.id !== id));
           setMatch({ person, conversation: result.conversation });
         }
       });
     },
-    [current, match, onSwipeSave, ready, saving, selected?.name, setError, tab],
+    [current, match, onSwipeSave, ready, saving, selected, setError, tab],
   );
-
-  const undo = () => {
-    const last = history.at(-1);
-    if (!ready || !last || match) return;
-    setTab(last.tab);
-    setReturned({ id: last.id, way: last.way });
-    setDecks((value) => move(value, last.tab, last.id, "seen", "queue"));
-    setHistory((value) => value.slice(0, -1));
-    saving.current = saving.current.then(async () => {
-      const result = await onUndoSave(last.id);
-      if (!result.ok) {
-        setDecks((value) => move(value, last.tab, last.id, "queue", "seen"));
-        setError(result.error);
-      }
-    });
-  };
 
   const block = async (person) => {
     if (!(await blockProfile(person.id))) {
@@ -152,14 +135,33 @@ export function useDeck({ active, saving, initialEventId, onEvent, onSwipeSave, 
     await load();
   };
 
+  // A vibe from the Passed list. Closing the list reloads the deck if anyone
+  // was vibed, so they leave it.
+  const vibePassed = (person) => onSwipeSave(person, "like", { name: person.eventName || selected?.name });
+  const closePassed = (changed) => {
+    setPassedOpen(false);
+    if (changed) load();
+  };
+
+  // Testing only: forget my swipes on demo people and load them all again.
+  const resetDemo = async () => {
+    await saving.current;
+    const response = await fetch("/api/clubbers/demo-reset", { method: "DELETE" });
+    if (!response.ok) {
+      setError("Demo swipes could not be reset.");
+      return;
+    }
+    await load();
+  };
+
   // Arrow keys swipe, but only while focus is on the stage itself.
   const onKeyDown = (event) => {
-    if (event.repeat || event.altKey || event.ctrlKey || event.metaKey || viewing || match) return;
+    if (event.repeat || event.altKey || event.ctrlKey || event.metaKey || viewing || match || passedOpen) return;
     if (event.target.closest("input, textarea, select, [role='tablist'], [role='listbox'], [role='dialog'], .cl-menu")) return;
     if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
     event.preventDefault();
     swipe(event.key === "ArrowRight" ? 1 : -1);
   };
 
-  return { data, status, error, load, selected, tab, setTab, deck, current, counts, history, ready, swipe, undo, block, onKeyDown, match, setMatch, viewing, setViewing, direction, returned };
+  return { data, status, error, load, selected, tab, setTab, deck, current, counts, ready, swipe, block, onKeyDown, match, setMatch, viewing, setViewing, direction, returned, passedOpen, setPassedOpen, vibePassed, closePassed, resetDemo };
 }
