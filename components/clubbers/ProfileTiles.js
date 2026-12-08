@@ -125,8 +125,8 @@ function textTiles(person) {
     );
   }
 
-  const prompts = (person.prompts || []).map(({ question, answer }) => (
-    <Text key={`prompt-${question}`} label={question} className="dx-tile-prompt">
+  const prompts = (person.prompts || []).map(({ question, answer }, index) => (
+    <Text key={`prompt-${index}`} label={question} className="dx-tile-prompt">
       <p className="dx-tilebody">{answer}</p>
     </Text>
   ));

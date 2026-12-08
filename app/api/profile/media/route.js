@@ -17,6 +17,7 @@ import {
 import { getSessionUser } from "@/lib/session";
 import { logServerError } from "@/lib/securityLog";
 import { validProfileMediaMix } from "@/lib/domainRules.mjs";
+import { cleanImage } from "@/lib/cleanImage.mjs";
 
 export const runtime = "nodejs";
 
@@ -64,9 +65,17 @@ export async function POST(request) {
       );
     }
 
-    const buffer = Buffer.from(await file.arrayBuffer());
+    let buffer = Buffer.from(await file.arrayBuffer());
     if (!fileMatchesMime(buffer, file.type)) {
       return NextResponse.json({ error: "The file contents do not match its file type." }, { status: 415 });
+    }
+    if (isImage) {
+      // Strips location and other camera data before anyone else can see it.
+      try {
+        buffer = await cleanImage(buffer, file.type);
+      } catch {
+        return NextResponse.json({ error: "This photo could not be read. Try another one." }, { status: 415 });
+      }
     }
 
     await connectMongo();

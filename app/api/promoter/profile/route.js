@@ -119,9 +119,11 @@ export async function PUT(request) {
           accountType,
           fullName,
           displayName,
+          // Google sign-in only accepts verified emails. Phones have no code
+          // check yet, so they stay unverified until one exists.
           emailStatus: "verified",
           phone,
-          phoneStatus: phone ? "verified" : "unverified",
+          phoneStatus: "unverified",
           businessRegistration: accountType === "business" ? clean(body.businessRegistration, 120) : "",
           taxIdentifier: accountType === "business" ? clean(body.taxIdentifier, 40) : "",
           website: safeUrl(body.website),

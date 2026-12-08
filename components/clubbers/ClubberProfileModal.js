@@ -6,7 +6,9 @@
 import { useRef, useState } from "react";
 import Image from "next/image";
 import { useDialog } from "@/lib/useDialog";
+import { Briefcase, Building2, Cake, Cigarette, House, Languages, MapPin, Route, User, Wine } from "lucide-react";
 import { clipLength, genresOf, pronounWords } from "@/lib/deck.mjs";
+import { habitText } from "@/lib/profileFields.mjs";
 import { PersonPhoto, placeLine } from "./ClubberCard";
 import { BackIcon, CloseIcon, HeartIcon, PlayIcon } from "./icons";
 
@@ -50,6 +52,22 @@ function Profile({ person, event, position, onClose, onBlock, onSwipe }) {
   const nights = [...person.events].sort((a, b) => Number(b.status === "going") - Number(a.status === "going") || a.dateISO.localeCompare(b.dateISO));
   const mutual = person.mutualCount && !person.reason.includes("mutual") ? ` · ${person.mutualCount} mutual ${person.mutualCount === 1 ? "vibe" : "vibes"}` : "";
   const name = [person.name, person.age].filter(Boolean).join(", ");
+  const interests = [...new Set((person.interests || []).map((item) => String(item).trim()).filter(Boolean))];
+  // Everything the member filled in about themselves, as on the Discover card.
+  const facts = [
+    person.age && { icon: Cake, label: "Age", text: person.age },
+    person.pronouns && { icon: User, label: "Pronouns", text: person.pronouns },
+    person.gender && person.gender !== "Prefer not to say" && { icon: User, label: "Gender", text: person.gender },
+    area && { icon: MapPin, label: "Area", text: area },
+    // The area falls back to the city, so the city is its own line only beside a real area.
+    person.area && person.city && { icon: Building2, label: "City", text: person.city },
+    distance && { icon: Route, label: "Distance", text: distance },
+    person.work && { icon: Briefcase, label: "Work", text: person.work },
+    person.hometown && { icon: House, label: "Hometown", text: person.hometown },
+    person.languages && { icon: Languages, label: "Languages", text: person.languages },
+    person.drinks && { icon: Wine, label: "Drinking", text: habitText.drinks[person.drinks] },
+    person.smokes && { icon: Cigarette, label: "Smoking", text: habitText.smokes[person.smokes] },
+  ].filter((fact) => fact && fact.text);
 
   return (
     <div ref={ref} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="clubber-profile-title" className="cl-profile">
@@ -112,6 +130,17 @@ function Profile({ person, event, position, onClose, onBlock, onSwipe }) {
 
           <p className="cl-bio">{person.bio}</p>
 
+          {facts.length > 0 && (
+            <div className="cl-section">
+              <h3>About {person.name}</h3>
+              <ul className="cl-facts cl-num">
+                {facts.map(({ icon: Glyph, label, text }) => (
+                  <li key={label}><Glyph size={14} strokeWidth={1.75} aria-hidden="true" /><span><span className="sr-only">{label}: </span>{text}</span></li>
+                ))}
+              </ul>
+            </div>
+          )}
+
           <div className="cl-why">
             <h3>Why you&apos;re seeing {words.them}</h3>
             <ul>
@@ -122,24 +151,54 @@ function Profile({ person, event, position, onClose, onBlock, onSwipe }) {
             <p>{person.reason}{mutual}</p>
           </div>
 
-          {music.length > 0 && (
-            <div className="cl-block-section">
-              <h3>Music</h3>
-              <ul className="cl-pills">
-                {music.map((genre) => {
-                  const both = shared.has(genre.toLowerCase());
-                  return <li key={genre} data-shared={both}>{genre}{both && <span className="sr-only"> (you share this)</span>}</li>;
-                })}
-              </ul>
-              {shared.size > 0 && <p className="cl-note">Silver outline = you share it</p>}
+          <button type="button" className="cl-bioline cl-phone" aria-expanded={wholeBio} onClick={() => setWholeBio((value) => !value)}>{person.bio}</button>
+
+          {(music.length > 0 || person.favoriteSong) && (
+            <div className="cl-section">
+              <h3>{words.their} music</h3>
+              {music.length > 0 && (
+                <ul className="cl-pills">
+                  {music.map((genre) => {
+                    const both = shared.has(genre.toLowerCase());
+                    return <li key={genre} data-shared={both}>{genre}{both && <span className="sr-only"> (you share this)</span>}</li>;
+                  })}
+                </ul>
+              )}
+              {music.length > 0 && shared.size > 0 && <p className="cl-sectionnote">Silver outline = you share it</p>}
+              {person.favoriteSong && <p className="cl-song"><span>On repeat</span>{person.favoriteSong}</p>}
             </div>
           )}
 
-          <button type="button" className="cl-bioline cl-phone" aria-expanded={wholeBio} onClick={() => setWholeBio((value) => !value)}>{person.bio}</button>
+          {person.vibe && (
+            <div className="cl-section">
+              <h3>Nightlife style</h3>
+              <p className="cl-sectiontext">{person.vibe}</p>
+            </div>
+          )}
 
-          {nights.length > 0 && (
-            <div className="cl-block-section cl-nights">
-              <h3>{words.their} nights</h3>
+          {interests.length > 0 && (
+            <div className="cl-section">
+              <h3>Interests</h3>
+              <ul className="cl-pills">
+                {interests.map((interest) => <li key={interest}>{interest}</li>)}
+              </ul>
+            </div>
+          )}
+
+          {person.prompts?.length > 0 && (
+            <div className="cl-prompts">
+              {person.prompts.map(({ question, answer }, index) => (
+                <div key={index} className="cl-prompt">
+                  <h3>{question}</h3>
+                  <p>{answer}</p>
+                </div>
+              ))}
+            </div>
+          )}
+
+          <div className="cl-section cl-nights">
+            <h3>{words.their} nights</h3>
+            {nights.length > 0 ? (
               <ul>
                 {nights.map((night) => (
                   <li key={night.id}>
@@ -149,8 +208,10 @@ function Profile({ person, event, position, onClose, onBlock, onSwipe }) {
                   </li>
                 ))}
               </ul>
-            </div>
-          )}
+            ) : (
+              <p className="cl-sectiontext">No plans yet. Ask if {words.them === "her" ? "she wants" : words.them === "him" ? "he wants" : "they want"} to come along.</p>
+            )}
+          </div>
 
           <button type="button" className="cl-block cl-phone" onClick={() => onBlock(person)}>Block this profile</button>
 

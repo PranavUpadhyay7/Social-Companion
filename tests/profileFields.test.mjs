@@ -1,21 +1,20 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { ANSWER_LIMIT, PROMPTS, cleanExtras, cleanPrompts, extrasOf } from "../lib/profileFields.mjs";
+import { ANSWER_LIMIT, QUESTION_LIMIT, cleanExtras, cleanPrompts, extrasOf } from "../lib/profileFields.mjs";
 
-test("prompts keep only listed questions with answers, each once, at most three", () => {
+test("members write their own prompts: each needs a question and an answer, at most three", () => {
   const long = "x".repeat(ANSWER_LIMIT + 20);
   const prompts = cleanPrompts([
-    { question: PROMPTS[0], answer: "  Terrace, warm-up set  " },
-    { question: "Made-up question", answer: "dropped" },
-    { question: PROMPTS[1], answer: "   " },
-    { question: PROMPTS[0], answer: "duplicate" },
-    { question: PROMPTS[2], answer: long },
-    { question: PROMPTS[3], answer: "third" },
-    { question: PROMPTS[4], answer: "fourth, over the limit" },
+    { question: "  My ideal night out ", answer: "  Terrace, warm-up set  " },
+    { question: "", answer: "an answer with no question" },
+    { question: "Song that gets me dancing", answer: "   " },
+    { question: "My ideal night out", answer: "the same question again is fine" },
+    { question: "q".repeat(QUESTION_LIMIT + 20), answer: long },
+    { question: "A fourth one", answer: "over the limit" },
   ]);
-  assert.deepEqual(prompts.map((item) => item.question), [PROMPTS[0], PROMPTS[2], PROMPTS[3]]);
+  assert.deepEqual(prompts.map((item) => item.question), ["My ideal night out", "My ideal night out", "q".repeat(QUESTION_LIMIT)]);
   assert.equal(prompts[0].answer, "Terrace, warm-up set");
-  assert.equal(prompts[1].answer.length, ANSWER_LIMIT);
+  assert.equal(prompts[2].answer.length, ANSWER_LIMIT);
   assert.deepEqual(cleanPrompts("not a list"), []);
 });
 

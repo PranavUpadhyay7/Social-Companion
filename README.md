@@ -4,6 +4,9 @@ SceneMates is a Next.js nightlife discovery and social matching app. Events, gro
 
 ## Local setup
 
+SceneMates needs Node.js 20.19 or newer (`.nvmrc` pins 24). Mongoose, the
+MongoDB driver and `sharp` do not run on Node 18.
+
 Install dependencies and create the local environment file:
 
 ```bash
@@ -46,6 +49,10 @@ Google passwords are never available to SceneMates. Provider access, refresh and
 - Use HTTPS in production and replace the local Google origin and callback with the exact production URLs.
 - Give the production MongoDB user only the permissions this application needs.
 - Profile uploads are type, signature, size and count checked before being stored. Photos are shrunk in the browser first; videos are sent as they are, so hosts with a request size limit (about 4.5 MB on Vercel) will refuse larger ones.
+- Every photo (profile uploads and event covers) is re-encoded on the server with `sharp` before it is stored, which removes EXIF data such as GPS location. Videos are stored as uploaded and can still carry location metadata.
+- Request bodies must declare a `Content-Length`; chunked bodies without one are refused (411) so the size limits cannot be bypassed.
+- Promoters cannot publish their own events. Publishing needs the venue's approval and a platform review (a `platform_admin` role). The owner can click through those steps only when `ENABLE_DEMO_DATA=true`.
+- New accounts start with only their Google name and photo, and are left out of Clubbers until the member has entered their own age (18+), a bio and a photo.
 - The in-memory API rate limiter counts signed-in users by account and others by network address. It is suitable for local development. Replace it with a shared Redis-backed limiter before running multiple production instances.
 
 Run the project checks with:

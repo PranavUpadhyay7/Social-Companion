@@ -4,7 +4,7 @@
 // these inside their own sections (Settings and the Clubbers profile panel).
 // Each returns grid children for a two-column form.
 
-import { ANSWER_LIMIT, BASICS, HABITS, MAX_PROMPTS, PROMPTS } from "@/lib/profileFields.mjs";
+import { ANSWER_LIMIT, BASICS, HABITS, MAX_PROMPTS, QUESTION_LIMIT } from "@/lib/profileFields.mjs";
 
 export function BasicsFields({ draft, onChange, fieldClass, labelClass }) {
   return (
@@ -28,7 +28,7 @@ export function BasicsFields({ draft, onChange, fieldClass, labelClass }) {
   );
 }
 
-// Three prompt slots: pick a question, write an answer. Empty slots are not saved.
+// Three prompt slots: write a question, then answer it. Empty slots are not saved.
 export function PromptFields({ draft, setDraft, fieldClass, labelClass, mutedClass }) {
   const slots = Array.from({ length: MAX_PROMPTS }, (_, index) => draft.prompts?.[index] || { question: "", answer: "" });
   const change = (index, part, value) => {
@@ -38,18 +38,16 @@ export function PromptFields({ draft, setDraft, fieldClass, labelClass, mutedCla
       return { ...current, prompts: next };
     });
   };
-  const taken = (index) => new Set(slots.filter((_, at) => at !== index).map((slot) => slot.question).filter(Boolean));
-
   return slots.map((slot, index) => (
     <div key={index} className="grid gap-3 sm:col-span-2">
       <label className={labelClass}>
-        Prompt {index + 1}
-        <select value={slot.question} onChange={(event) => change(index, "question", event.target.value)} className={fieldClass}>
-          <option value="">Choose a prompt</option>
-          {PROMPTS.map((prompt) => <option key={prompt} disabled={taken(index).has(prompt)}>{prompt}</option>)}
-        </select>
+        <span className="flex items-baseline justify-between gap-3">
+          <span>Prompt {index + 1}</span>
+          <span className={mutedClass}>{slot.question.length}/{QUESTION_LIMIT}</span>
+        </span>
+        <input value={slot.question} maxLength={QUESTION_LIMIT} placeholder="Write a question, like My go-to dance move" onChange={(event) => change(index, "question", event.target.value)} className={fieldClass} />
       </label>
-      {slot.question && (
+      {slot.question.trim() && (
         <label className={labelClass}>
           <span className="flex items-baseline justify-between gap-3">
             <span>Your answer</span>

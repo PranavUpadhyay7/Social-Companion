@@ -348,7 +348,7 @@ export default function ProfilePanel({ open, onClose }) {
                     id="your-profile-title"
                     className="mt-3 text-4xl font-semibold tracking-[-0.055em] text-ink sm:text-5xl"
                   >
-                    {profile.name}, {profile.age}
+                    {[profile.name, profile.age].filter(Boolean).join(", ")}
                   </h1>
                   <p className="mt-3 flex items-center gap-2 text-sm text-muted">
                     <MapPin size={14} /> {profile.city}
@@ -672,7 +672,7 @@ export default function ProfilePanel({ open, onClose }) {
 
                 <fieldset>
                   <legend className="text-sm font-semibold text-ink">Prompts</legend>
-                  <p className="mt-1 text-xs leading-5 text-muted">Pick up to three and answer them. Each shows between your photos.</p>
+                  <p className="mt-1 text-xs leading-5 text-muted">Write up to three questions of your own and answer them. Each shows between your photos.</p>
                   <div className="mt-4 grid gap-5 sm:grid-cols-2">
                     <PromptFields draft={draft} setDraft={setDraft} fieldClass={fieldClass} labelClass="text-xs font-medium text-ink" mutedClass="text-xs text-muted" />
                   </div>

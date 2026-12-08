@@ -14,6 +14,7 @@ import Event from "@/models/Event";
 import PromoterProfile from "@/models/PromoterProfile";
 import GuestEntry from "@/models/GuestEntry";
 import { evaluateEventRisk } from "@/lib/riskRules";
+import { cleanImage } from "@/lib/cleanImage.mjs";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -185,9 +186,14 @@ export async function POST(request) {
       return NextResponse.json({ error: "Cover images must be 8 MB or smaller." }, { status: 413 });
     }
 
-    const buffer = Buffer.from(await cover.arrayBuffer());
+    let buffer = Buffer.from(await cover.arrayBuffer());
     if (!fileMatchesMime(buffer, cover.type)) {
       return NextResponse.json({ error: "The cover contents do not match its file type." }, { status: 415 });
+    }
+    try {
+      buffer = await cleanImage(buffer, cover.type);
+    } catch {
+      return NextResponse.json({ error: "This cover image could not be read. Try another one." }, { status: 415 });
     }
 
     await connectMongo();
