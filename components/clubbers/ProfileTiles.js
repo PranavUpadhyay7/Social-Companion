@@ -1,9 +1,9 @@
 "use client";
 
 // A Discover card's contents: one scrolling column where photos and short text
-// tiles take turns (photo, about, photo, why, photo, music, ...). Each photo is
-// a little shorter than the card, so the next tile always peeks in at the
-// bottom and shows there is more to scroll.
+// tiles take turns (photo, about, photo, why, photo, music, ...). Every photo
+// is 3:4, the shape of a portrait phone photo; the bar beside the card shows
+// there is more to scroll.
 
 import { useEffect, useRef } from "react";
 import { Briefcase, Cake, Cigarette, House, Languages, MapPin, Music, Route, Sparkles, User, Users, Wine } from "lucide-react";

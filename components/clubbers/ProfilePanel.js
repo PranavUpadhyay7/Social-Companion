@@ -7,6 +7,7 @@ import { signOut } from "next-auth/react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   Camera,
+  ImagePlus,
   MapPin,
   Music2,
   Settings2,
@@ -18,7 +19,8 @@ import {
 } from "lucide-react";
 import { currentUserProfile } from "@/data/currentUserProfile";
 import OverlayPortal from "./OverlayPortal";
-import { shrinkImage } from "@/lib/shrinkImage";
+import { fromHeic, isHeic, PHOTO_ACCEPT, shrinkImage } from "@/lib/shrinkImage";
+import { thumbOf } from "@/lib/thumb";
 import { videoSeconds } from "@/lib/videoSeconds";
 import { DEHRADUN_AREAS } from "@/lib/areas.mjs";
 import { BasicsFields, PromptFields } from "@/components/profile/MoreAboutYou";
@@ -26,7 +28,7 @@ import { BasicsFields, PromptFields } from "@/components/profile/MoreAboutYou";
 const fieldClass =
   "mt-2 w-full rounded-xl border border-line bg-surface px-4 py-3 text-sm text-ink outline-none transition placeholder:text-muted hover:border-silver focus:border-silver focus:ring-2 focus:ring-silver/20";
 
-function MediaPreview({ item, sizes = "390px", controls = true }) {
+function MediaPreview({ item, sizes = "390px", controls = true, thumb = false }) {
   if (!item) {
     return (
       <div className="flex h-full items-center justify-center text-muted">
@@ -51,7 +53,7 @@ function MediaPreview({ item, sizes = "390px", controls = true }) {
 
   return (
     <Image
-      src={item.src}
+      src={thumb ? thumbOf(item.src) : item.src}
       alt={item.name}
       fill
       sizes={sizes}
@@ -70,6 +72,7 @@ export default function ProfilePanel({ open, onClose }) {
     currentUserProfile.featuredMediaId || currentUserProfile.media[0]?.id || null,
   );
   const [mediaError, setMediaError] = useState("");
+  const [converting, setConverting] = useState(false);
   const [profileError, setProfileError] = useState("");
   const [deletedMediaIds, setDeletedMediaIds] = useState([]);
   const [saving, setSaving] = useState(false);
@@ -125,6 +128,53 @@ export default function ProfilePanel({ open, onClose }) {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [open, closeAll]);
 
+  // "Add photos" on your profile: pick photos (iPhone HEIC included) and they
+  // upload straight away, one by one, without opening the editor.
+  const photoInput = useRef(null);
+  const [adding, setAdding] = useState(null);
+  const [addError, setAddError] = useState("");
+  const savedPhotos = profile.media.filter((item) => item.type === "image").length;
+  const hasVideo = profile.media.some((item) => item.type === "video");
+  const photoRoom = Math.max(0, Math.min(5 - profile.media.length, (hasVideo ? 3 : 5) - savedPhotos));
+
+  const addPhotos = async (event) => {
+    const picked = Array.from(event.target.files || []);
+    event.target.value = "";
+    if (!picked.length) return;
+    setAddError("");
+    if (picked.length > photoRoom) {
+      setAddError(photoRoom ? `You have room for ${photoRoom} more ${photoRoom === 1 ? "photo" : "photos"}. Pick fewer, or remove one first.` : "Your profile is full. Remove a photo in Edit profile first.");
+      return;
+    }
+    let latest = null;
+    try {
+      for (const [index, file] of picked.entries()) {
+        setAdding({ at: index + 1, of: picked.length, step: isHeic(file) ? "Converting" : "Uploading" });
+        const photo = await fromHeic(file).catch(() => {
+          throw new Error(`${file.name} could not be opened. Try saving it as a JPG first.`);
+        });
+        if (!photo.type.startsWith("image/")) throw new Error(`${file.name} is not a photo.`);
+        setAdding({ at: index + 1, of: picked.length, step: "Uploading" });
+        const formData = new FormData();
+        formData.set("file", await shrinkImage(photo));
+        formData.set("featured", "false");
+        const response = await fetch("/api/profile/media", { method: "POST", body: formData });
+        const payload = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(payload.error || (response.status === 413 ? `${file.name} is too large. Try a smaller photo.` : "The photo could not be uploaded."));
+        latest = payload.profile;
+        setProfile(latest);
+      }
+    } catch (error) {
+      setAddError(error.message);
+    } finally {
+      setAdding(null);
+      if (latest) {
+        setActiveMediaId(latest.media[latest.media.length - 1]?.id || latest.featuredMediaId || null);
+        window.dispatchEvent(new CustomEvent("scenemates:profile-updated", { detail: { profile: latest } }));
+      }
+    }
+  };
+
   const openSettings = () => {
     setDraft(profile);
     setMediaError("");
@@ -138,10 +188,21 @@ export default function ProfilePanel({ open, onClose }) {
     setDraft((current) => ({ ...current, [name]: value }));
   };
 
-  const handleMediaUpload = (event) => {
-    const files = Array.from(event.target.files || []).filter(
-      (file) => file.type.startsWith("image/") || file.type.startsWith("video/"),
-    );
+  const handleMediaUpload = async (event) => {
+    const input = event.target;
+    const picked = Array.from(input.files || []);
+    input.value = "";
+    let files;
+    try {
+      if (picked.some(isHeic)) setConverting(true);
+      files = await Promise.all(picked.map(fromHeic));
+    } catch {
+      setMediaError("This iPhone photo (HEIC) could not be opened. Try saving it as a JPG first.");
+      return;
+    } finally {
+      setConverting(false);
+    }
+    files = files.filter((file) => file.type.startsWith("image/") || file.type.startsWith("video/"));
 
     if (!files.length) return;
 
@@ -169,7 +230,6 @@ export default function ProfilePanel({ open, onClose }) {
       setMediaError(
         "Use up to 5 photos, or a mixed gallery with no more than 3 photos and 2 videos.",
       );
-      event.target.value = "";
       return;
     }
 
@@ -182,7 +242,6 @@ export default function ProfilePanel({ open, onClose }) {
         "",
     }));
     setMediaError("");
-    event.target.value = "";
   };
 
   const removeMedia = (id) => {
@@ -327,18 +386,47 @@ export default function ProfilePanel({ open, onClose }) {
                               : "border-line hover:border-silver"
                           }`}
                         >
-                          <MediaPreview item={item} sizes="80px" controls={false} />
+                          <MediaPreview thumb item={item} sizes="80px" controls={false} />
                         </button>
                       ) : (
-                        <div
+                        <button
                           key={`empty-${index}`}
+                          type="button"
+                          tabIndex={-1}
                           aria-hidden="true"
-                          className="flex aspect-[3/4] items-center justify-center rounded-xl border border-dashed border-line text-muted"
+                          disabled={Boolean(adding) || !photoRoom}
+                          onClick={() => photoInput.current?.click()}
+                          className="flex aspect-[3/4] items-center justify-center rounded-xl border border-dashed border-line text-muted transition hover:border-silver hover:text-ink disabled:cursor-default disabled:hover:border-line disabled:hover:text-muted"
                         >
                           <Camera size={14} />
-                        </div>
+                        </button>
                       );
                     })}
+                  </div>
+                  <input
+                    ref={photoInput}
+                    type="file"
+                    accept={PHOTO_ACCEPT}
+                    multiple
+                    onChange={addPhotos}
+                    className="sr-only"
+                    tabIndex={-1}
+                    aria-hidden="true"
+                  />
+                  <div className="mx-auto mt-3 flex w-full max-w-[330px] flex-col gap-2 md:max-w-none">
+                    <button
+                      type="button"
+                      onClick={() => photoInput.current?.click()}
+                      disabled={Boolean(adding) || !photoRoom}
+                      className="flex h-11 items-center justify-center gap-2 rounded-full border border-line px-5 text-xs font-semibold text-ink transition hover:border-silver/65 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                      <ImagePlus size={15} />
+                      {adding ? `${adding.step} ${adding.of > 1 ? `${adding.at} of ${adding.of}` : "your photo"}...` : photoRoom ? "Add photos" : "Profile full (5 of 5)"}
+                    </button>
+                    <p role="status" className="text-center text-xs leading-5 text-muted">
+                      {adding ? "Keep this open until it finishes." : photoRoom ? `Room for ${photoRoom} more. iPhone photos work too.` : "Remove one in Edit profile to add another."}
+                    </p>
+                    {addError && <p role="alert" className="text-center text-xs leading-5 text-red-300">{addError}</p>}
                   </div>
                 </div>
 
@@ -475,7 +563,7 @@ export default function ProfilePanel({ open, onClose }) {
                               : "border-line"
                           }`}
                         >
-                          <MediaPreview item={item} sizes="140px" controls={false} />
+                          <MediaPreview thumb item={item} sizes="140px" controls={false} />
                           {item.type === "image" && (
                             <button
                               type="button"
@@ -529,7 +617,7 @@ export default function ProfilePanel({ open, onClose }) {
                           <span className="text-xs text-muted">Slot {index + 1}</span>
                           <input
                             type="file"
-                            accept="image/jpeg,image/png,image/webp,video/mp4,video/webm"
+                            accept={`${PHOTO_ACCEPT},video/mp4,video/webm`}
                             multiple
                             onChange={handleMediaUpload}
                             className="sr-only"
@@ -538,6 +626,11 @@ export default function ProfilePanel({ open, onClose }) {
                       );
                     })}
                   </div>
+                  {converting && (
+                    <p role="status" className="mt-3 text-xs leading-5 text-muted">
+                      Converting your iPhone photo...
+                    </p>
+                  )}
                   {mediaError && (
                     <p role="alert" className="mt-3 text-xs leading-5 text-red-300">
                       {mediaError}
@@ -688,7 +781,7 @@ export default function ProfilePanel({ open, onClose }) {
                   </button>
                   <button
                     type="submit"
-                    disabled={saving}
+                    disabled={saving || converting}
                     className="rounded-full border border-line bg-surface px-6 py-3 text-sm font-semibold text-ink transition hover:border-silver active:scale-[0.98] disabled:cursor-wait disabled:opacity-60"
                   >
                     {saving ? "Saving..." : "Save profile"}

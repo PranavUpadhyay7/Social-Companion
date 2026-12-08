@@ -62,7 +62,9 @@ const nextConfig = {
         ],
       },
       {
-        source: "/api/:path*",
+        // Stored photos and covers set their own Cache-Control: their files
+        // never change, so browsers may keep them (see the media routes).
+        source: "/api/:path((?!profile/media/|events/media/).*)",
         headers: [
           { key: "Cache-Control", value: "private, no-store, max-age=0" },
           { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" },

@@ -97,7 +97,7 @@ export default function PassedPanel({ open, onClose, onVibe, onMessage }) {
                     const state = done[person.id];
                     return (
                       <li key={person.id}>
-                        <span className="cl-passed-photo"><PersonPhoto src={person.image} alt="" sizes="56px" /></span>
+                        <span className="cl-passed-photo"><PersonPhoto thumb src={person.image} alt="" sizes="56px" /></span>
                         <span className="cl-passed-who">
                           <span className="cl-passed-name">{[person.name, person.age].filter(Boolean).join(", ")}</span>
                           <span className="cl-passed-when cl-num">{[person.eventName && `Passed on ${person.eventName}`, ago(person.passedAt)].filter(Boolean).join(", ")}</span>

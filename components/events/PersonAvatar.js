@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
+import { thumbOf } from "@/lib/thumb";
 
 // A person's photo, or their initial when there is none or it fails to load.
 export default function PersonAvatar({ name = "", image = "" }) {
@@ -15,7 +16,7 @@ export default function PersonAvatar({ name = "", image = "" }) {
   }
   return (
     <Image
-      src={image}
+      src={thumbOf(image)}
       alt=""
       width={36}
       height={36}

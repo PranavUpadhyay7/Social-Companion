@@ -88,7 +88,7 @@ export function EmptyStage({ tab, event, events = [], counts, seen, limit, onTab
   return (
     <section className="cl-empty">
       <div className="cl-tiles" aria-hidden="true">
-        {seen.slice(-2).map((person) => <div key={person.id} className="cl-tile"><PersonPhoto src={person.image} sizes="72px" /></div>)}
+        {seen.slice(-2).map((person) => <div key={person.id} className="cl-tile"><PersonPhoto thumb src={person.image} sizes="72px" /></div>)}
         <div className="cl-tile cl-tile-blank" />
       </div>
       <h2>{held > 0 ? `That's your ${limit.perDay} new people for today` : TITLES[tab](event)}</h2>

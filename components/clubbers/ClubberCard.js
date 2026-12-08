@@ -3,13 +3,16 @@
 import { useRef, useState } from "react";
 import Image from "next/image";
 import { motion } from "framer-motion";
+import { thumbOf } from "@/lib/thumb";
 
 export function placeLine(person) {
   const distance = person.distanceKm === null || person.distanceKm === undefined ? null : person.distanceKm < 1 ? "<1 km" : `${person.distanceKm.toFixed(1)} km`;
   return { area: person.area || person.city, distance };
 }
 
-export function PersonPhoto({ src, alt = "", sizes = "432px", priority = false, eager = false }) {
+export function PersonPhoto({ src: full, alt = "", sizes = "432px", priority = false, eager = false, thumb = false }) {
+  // thumb: the small copy, for avatars and lists.
+  const src = thumb ? thumbOf(full) : full;
   return <Image src={src} alt={alt} fill sizes={sizes} priority={priority} loading={eager && !priority ? "eager" : undefined} draggable={false} unoptimized={src.startsWith("/api/") || src.endsWith(".svg")} />;
 }
 

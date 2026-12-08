@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Heart, HeartOff, MessageCircle, X } from "lucide-react";
 import OverlayPortal from "./OverlayPortal";
+import { thumbOf } from "@/lib/thumb";
 
 export default function MatchesPanel({ open, onClose, chats, onOpenChat, onUnvibe }) {
   const [confirmingId, setConfirmingId] = useState(null);
@@ -94,7 +95,7 @@ export default function MatchesPanel({ open, onClose, chats, onOpenChat, onUnvib
                         <div className="flex items-center gap-3">
                           <span className="relative h-[52px] w-[39px] shrink-0 overflow-hidden rounded-lg border border-line">
                             <Image
-                              src={chat.image}
+                              src={thumbOf(chat.image)}
                               alt=""
                               fill
                               sizes="48px"

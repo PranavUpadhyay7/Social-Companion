@@ -11,6 +11,7 @@ import { clipLength, genresOf, pronounWords } from "@/lib/deck.mjs";
 import { habitText } from "@/lib/profileFields.mjs";
 import { PersonPhoto, placeLine } from "./ClubberCard";
 import { BackIcon, CloseIcon, HeartIcon, PlayIcon } from "./icons";
+import { thumbOf } from "@/lib/thumb";
 
 function Thumb({ upload, label, selected, onPick }) {
   const [measured, setMeasured] = useState(null);
@@ -22,7 +23,7 @@ function Thumb({ upload, label, selected, onPick }) {
       {video ? (
         <video src={upload.url} muted playsInline preload="metadata" onLoadedMetadata={(event) => setMeasured(event.currentTarget.duration)} />
       ) : (
-        <PersonPhoto src={upload.url} sizes="90px" />
+        <PersonPhoto thumb src={upload.url} sizes="90px" />
       )}
       {video && (
         <span className="cl-clip">
@@ -202,7 +203,7 @@ function Profile({ person, event, position, onClose, onBlock, onSwipe }) {
               <ul>
                 {nights.map((night) => (
                   <li key={night.id}>
-                    <span className="cl-nightflyer"><Image src={night.image} alt="" fill sizes="32px" unoptimized={night.image.startsWith("/api/")} /></span>
+                    <span className="cl-nightflyer"><Image src={thumbOf(night.image)} alt="" fill sizes="32px" unoptimized={night.image.startsWith("/api/")} /></span>
                     <span>{night.name}</span>
                     {night.status === "going" ? <span className="cl-num cl-when">{night.dateLabel.slice(4)}</span> : <span className="cl-when">Interested</span>}
                   </li>

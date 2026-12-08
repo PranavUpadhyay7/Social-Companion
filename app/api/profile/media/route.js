@@ -11,13 +11,14 @@ import {
   IMAGE_TYPES,
   MAX_IMAGE_BYTES,
   MAX_VIDEO_BYTES,
-  mediaBucket,
+  mediaStore,
   VIDEO_TYPES,
 } from "@/lib/profileMedia";
 import { getSessionUser } from "@/lib/session";
 import { logServerError } from "@/lib/securityLog";
 import { validProfileMediaMix } from "@/lib/domainRules.mjs";
 import { cleanImage } from "@/lib/cleanImage.mjs";
+import { deleteThumbs, saveThumb } from "@/lib/mediaThumbs";
 
 export const runtime = "nodejs";
 
@@ -92,7 +93,8 @@ export async function POST(request) {
       );
     }
 
-    const bucket = await mediaBucket();
+    const store = await mediaStore();
+    const bucket = store.bucket;
     const upload = bucket.openUploadStream("profile-upload", {
       contentType: file.type,
       metadata: {
@@ -105,7 +107,8 @@ export async function POST(request) {
       upload.once("finish", resolve);
       upload.once("error", reject);
     });
-    uploadedFile = { bucket, id: upload.id };
+    uploadedFile = { store, id: upload.id };
+    if (isImage) await saveThumb(store, upload.id, buffer, user.id);
 
     const uploadedMediaId = upload.id.toString();
     const uploadedSrc = `/api/profile/media/${upload.id}`;
@@ -131,7 +134,8 @@ export async function POST(request) {
     return NextResponse.json({ profile: serializeProfile(profile) }, { status: 201 });
   } catch (error) {
     if (uploadedFile) {
-      await uploadedFile.bucket.delete(uploadedFile.id).catch(() => null);
+      await uploadedFile.store.bucket.delete(uploadedFile.id).catch(() => null);
+      await deleteThumbs(uploadedFile.store, uploadedFile.id).catch(() => null);
     }
     logServerError("Profile media upload failed", error);
     return NextResponse.json({ error: "Media could not be uploaded." }, { status: 500 });

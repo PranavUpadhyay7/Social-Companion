@@ -6,6 +6,7 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { LogOut } from "lucide-react";
 import { signOut } from "next-auth/react";
+import { thumbOf } from "@/lib/thumb";
 
 const links = [
   { label: "Events", href: "/events" },
@@ -146,7 +147,7 @@ export default function Navbar({ user = null }) {
               <span className="relative size-8 shrink-0 overflow-hidden sm:size-7 rounded-full bg-line">
                 {accountProfile.image ? (
                   <Image
-                    src={accountProfile.image}
+                    src={thumbOf(accountProfile.image)}
                     alt=""
                     fill
                     sizes="28px"

@@ -3,36 +3,49 @@ import { NextResponse } from "next/server";
 import { connectMongo } from "@/lib/mongodb";
 import { enforceRateLimit, rejectCrossOrigin } from "@/lib/apiSecurity";
 import Profile from "@/models/Profile";
-import { mediaBucket, validObjectId } from "@/lib/profileMedia";
+import { mediaStore, validObjectId } from "@/lib/profileMedia";
+import { deleteThumbs, thumbFile } from "@/lib/mediaThumbs";
 import { getSessionUser } from "@/lib/session";
 import { logServerError } from "@/lib/securityLog";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
+// Errors are never kept, so a photo that appears later is not hidden by an old 404.
+const fail = (status) => new NextResponse(null, { status, headers: { "cache-control": "no-store" } });
+
 async function findMediaFile(mediaId) {
   const objectId = validObjectId(mediaId);
   if (!objectId) return null;
-  const bucket = await mediaBucket();
-  const files = await bucket.find({ _id: objectId }).limit(1).toArray();
-  return files[0] ? { bucket, file: files[0], objectId } : null;
+  const store = await mediaStore();
+  const files = await store.bucket.find({ _id: objectId }).limit(1).toArray();
+  return files[0] ? { store, bucket: store.bucket, file: files[0], objectId } : null;
 }
 
 export async function GET(request, { params }) {
   const limited = await enforceRateLimit(request, 600);
   if (limited) return limited;
   const user = await getSessionUser();
-  if (!user) return new NextResponse(null, { status: 401 });
+  if (!user) return fail(401);
 
   const { mediaId } = await params;
   const mediaFile = await findMediaFile(mediaId);
-  if (!mediaFile) return new NextResponse(null, { status: 404 });
+  if (!mediaFile) return fail(404);
 
   await connectMongo();
   const visibleToMember = await Profile.exists({ "media.mediaId": mediaId });
-  if (!visibleToMember) return new NextResponse(null, { status: 404 });
+  if (!visibleToMember) return fail(404);
 
-  const { bucket, file, objectId } = mediaFile;
+  const { bucket } = mediaFile;
+  let { file, objectId } = mediaFile;
+  // ?size=thumb: the small copy, for avatars and lists. Videos have none.
+  if (new URL(request.url).searchParams.get("size") === "thumb" && file.contentType?.startsWith("image/")) {
+    const thumb = await thumbFile(mediaFile.store, file);
+    if (thumb) {
+      file = thumb;
+      objectId = thumb._id;
+    }
+  }
   const range = request.headers.get("range");
   let start = 0;
   let end = file.length - 1;
@@ -40,17 +53,20 @@ export async function GET(request, { params }) {
 
   if (range) {
     const match = /^bytes=(\d+)-(\d*)$/.exec(range);
-    if (!match) return new NextResponse(null, { status: 416 });
+    if (!match) return fail(416);
     start = Number(match[1]);
     end = match[2] ? Math.min(Number(match[2]), file.length - 1) : file.length - 1;
-    if (start > end || start >= file.length) return new NextResponse(null, { status: 416 });
+    if (start > end || start >= file.length) return fail(416);
     status = 206;
   }
 
   const stream = bucket.openDownloadStream(objectId, { start, end: end + 1 });
   const headers = new Headers({
     "accept-ranges": "bytes",
-    "cache-control": "private, no-store",
+    // A stored file never changes (a new photo gets a new id), so the
+    // member's own browser may keep it for a day. "private" keeps it out of
+    // shared caches; the login check above still runs on every fresh request.
+    "cache-control": "private, max-age=86400, immutable",
     "content-type": file.contentType || "application/octet-stream",
     "content-length": String(end - start + 1),
     "x-content-type-options": "nosniff",
@@ -95,6 +111,7 @@ export async function DELETE(request, { params }) {
       await mediaFile.bucket.delete(mediaFile.objectId).catch((error) => {
         logServerError("Detached profile media cleanup failed", error);
       });
+      await deleteThumbs(mediaFile.store, mediaFile.objectId).catch(() => null);
     }
 
     return NextResponse.json({ ok: true });

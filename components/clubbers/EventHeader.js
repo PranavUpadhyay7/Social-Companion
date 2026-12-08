@@ -3,13 +3,14 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { ChevronIcon } from "./icons";
+import { thumbOf } from "@/lib/thumb";
 
 export const TAB_LABELS = { same: "Same party", interests: "Interests", city: "City" };
 
 export function Flyer({ src }) {
   return (
     <span className="cl-flyer">
-      <Image src={src} alt="" fill sizes="44px" unoptimized={src.startsWith("/api/")} />
+      <Image src={thumbOf(src)} alt="" fill sizes="44px" unoptimized={src.startsWith("/api/")} />
     </span>
   );
 }

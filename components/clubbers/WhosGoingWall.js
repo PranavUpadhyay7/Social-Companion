@@ -22,7 +22,7 @@ function Tile({ person, onOpen }) {
   return (
     <li>
       <button type="button" className="cl-walltile" aria-haspopup="dialog" aria-label={`${name}, ${going ? "going" : "interested"}. ${note}. Open profile`} onClick={() => onOpen(person)}>
-        <PersonPhoto src={person.image} sizes="(min-width: 1200px) 220px, (min-width: 600px) 33vw, 50vw" />
+        <PersonPhoto thumb src={person.image} sizes="(min-width: 1200px) 220px, (min-width: 600px) 33vw, 50vw" />
         <span className={going ? "cl-badge cl-tilebadge" : "cl-badge-quiet cl-tilebadge"}>{going ? "Going" : "Interested"}</span>
         <span className="cl-tilefade">
           <span className="cl-tilename">{name}</span>

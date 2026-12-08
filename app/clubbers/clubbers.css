@@ -502,8 +502,8 @@ button.cl-walltile:hover img { transform: scale(1.03); }
 .dx-card { overflow: hidden; border: 1px solid var(--color-line); border-radius: 4px; background: var(--color-bg); cursor: grab; touch-action: pan-y; user-select: none; }
 .dx-card:active { cursor: grabbing; }
 /* The profile scrolls inside the card: photos with text tiles between them.
-   The first photo fills the card; later ones are 4:5, so the next tile
-   peeks in below them. */
+   Every photo is 3:4, the shape of a portrait phone photo, so a phone
+   picture shows whole. */
 .dx-scroll { position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; touch-action: pan-y; }
 .dx-scroll::-webkit-scrollbar { display: none; }
 .dx-scroll[data-still] { overflow: hidden; }
@@ -515,8 +515,7 @@ button.cl-walltile:hover img { transform: scale(1.03); }
 .dx-scrollbar > span { position: absolute; top: 0; left: 0; width: 100%; height: var(--thumb, 24px); border-radius: 2px; background: rgb(236 239 243 / 0.7); transform: translateY(var(--at, 0)); transition: background-color 0.2s; }
 .dx-scrollbar[data-moving] > span { background: var(--color-ink); }
 .dx-tile { overflow: hidden; border-radius: 2px; }
-.dx-tile-photo { position: relative; aspect-ratio: 4 / 5; background: var(--color-surface); }
-.dx-tilewrap:first-child .dx-tile-photo { aspect-ratio: 3 / 4; }
+.dx-tile-photo { position: relative; aspect-ratio: 3 / 4; background: var(--color-surface); }
 .dx-more { position: absolute; right: 16px; bottom: 18px; color: var(--color-silver); animation: dx-nudge 2.4s ease-in-out 1.2s 2; }
 @keyframes dx-nudge { 50% { transform: translateY(4px); } }
 .dx-tile-photo :is(img, video) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; pointer-events: none; }
@@ -583,7 +582,6 @@ button.cl-walltile:hover img { transform: scale(1.03); }
   .dx-slot { width: 100%; height: 100%; margin: 0; flex: 1; aspect-ratio: auto; }
   .dx-card { border-width: 0 1px; border-radius: 0; }
   .dx-tiles { padding-bottom: 112px; }
-  .dx-tilewrap:first-child .dx-tile-photo { height: calc(100cqh - 104px); aspect-ratio: auto; }
   .dx-play > .cl-actions { position: absolute; right: 1px; bottom: 0; left: 1px; z-index: 5; width: auto; padding: 40px 24px 24px; background: linear-gradient(to top, var(--color-bg) 50%, rgb(10 12 15 / 0)); }
   .dx-stamp { top: 28px; }
   .dx-scrollbar { right: -22px; height: 120px; margin-top: -48px; }

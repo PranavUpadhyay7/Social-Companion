@@ -50,6 +50,8 @@ Google passwords are never available to SceneMates. Provider access, refresh and
 - Give the production MongoDB user only the permissions this application needs.
 - Profile uploads are type, signature, size and count checked before being stored. Photos are shrunk in the browser first; videos are sent as they are, so hosts with a request size limit (about 4.5 MB on Vercel) will refuse larger ones.
 - Every photo (profile uploads and event covers) is re-encoded on the server with `sharp` before it is stored, which removes EXIF data such as GPS location. Videos are stored as uploaded and can still carry location metadata.
+- iPhone HEIC photos are converted to JPEG in the browser when picked (Safari natively, other browsers with the `heic-to` converter, loaded only then). The server only ever accepts JPEG, PNG and WebP.
+- Each stored photo also gets a small copy (600 px long side, WebP) for avatars and lists, served with `?size=thumb`. Photos stored before this get theirs on first request.
 - Request bodies must declare a `Content-Length`; chunked bodies without one are refused (411) so the size limits cannot be bypassed.
 - Promoters cannot publish their own events. Publishing needs the venue's approval and a platform review (a `platform_admin` role). The owner can click through those steps only when `ENABLE_DEMO_DATA=true`.
 - New accounts start with only their Google name and photo, and are left out of Clubbers until the member has entered their own age (18+), a bio and a photo.

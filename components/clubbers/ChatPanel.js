@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowLeft, ChevronRight, MessageCircle, Search, Send, X } from "lucide-react";
 import OverlayPortal from "./OverlayPortal";
+import { thumbOf } from "@/lib/thumb";
 
 export default function ChatPanel({ chats, activeChatId, threadRequest, onSelectChat, onSendMessage, isOpen, onClose, loading, error, onRetry }) {
   const [mobileThreadOpen, setMobileThreadOpen] = useState(false);
@@ -78,7 +79,7 @@ export default function ChatPanel({ chats, activeChatId, threadRequest, onSelect
           {chats.map((chat) => (
             <button key={`match-${chat.id}`} type="button" onClick={() => selectChat(chat.id, mobile)} className="w-[54px] shrink-0 text-center text-muted transition hover:text-ink active:scale-[0.98]">
               <span className="relative mx-auto block aspect-[3/4] w-[54px] overflow-hidden rounded-[10px] border border-line">
-                <Image src={chat.image} alt="" fill sizes="54px" unoptimized={chat.image.startsWith("/api/profile/media/")} className="object-cover" />
+                <Image src={thumbOf(chat.image)} alt="" fill sizes="54px" unoptimized={chat.image.startsWith("/api/profile/media/")} className="object-cover" />
               </span>
               <span className="mt-2 block truncate text-xs">{chat.name}</span>
             </button>
@@ -107,7 +108,7 @@ export default function ChatPanel({ chats, activeChatId, threadRequest, onSelect
           return (
             <button key={chat.id} type="button" onClick={() => selectChat(chat.id, mobile)} aria-pressed={selected} className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left transition active:scale-[0.99] ${selected ? "bg-surface" : "hover:bg-line"}`}>
               <span className="relative h-[52px] w-[39px] shrink-0 overflow-hidden rounded-lg border border-line">
-                <Image src={chat.image} alt="" fill sizes="48px" unoptimized={chat.image.startsWith("/api/profile/media/")} className="object-cover" />
+                <Image src={thumbOf(chat.image)} alt="" fill sizes="48px" unoptimized={chat.image.startsWith("/api/profile/media/")} className="object-cover" />
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-xs font-semibold text-ink">{chat.name}</span>
@@ -127,7 +128,7 @@ export default function ChatPanel({ chats, activeChatId, threadRequest, onSelect
         <>
           <header className="flex h-[72px] items-center gap-3 border-b border-line px-5">
             {mobile && <button type="button" onClick={() => setMobileThreadOpen(false)} aria-label="Back to conversations" className="flex h-9 w-9 items-center justify-center rounded-full text-muted hover:bg-line hover:text-ink md:hidden"><ArrowLeft size={17} /></button>}
-            <span className="relative h-11 w-[33px] shrink-0 overflow-hidden rounded-lg"><Image src={activeChat.image} alt="" fill sizes="40px" unoptimized={activeChat.image.startsWith("/api/profile/media/")} className="object-cover" /></span>
+            <span className="relative h-11 w-[33px] shrink-0 overflow-hidden rounded-lg"><Image src={thumbOf(activeChat.image)} alt="" fill sizes="40px" unoptimized={activeChat.image.startsWith("/api/profile/media/")} className="object-cover" /></span>
             <div className="min-w-0">
               <p className="truncate text-sm font-semibold text-ink">{activeChat.name}</p>
               <p className="mt-1 truncate text-xs text-silver">Matched for {activeChat.event}</p>
@@ -140,7 +141,7 @@ export default function ChatPanel({ chats, activeChatId, threadRequest, onSelect
               <p key={message.id} className={`max-w-[76%] rounded-2xl px-4 py-2.5 text-xs leading-5 ${message.from === "me" ? "ml-auto rounded-br-md bg-silver text-bg" : "rounded-bl-md bg-surface text-ink"}`}>{message.text}</p>
             )) : (
               <div className="my-auto text-center">
-                <span className="relative mx-auto block h-20 w-[60px] overflow-hidden rounded-xl border border-line"><Image src={activeChat.image} alt="" fill sizes="80px" unoptimized={activeChat.image.startsWith("/api/profile/media/")} className="object-cover" /></span>
+                <span className="relative mx-auto block h-20 w-[60px] overflow-hidden rounded-xl border border-line"><Image src={thumbOf(activeChat.image)} alt="" fill sizes="80px" unoptimized={activeChat.image.startsWith("/api/profile/media/")} className="object-cover" /></span>
                 <p className="mt-4 text-base font-semibold text-ink">You matched with {activeChat.name}</p>
                 <p className="mx-auto mt-2 max-w-[30ch] text-xs leading-5 text-muted">Start a conversation and make plans for {activeChat.event}.</p>
               </div>

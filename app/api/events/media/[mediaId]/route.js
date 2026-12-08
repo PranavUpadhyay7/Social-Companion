@@ -1,7 +1,8 @@
 import { Readable } from "node:stream";
 import { NextResponse } from "next/server";
 import { enforceRateLimit } from "@/lib/apiSecurity";
-import { eventMediaBucket, eventMediaObjectId } from "@/lib/eventMedia";
+import { eventMediaObjectId, eventMediaStore } from "@/lib/eventMedia";
+import { thumbFile } from "@/lib/mediaThumbs";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -12,14 +13,16 @@ export async function GET(request, { params }) {
 
   const { mediaId } = await params;
   const objectId = eventMediaObjectId(mediaId);
-  if (!objectId) return new NextResponse(null, { status: 404 });
+  if (!objectId) return new NextResponse(null, { status: 404, headers: { "cache-control": "no-store" } });
 
-  const bucket = await eventMediaBucket();
-  const files = await bucket.find({ _id: objectId, "metadata.kind": "event-cover" }).limit(1).toArray();
-  const file = files[0];
-  if (!file) return new NextResponse(null, { status: 404 });
+  const store = await eventMediaStore();
+  const files = await store.bucket.find({ _id: objectId, "metadata.kind": "event-cover" }).limit(1).toArray();
+  let file = files[0];
+  if (!file) return new NextResponse(null, { status: 404, headers: { "cache-control": "no-store" } });
+  // ?size=thumb: the small copy, for flyers in lists.
+  if (new URL(request.url).searchParams.get("size") === "thumb") file = (await thumbFile(store, file)) || file;
 
-  const stream = bucket.openDownloadStream(objectId);
+  const stream = store.bucket.openDownloadStream(file._id);
   return new Response(Readable.toWeb(stream), {
     headers: {
       "cache-control": "public, max-age=3600, stale-while-revalidate=86400",

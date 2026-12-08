@@ -41,6 +41,100 @@ body {
   color: var(--color-bg);
 }
 
+/* Dropdowns: the browser's own arrow sits against the right edge and ignores
+   the field's padding, so it is replaced with a chevron set in by the same
+   16px as the text. Outside a layer, so it applies over the fields' utility
+   classes; the list that opens is still the browser's own. */
+select:not([multiple]):not([size]) {
+  appearance: none;
+  padding-right: 44px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238c96a3' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-position: right 16px center;
+  background-repeat: no-repeat;
+  background-size: 16px;
+  cursor: pointer;
+}
+
+select:not([multiple]):not([size]):hover,
+select:not([multiple]):not([size]):focus {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23eceff3' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+
+/* A dropdown on a light (bg-ink) field gets a dark chevron, in every state,
+   so the light hover chevron never disappears into the field. */
+select.bg-ink:not([multiple]):not([size]),
+select.bg-ink:not([multiple]):not([size]):hover,
+select.bg-ink:not([multiple]):not([size]):focus {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%230a0c0f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+
+select:disabled {
+  cursor: not-allowed;
+}
+
+/* Number fields: Chrome's tiny grey spinner boxes are removed. Phones show a
+   number keypad and the arrow keys still step the value. */
+input[type="number"] {
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* Date fields: the calendar icon is muted like the dropdown chevron and
+   brightens on hover. */
+input[type="date"]::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  opacity: 0.55;
+  transition: opacity 150ms ease;
+}
+
+input[type="date"]:hover::-webkit-calendar-picker-indicator,
+input[type="date"]:focus::-webkit-calendar-picker-indicator {
+  opacity: 1;
+}
+
+/* Checkboxes: Chrome's grey box replaced with the theme's line and silver.
+   Hidden checkboxes behind custom switches (.sr-only) are left alone. */
+input[type="checkbox"]:not(.sr-only) {
+  appearance: none;
+  display: inline-grid;
+  place-content: center;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  flex-shrink: 0;
+  vertical-align: middle;
+  border: 1px solid var(--color-line-strong);
+  border-radius: 4px;
+  background-color: var(--color-bg);
+  cursor: pointer;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+input[type="checkbox"]:not(.sr-only):hover {
+  border-color: var(--color-silver);
+}
+
+input[type="checkbox"]:not(.sr-only):checked {
+  border-color: var(--color-silver);
+  background: var(--color-silver) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%230a0c0f' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / 12px no-repeat;
+}
+
+input[type="checkbox"]:not(.sr-only):focus-visible {
+  outline: 2px solid var(--color-silver);
+  outline-offset: 2px;
+}
+
+input[type="checkbox"]:not(.sr-only):disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
 /* Glass button: flat surface, 1px line border, silver border on hover. */
 .glass-button-wrap {
   position: relative;

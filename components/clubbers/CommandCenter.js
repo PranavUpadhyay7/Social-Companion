@@ -13,6 +13,7 @@ import Overlays from "./Overlays";
 import { EmptyStage, MessageStage } from "./StageStates";
 import { moveWithin } from "./keys";
 import { useDeck } from "./useDeck";
+import { thumbOf } from "@/lib/thumb";
 
 function Nights({ events, selectedId, onSelect }) {
   return (
@@ -20,7 +21,7 @@ function Nights({ events, selectedId, onSelect }) {
       <h2 className="cl-label">Your nights</h2>
       {events.map((night) => (
         <button key={night.id} type="button" className="cl-night" aria-pressed={night.id === selectedId} onClick={() => night.id !== selectedId && onSelect(night.id)}>
-          <span className="cl-nightart"><Image src={night.image} alt="" fill sizes="48px" unoptimized={night.image.startsWith("/api/")} /></span>
+          <span className="cl-nightart"><Image src={thumbOf(night.image)} alt="" fill sizes="48px" unoptimized={night.image.startsWith("/api/")} /></span>
           <span className="cl-nighttext">
             <span>{night.name}</span>
             <span className="cl-num">{night.dateLabel} · {night.time}</span>
@@ -33,7 +34,7 @@ function Nights({ events, selectedId, onSelect }) {
   );
 }
 
-const Face = ({ chat, className }) => <span className={className}>{chat.image && <PersonPhoto src={chat.image} sizes="78px" />}</span>;
+const Face = ({ chat, className }) => <span className={className}>{chat.image && <PersonPhoto thumb src={chat.image} sizes="78px" />}</span>;
 
 // A match with nothing said yet is a new vibe; once someone writes, it is a chat.
 function VibesAndChats({ chats, onOpen }) {

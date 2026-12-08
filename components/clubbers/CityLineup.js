@@ -10,18 +10,19 @@ import Overlays from "./Overlays";
 import { MessageStage } from "./StageStates";
 import { moveWithin } from "./keys";
 import { useLineup } from "./useLineup";
+import { thumbOf } from "@/lib/thumb";
 
 function PartyRow({ party, selected, onPick }) {
   return (
     <button type="button" role="option" data-option aria-selected={selected} tabIndex={selected ? 0 : -1} className="cl-party" onClick={onPick}>
-      <span className="cl-partyflyer"><Image src={party.image} alt="" fill sizes="56px" unoptimized={party.image.startsWith("/api/")} /></span>
+      <span className="cl-partyflyer"><Image src={thumbOf(party.image)} alt="" fill sizes="56px" unoptimized={party.image.startsWith("/api/")} /></span>
       <span className="cl-partytext">
         <span>{party.name}</span>
         <span><span className="cl-num">{party.time}</span> · {party.venue}</span>
       </span>
       <span className="cl-stack" aria-hidden="true">
         {party.people.filter((person) => person.status === "going").slice(0, 4).map((person) => (
-          <span key={person.id}><PersonPhoto src={person.image} sizes="27px" /></span>
+          <span key={person.id}><PersonPhoto thumb src={person.image} sizes="27px" /></span>
         ))}
       </span>
       <span className="cl-partycount"><span className="cl-num">{party.going}</span> going</span>

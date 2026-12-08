@@ -6,7 +6,7 @@ import { ImagePlus, MapPin, X } from "lucide-react";
 import { eventCities } from "@/data/events";
 import { todayISO } from "@/lib/eventDates";
 import { useDialog } from "@/lib/useDialog";
-import { MAX_SOURCE_IMAGE_BYTES, shrinkImage } from "@/lib/shrinkImage";
+import { fromHeic, isHeic, MAX_SOURCE_IMAGE_BYTES, PHOTO_ACCEPT, shrinkImage } from "@/lib/shrinkImage";
 
 const MAX_COVER_BYTES = 8 * 1024 * 1024;
 
@@ -35,6 +35,7 @@ export default function CreateEventModal({ open, onClose, onCreated }) {
   const [preview, setPreview] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [converting, setConverting] = useState(false);
   const dialogRef = useRef(null);
 
   // "checking" | "ready" | "needs-profile": hosts find this out before typing.
@@ -79,10 +80,23 @@ export default function CreateEventModal({ open, onClose, onCreated }) {
     setForm((current) => ({ ...current, [key]: value }));
   };
 
-  const chooseCover = (file) => {
-    if (file && file.size > MAX_SOURCE_IMAGE_BYTES) {
+  const chooseCover = async (picked) => {
+    if (picked && picked.size > MAX_SOURCE_IMAGE_BYTES) {
       setError("Choose a cover image of 25 MB or smaller.");
       return;
+    }
+    let file = picked;
+    if (picked && isHeic(picked)) {
+      setError("");
+      setConverting(true);
+      try {
+        file = await fromHeic(picked);
+      } catch {
+        setError("This iPhone photo (HEIC) could not be opened. Try saving it as a JPG first.");
+        return;
+      } finally {
+        setConverting(false);
+      }
     }
     setError("");
     if (preview) URL.revokeObjectURL(preview);
@@ -183,18 +197,20 @@ export default function CreateEventModal({ open, onClose, onCreated }) {
             <label className="block font-mono text-[10px] uppercase tracking-[0.15em] text-muted">
               Event cover
               <span className="relative mt-3 flex aspect-[4/3] cursor-pointer items-center justify-center overflow-hidden rounded-md border border-dashed border-line bg-bg transition hover:border-silver focus-within:border-silver">
-                {preview ? (
+                {converting ? (
+                  <span role="status" className="px-6 text-center text-muted">Converting your iPhone photo...</span>
+                ) : preview ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={preview} alt="Selected event cover" className="h-full w-full object-cover" />
                 ) : (
                   <span className="flex flex-col items-center gap-3 px-6 text-center text-muted">
                     <ImagePlus size={24} strokeWidth={1.4} />
-                    JPG, PNG or WebP · max 25 MB
+                    JPG, PNG, WebP or iPhone HEIC · max 25 MB
                   </span>
                 )}
                 <input
                   type="file"
-                  accept="image/jpeg,image/png,image/webp"
+                  accept={PHOTO_ACCEPT}
                   required={!cover}
                   onChange={(event) => chooseCover(event.target.files?.[0])}
                   className="sr-only"
@@ -280,7 +296,7 @@ export default function CreateEventModal({ open, onClose, onCreated }) {
             {error && <p role="alert" className="sm:col-span-2 text-sm text-red-300">{error}</p>}
             <button
               type="submit"
-              disabled={saving}
+              disabled={saving || converting}
               className="sm:col-span-2 h-12 rounded-md border border-silver bg-bg px-6 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-ink transition hover:border-silver active:scale-[0.99] disabled:cursor-wait disabled:opacity-60"
             >
               {saving ? "Submitting..." : "Submit for review"}

@@ -5,7 +5,8 @@ import {
   rejectBodyOverLimit,
   rejectCrossOrigin,
 } from "@/lib/apiSecurity";
-import { eventMediaBucket } from "@/lib/eventMedia";
+import { eventMediaStore } from "@/lib/eventMedia";
+import { deleteThumbs, saveThumb } from "@/lib/mediaThumbs";
 import { shortDate, todayISO } from "@/lib/eventDates";
 import { fileMatchesMime, IMAGE_TYPES, MAX_IMAGE_BYTES } from "@/lib/profileMedia";
 import { getSessionUser } from "@/lib/session";
@@ -205,7 +206,8 @@ export async function POST(request) {
       return NextResponse.json({ error: "Connect Instagram in your promoter profile before listing an event.", next: "/promoter" }, { status: 403 });
     }
 
-    const bucket = await eventMediaBucket();
+    const store = await eventMediaStore();
+    const bucket = store.bucket;
     const upload = bucket.openUploadStream("event-cover", {
       contentType: cover.type,
       metadata: { ownerProfileId: String(user.id), kind: "event-cover" },
@@ -215,7 +217,8 @@ export async function POST(request) {
       upload.once("finish", resolve);
       upload.once("error", reject);
     });
-    uploadedFile = { bucket, id: upload.id };
+    uploadedFile = { store, id: upload.id };
+    await saveThumb(store, upload.id, buffer, String(user.id));
 
     const eventId = Date.now();
     const event = await Event.create({
@@ -252,7 +255,8 @@ export async function POST(request) {
     }, { status: 201 });
   } catch (error) {
     if (uploadedFile) {
-      await uploadedFile.bucket.delete(uploadedFile.id).catch(() => null);
+      await uploadedFile.store.bucket.delete(uploadedFile.id).catch(() => null);
+      await deleteThumbs(uploadedFile.store, uploadedFile.id).catch(() => null);
     }
     logServerError("Event creation failed", error);
     return NextResponse.json({ error: "The event could not be published." }, { status: 500 });
