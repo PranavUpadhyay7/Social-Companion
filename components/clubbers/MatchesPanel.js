@@ -20,6 +20,9 @@ export default function MatchesPanel({ open, onClose, chats, onOpenChat, onUnvib
     return () => window.removeEventListener("keydown", closeOnEscape);
   }, [open, onClose]);
 
+  // Vibes are matches you have not written to yet. Once you message someone they live in Chats.
+  const fresh = chats.filter((chat) => !chat.messages.some((message) => message.from === "me"));
+
   const removeVibe = async (chat) => {
     setUnvibingId(chat.id);
     setError("");
@@ -86,8 +89,8 @@ export default function MatchesPanel({ open, onClose, chats, onOpenChat, onUnvib
                 )}
 
                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
-                  {chats.length ? (
-                    chats.map((chat) => (
+                  {fresh.length ? (
+                    fresh.map((chat) => (
                       <article
                         key={chat.id}
                         className="rounded-2xl border border-line bg-surface p-3"
@@ -162,7 +165,9 @@ export default function MatchesPanel({ open, onClose, chats, onOpenChat, onUnvib
                     ))
                   ) : (
                     <p className="py-12 text-center text-sm text-muted sm:col-span-2">
-                      People you vibe with will appear here.
+                      {chats.length
+                        ? "You have messaged everyone you vibed with. Your conversations are in Chats."
+                        : "People you vibe with will appear here."}
                     </p>
                   )}
                 </div>
