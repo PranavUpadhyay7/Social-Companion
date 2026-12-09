@@ -12,6 +12,7 @@ import { habitText } from "@/lib/profileFields.mjs";
 import { PersonPhoto, placeLine } from "./ClubberCard";
 import { BackIcon, CloseIcon, HeartIcon, PlayIcon } from "./icons";
 import { thumbOf } from "@/lib/thumb";
+import NightsOut from "./NightsOut";
 
 function Thumb({ upload, label, selected, onPick }) {
   const [measured, setMeasured] = useState(null);
@@ -50,7 +51,8 @@ function Profile({ person, event, position, onClose, onBlock, onSwipe }) {
   const words = pronounWords(person.pronouns);
   const shared = new Set(person.sharedMusic.map((genre) => genre.toLowerCase()));
   const music = genresOf(person).sort((a, b) => Number(shared.has(b.toLowerCase())) - Number(shared.has(a.toLowerCase())));
-  const nights = [...person.events].sort((a, b) => Number(b.status === "going") - Number(a.status === "going") || a.dateISO.localeCompare(b.dateISO));
+  // Only parties you have also marked; the rest of their plans are never sent.
+  const nights = person.events.filter((night) => night.myStatus).sort((a, b) => a.dateISO.localeCompare(b.dateISO));
   const mutual = person.mutualCount && !person.reason.includes("mutual") ? ` · ${person.mutualCount} mutual ${person.mutualCount === 1 ? "vibe" : "vibes"}` : "";
   const name = [person.name, person.age].filter(Boolean).join(", ");
   const interests = [...new Set((person.interests || []).map((item) => String(item).trim()).filter(Boolean))];
@@ -131,9 +133,10 @@ function Profile({ person, event, position, onClose, onBlock, onSwipe }) {
 
           <p className="cl-bio">{person.bio}</p>
 
-          {facts.length > 0 && (
+          {(facts.length > 0 || person.nightsOut) && (
             <div className="cl-section">
               <h3>About {person.name}</h3>
+              <NightsOut band={person.nightsOut} className="cl-trust" />
               <ul className="cl-facts cl-num">
                 {facts.map(({ icon: Glyph, label, text }) => (
                   <li key={label}><Glyph size={14} strokeWidth={1.75} aria-hidden="true" /><span><span className="sr-only">{label}: </span>{text}</span></li>
@@ -197,22 +200,20 @@ function Profile({ person, event, position, onClose, onBlock, onSwipe }) {
             </div>
           )}
 
-          <div className="cl-section cl-nights">
-            <h3>{words.their} nights</h3>
-            {nights.length > 0 ? (
+          {nights.length > 0 && (
+            <div className="cl-section cl-nights">
+              <h3>Plans you share</h3>
               <ul>
                 {nights.map((night) => (
                   <li key={night.id}>
                     <span className="cl-nightflyer"><Image src={thumbOf(night.image)} alt="" fill sizes="32px" unoptimized={night.image.startsWith("/api/")} /></span>
                     <span>{night.name}</span>
-                    {night.status === "going" ? <span className="cl-num cl-when">{night.dateLabel.slice(4)}</span> : <span className="cl-when">Interested</span>}
+                    <span className="cl-when">{night.when}</span>
                   </li>
                 ))}
               </ul>
-            ) : (
-              <p className="cl-sectiontext">No plans yet. Ask if {words.them === "her" ? "she wants" : words.them === "him" ? "he wants" : "they want"} to come along.</p>
-            )}
-          </div>
+            </div>
+          )}
 
           <button type="button" className="cl-block cl-phone" onClick={() => onBlock(person)}>Block this profile</button>
 

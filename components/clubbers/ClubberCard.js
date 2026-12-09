@@ -61,11 +61,13 @@ export default function ClubberCard({ person, onSwipe, onOpen, reducedMotion }) 
             <h2 className="cl-name">{[person.name, person.age].filter(Boolean).join(", ")}</h2>
             {person.goingToo && <span className="cl-badge">Going too</span>}
           </span>
-          {(area || distance) && (
+          {(area || distance || person.nightsOut) && (
             <span className="cl-where">
-              {area}
-              {area && distance ? " · " : ""}
-              {distance && <span className="cl-num">{distance}</span>}
+              {[
+                area,
+                distance && <span key="distance" className="cl-num">{distance}</span>,
+                person.nightsOut && "Door-verified",
+              ].filter(Boolean).flatMap((part, index) => (index ? [" · ", part] : [part]))}
             </span>
           )}
           <span className="cl-reason">{person.reason}</span>

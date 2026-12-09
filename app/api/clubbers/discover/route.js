@@ -58,7 +58,11 @@ export async function GET(request) {
 
     const built = buildDeck({ viewer: mine, people, selectedId: selected.id, eventsById, today });
     const { decks, held } = arrangeDecks({ decks: built, records: context.records, changes, selected, now: Date.now(), newLeft });
-    for (const tab of TABS) decks[tab] = decks[tab].map(({ cardChange, ...person }) => withNights(person, eventsById, today));
+    // Only plans the viewer shares, plus the party the card is about (City
+    // cards are about a party the viewer is not on).
+    for (const tab of TABS) {
+      decks[tab] = decks[tab].map(({ cardChange, ...person }) => withNights(person, { eventsById, today, viewerEvents: mine.events, keep: person.matchEventId == null ? [] : [person.matchEventId] }));
+    }
     const counts = Object.fromEntries(TABS.map((tab) => [tab, decks[tab].length]));
 
     const limit = { perDay: DAILY_NEW, left: newLeft, held, partyNight };

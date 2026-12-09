@@ -10,7 +10,7 @@ import { BasicsFields, PromptFields } from "@/components/profile/MoreAboutYou";
 
 const GENDERS = ["Man", "Woman", "Non-binary", "Prefer not to say"];
 const BIO_LIMIT = 240; // same as the editor on the Clubbers page
-const FIELDS = ["name", "age", "gender", "pronouns", "city", "area", "bio", "favoriteSong", "partyGenres", "nightlifeStyle", "showInClubbers", "work", "hometown", "languages", "drinks", "smokes", "prompts"];
+const FIELDS = ["name", "age", "gender", "pronouns", "city", "area", "bio", "favoriteSong", "partyGenres", "nightlifeStyle", "showInClubbers", "showNightsOut", "work", "hometown", "languages", "drinks", "smokes", "prompts"];
 // Prompts count as unchanged while only empty slots differ.
 const comparable = (value) => (Array.isArray(value) ? JSON.stringify(value.filter((item) => item.question.trim() && item.answer.trim())) : String(value ?? ""));
 
@@ -28,6 +28,20 @@ function Section({ title, note, children }) {
       {note && <p className="mt-2 max-w-[60ch] text-sm leading-6 text-muted">{note}</p>}
       <div className="mt-5 grid gap-5 sm:grid-cols-2">{children}</div>
     </fieldset>
+  );
+}
+
+// An on/off setting: the title and note on the left, the switch on the right.
+function Switch({ name, title, checked, onChange, children }) {
+  return (
+    <label className="flex cursor-pointer items-start justify-between gap-6 py-5 sm:py-7">
+      <span>
+        <span aria-hidden="true" className="block text-xl font-medium tracking-[-0.03em]">{title}</span>
+        <span className="mt-2 block max-w-[52ch] text-sm leading-6 text-muted">{children}</span>
+      </span>
+      <input type="checkbox" role="switch" name={name} checked={checked} onChange={onChange} aria-label={title} className="peer sr-only" />
+      <span aria-hidden="true" className="relative mt-1 h-6 w-11 shrink-0 rounded-full border border-line-strong bg-bg transition peer-checked:border-ink peer-checked:bg-ink peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-silver after:absolute after:left-[3px] after:top-[3px] after:h-4 after:w-4 after:rounded-full after:bg-muted after:transition peer-checked:after:translate-x-5 peer-checked:after:bg-bg" />
+    </label>
   );
 }
 
@@ -174,18 +188,14 @@ export default function SettingsForm() {
             <PromptFields draft={draft} setDraft={(next) => { setDraft(next); setDone(false); setError(""); }} fieldClass={inputClass} labelClass={labelClass} mutedClass="font-mono text-[10px] text-muted" />
           </Section>
 
-          <fieldset className="rounded-lg border border-line bg-surface p-5 sm:p-7">
+          <fieldset className="divide-y divide-line rounded-lg border border-line bg-surface px-5 sm:px-7">
             <legend className="sr-only">Clubbers</legend>
-            <label className="flex cursor-pointer items-start justify-between gap-6">
-              <span>
-                <span aria-hidden="true" className="block text-xl font-medium tracking-[-0.03em]">Show me in Clubbers</span>
-                <span className="mt-2 block max-w-[52ch] text-sm leading-6 text-muted">
-                  People in your city can find you on the Clubbers page, even when you have no plans yet. Turn this off to stay hidden. It stays as you leave it.
-                </span>
-              </span>
-              <input type="checkbox" role="switch" name="showInClubbers" checked={draft.showInClubbers} onChange={update} aria-label="Show me in Clubbers" className="peer sr-only" />
-              <span aria-hidden="true" className="relative mt-1 h-6 w-11 shrink-0 rounded-full border border-line-strong bg-bg transition peer-checked:border-ink peer-checked:bg-ink peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-silver after:absolute after:left-[3px] after:top-[3px] after:h-4 after:w-4 after:rounded-full after:bg-muted after:transition peer-checked:after:translate-x-5 peer-checked:after:bg-bg" />
-            </label>
+            <Switch name="showInClubbers" title="Show me in Clubbers" checked={draft.showInClubbers} onChange={update}>
+              People in your city can find you on the Clubbers page, even when you have no plans yet. Turn this off to stay hidden. It stays as you leave it.
+            </Switch>
+            <Switch name="showNightsOut" title="Show that I go out" checked={draft.showNightsOut} onChange={update}>
+              Shows a Door-verified badge once you&apos;ve been checked in at 3 parties with a SceneMates pass, and roughly how often you go out. It never shows which parties or when.
+            </Switch>
           </fieldset>
 
           <div className="flex flex-wrap items-center gap-4">

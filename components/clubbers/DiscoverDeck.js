@@ -9,7 +9,7 @@ import { useEffect, useRef } from "react";
 import { AnimatePresence, animate, motion, useMotionValue, useMotionValueEvent, usePresence, usePresenceData, useTransform } from "framer-motion";
 import { placeLine } from "./ClubberCard";
 import ProfileTiles from "./ProfileTiles";
-import { MapPin, Route } from "lucide-react";
+import { MapPin, Route, ShieldCheck } from "lucide-react";
 import { ChevronIcon, CloseIcon, HeartIcon } from "./icons";
 
 const POSES = [
@@ -122,6 +122,7 @@ function StackCard({ person, depth, returnedFrom, onSwipe, onOpen, pull, control
         <span className="dx-eyebrow cl-num">
           {person.goingToo && <span className="dx-going">Going too</span>}
           {person.seenLabel && <span className="dx-seen">{person.seenLabel}</span>}
+          {person.nightsOut && <span className="dx-verified"><ShieldCheck size={13} strokeWidth={1.75} aria-hidden="true" />Door-verified</span>}
           {area && <span className="dx-place"><MapPin size={13} strokeWidth={1.75} aria-hidden="true" />{area}</span>}
           {distance && <span className="dx-place"><Route size={13} strokeWidth={1.75} aria-hidden="true" />{distance}</span>}
         </span>

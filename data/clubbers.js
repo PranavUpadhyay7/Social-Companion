@@ -131,6 +131,17 @@ export const clubbers = [
   ["leela", "Leela", 25, "she/her", "", 2, ["Techno"], [[1, "going"]], "Mumbai regular.", false, { city: "Mumbai" }],
 ].map(person);
 
+// Sample door check-ins for demo people, who have no real ones: ever, and in
+// the last 90 days. Shows each band of lib/nightsOut.mjs; everyone else has
+// fewer than 3, so no badge.
+export const demoNightsOut = {
+  "demo-ananya": { total: 14, recent: 9 },
+  "demo-anika": { total: 6, recent: 4 },
+  "demo-kabir": { total: 4, recent: 1 },
+  "demo-aarav": { total: 11, recent: 8 },
+  "demo-varun": { total: 5, recent: 3 },
+};
+
 // Who is already connected to a new demo account. "vibe" is a mutual vibe that
 // nobody has messaged yet; "chat" already has a conversation (them: 1 means
 // they sent the last message and it has not been read).

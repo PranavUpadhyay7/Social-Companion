@@ -539,6 +539,31 @@ button.cl-walltile:hover img { transform: scale(1.03); }
 .dx-nights li:first-child { padding-top: 0; border-top: 0; }
 .dx-nightname { font-size: 18px; font-weight: 500; letter-spacing: -0.02em; }
 .dx-nightwhen { flex: none; font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-silver); }
+/* Door-verified line and its info panel (components/clubbers/NightsOut.js),
+   used in the Discover side panel, the card's About tile and the full profile. */
+.no-wrap { width: 100%; }
+.no-line { display: flex; align-items: flex-start; gap: 8px; font-size: 14px; line-height: 20px; color: var(--color-ink); }
+.no-line > svg { flex: none; margin-top: 2px; color: var(--color-silver); }
+/* Inline, so on a wrapped line it stays right after the last word. */
+.no-tail { white-space: nowrap; }
+.no-info { display: inline-grid; place-items: center; width: 28px; height: 28px; margin: -4px 0 -4px 2px; vertical-align: middle; border-radius: 999px; color: var(--color-muted); transition: color 150ms ease, background-color 150ms ease; }
+.no-info:hover, .no-info[aria-expanded="true"] { color: var(--color-ink); background: var(--color-surface-hover); }
+.no-info:focus-visible { outline: 2px solid var(--color-silver); outline-offset: 2px; }
+.no-info svg { color: currentColor; }
+.no-panel { margin-top: 12px; padding: 14px 16px; border: 1px solid var(--color-line); border-radius: 8px; background: var(--color-surface); font-size: 13px; line-height: 1.5; color: var(--color-muted); }
+.no-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: -6px -8px 10px 0; }
+.no-title { font-size: 13px; font-weight: 500; color: var(--color-ink); }
+.no-close { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 999px; color: var(--color-muted); transition: color 150ms ease, background-color 150ms ease; }
+.no-close:hover { color: var(--color-ink); background: var(--color-surface-hover); }
+.no-close:focus-visible { outline: 2px solid var(--color-silver); outline-offset: 2px; }
+.no-panel dl { display: grid; gap: 10px; }
+.no-panel dt { font-weight: 500; color: var(--color-ink); }
+.no-panel div[data-current] { padding-left: 10px; margin-left: -12px; border-left: 2px solid var(--color-silver); }
+.no-panel > p { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--color-line); }
+.cl-trust { margin-bottom: 16px; }
+.dx-trust { margin-bottom: 18px; }
+.dx-verified { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; color: var(--color-ink); }
+.dx-verified svg { flex: none; }
 /* Caption: a small label over the name, as on a poster. */
 .dx-eyebrow { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-silver); }
 .dx-place { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
@@ -593,6 +618,11 @@ button.cl-walltile:hover img { transform: scale(1.03); }
   .dx-lead { font-size: 24px; font-weight: 500; letter-spacing: -0.035em; line-height: 1.15; text-wrap: balance; }
   .dx-textbutton { margin-top: 6px; font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.08em; text-decoration: underline; text-underline-offset: 6px; text-transform: uppercase; color: var(--color-ink); }
   .dx-textbutton:hover { color: var(--color-silver); }
+  .dx-plans { display: grid; width: 100%; gap: 14px; }
+  .dx-plans li { display: grid; gap: 4px; }
+  .dx-plan { font-size: 22px; font-weight: 500; letter-spacing: -0.03em; line-height: 1.2; text-wrap: balance; }
+  .dx-planwhen { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-silver); }
+  .dx-opener { display: grid; gap: 14px; }
   .dx-count { padding-top: 16px; border-top: 1px solid var(--color-line); font-size: 13px; letter-spacing: 0.08em; color: var(--color-ink); }
   .dx-count span { color: var(--color-muted); }
 }

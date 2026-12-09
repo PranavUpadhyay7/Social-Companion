@@ -10,6 +10,7 @@ import { Briefcase, Cake, Cigarette, House, Languages, MapPin, Music, Route, Spa
 import { genresOf, pronounWords } from "@/lib/deck.mjs";
 import { habitText } from "@/lib/profileFields.mjs";
 import { PersonPhoto, placeLine } from "./ClubberCard";
+import NightsOut from "./NightsOut";
 
 function Photo({ upload, top, first, playing }) {
   return (
@@ -43,7 +44,8 @@ function textTiles(person) {
   const { area, distance } = placeLine(person);
   const shared = new Set((person.sharedMusic || []).map((genre) => genre.toLowerCase()));
   const music = genresOf(person).sort((a, b) => Number(shared.has(b.toLowerCase())) - Number(shared.has(a.toLowerCase())));
-  const nights = [...(person.events || [])].sort((a, b) => Number(b.status === "going") - Number(a.status === "going") || a.dateISO.localeCompare(b.dateISO));
+  // Only parties you have also marked; the rest of their plans are never sent.
+  const nights = (person.events || []).filter((night) => night.myStatus).sort((a, b) => a.dateISO.localeCompare(b.dateISO));
   const facts = [
     person.age && { icon: Cake, label: "Age", text: person.age },
     person.pronouns && { icon: User, label: "Pronouns", text: person.pronouns },
@@ -57,9 +59,10 @@ function textTiles(person) {
   ].filter(Boolean);
   const tiles = [];
 
-  if (person.bio || facts.length) {
+  if (person.bio || facts.length || person.nightsOut) {
     tiles.push(
       <Text key="about" label={`About ${person.name}`}>
+        <NightsOut band={person.nightsOut} className="dx-trust" />
         {facts.length > 0 && (
           <ul className="dx-facts cl-num">
             {facts.map(({ icon: Glyph, label, text }) => (
@@ -101,22 +104,20 @@ function textTiles(person) {
       </Text>,
     );
   }
-  tiles.push(
-    <Text key="nights" label={`${words.their} nights`}>
-      {nights.length ? (
+  if (nights.length) {
+    tiles.push(
+      <Text key="nights" label="Plans you share">
         <ul className="dx-nights">
           {nights.slice(0, 4).map((night) => (
             <li key={night.id}>
               <span className="dx-nightname">{night.name}</span>
-              <span className="dx-nightwhen cl-num">{night.status === "going" ? night.dateLabel : "Interested"}</span>
+              <span className="dx-nightwhen">{night.when}</span>
             </li>
           ))}
         </ul>
-      ) : (
-        <p className="dx-tilebody">No plans yet. Ask if {words.them === "her" ? "she wants" : words.them === "him" ? "he wants" : "they want"} to come along.</p>
-      )}
-    </Text>,
-  );
+      </Text>,
+    );
+  }
   if (person.vibe) {
     tiles.push(
       <Text key="vibe" label="Nightlife style">

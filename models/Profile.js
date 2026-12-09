@@ -61,6 +61,8 @@ const profileSchema = new mongoose.Schema(
     },
     // Off hides the profile from everyone else's Clubbers page. On by default.
     showInClubbers: { type: Boolean, default: true },
+    // Off hides the Door-verified badge and how often they go out. On by default.
+    showNightsOut: { type: Boolean, default: true },
     // When a photo or prompt was last added, so people who passed can see the
     // profile again (lib/passes.mjs).
     cardChangedAt: { type: Date, default: null },

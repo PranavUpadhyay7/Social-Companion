@@ -40,6 +40,8 @@ export async function GET(request) {
     // Matched people have moved to Vibes and Chats; blocked people are never shown.
     const excluded = [viewerId, ...context.hidden, ...context.matched];
     const people = await loadPeople({ context, eventIds, excluded });
+    // Each person's plans are cut to the ones shared with the viewer, plus the
+    // parties of this night they are listed under (withNights).
     const lineup = buildLineup({ viewer: mine, people, selected, eventsById, today });
 
     return NextResponse.json({
@@ -50,7 +52,7 @@ export async function GET(request) {
       isTonight: selected.dateISO === today,
       parties: lineup.parties,
       total: lineup.total,
-      people: Object.fromEntries(lineup.people.map(({ cardChange, ...person }) => [person.id, { ...withNights(person, eventsById, today), swiped: context.swipes.get(person.id) || null }])),
+      people: Object.fromEntries(lineup.people.map(({ cardChange, ...person }) => [person.id, { ...withNights(person, { eventsById, today, viewerEvents: mine.events, keep: eventIds }), swiped: context.swipes.get(person.id) || null }])),
     });
   } catch (error) {
     logServerError("Clubbers lineup failed", error);
