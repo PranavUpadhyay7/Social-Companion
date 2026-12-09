@@ -84,16 +84,16 @@ const details = {
 
 export const clubbers = [
   ["ananya", "Ananya", 24, "she/her", "Rajpur Road", 4, ["Techno", "Melodic house", "Afro house", "Hindi indie", "Disco"], going, "Architect by day, front-left of the dance floor by night. Usually the one who knows the opener's set. Looking for people who stay till the last track.", true],
-  ["kabir", "Kabir", 26, "he/him", "Jakhan", 3, ["Techno", "Drum and bass"], [...going, [13, "going"]], "Always near the speakers and happy to share a ride home."],
-  ["ishita", "Ishita", 23, "she/her", "Dalanwala", 5, ["Melodic house", "Disco"], [...going, [12, "going"]], "Here for long warm-up sets and good company."],
-  ["rohan", "Rohan", 25, "he/him", "Vasant Vihar", 3, ["Hip-hop", "UK Garage"], [...going, [13, "going"]], "I come for the music and stay for the people."],
+  ["kabir", "Kabir", 26, "he/him", "Jakhan", 3, ["Techno", "Drum and bass"], [...going, [13, "going"]], "Always near the speakers and happy to share a ride home.", true],
+  ["ishita", "Ishita", 23, "she/her", "Dalanwala", 5, ["Melodic house", "Disco"], [...going, [12, "going"]], "Here for long warm-up sets and good company.", true],
+  ["rohan", "Rohan", 25, "he/him", "Vasant Vihar", 3, ["Hip-hop", "UK Garage"], [...going, [13, "going"]], "I come for the music and stay for the people.", true],
   ["meher", "Meher", 22, "she/her", "Sahastradhara Road", 4, ["Afro house", "R&B"], [...going, [11, "going"], [14, "going"]], "New in town and building a crew for weekends.", true],
-  ["tanvi", "Tanvi", 24, "she/her", "Race Course", 2, ["Bollywood nights", "Disco"], [...going, [13, "going"], [14, "going"]], "Dancing first, introductions later."],
-  ["vihaan", "Vihaan", 25, "he/him", "Clement Town", 3, ["Techno", "Electronic"], [...going, [11, "going"], [12, "going"]], "Warehouse sets, filter coffee and late drives."],
-  ["naina", "Naina", 23, "she/her", "Hathibarkala", 4, ["Deep house", "Indie"], [...going, [11, "going"], [12, "going"]], "Photographer who forgets to take photos once the set starts."],
-  ["zoya", "Zoya", 26, "she/her", "Prem Nagar", 3, ["Techno", "Electronic"], [[10, "interested"], [11, "going"], [14, "going"]], "Looking for a friendly crowd and a loud floor."],
+  ["tanvi", "Tanvi", 24, "she/her", "Race Course", 2, ["Bollywood nights", "Disco"], [...going, [13, "going"], [14, "going"]], "Dancing first, introductions later.", true],
+  ["vihaan", "Vihaan", 25, "he/him", "Clement Town", 3, ["Techno", "Electronic"], [...going, [11, "going"], [12, "going"]], "Warehouse sets, filter coffee and late drives.", true],
+  ["naina", "Naina", 23, "she/her", "Hathibarkala", 4, ["Deep house", "Indie"], [...going, [11, "going"], [12, "going"]], "Photographer who forgets to take photos once the set starts.", true],
+  ["zoya", "Zoya", 26, "she/her", "Prem Nagar", 3, ["Techno", "Electronic"], [[10, "interested"], [11, "going"], [14, "going"]], "Looking for a friendly crowd and a loud floor.", true],
   ["sanya", "Sanya", 24, "she/her", "Kishan Nagar", 4, ["Disco", "Pop"], [[10, "interested"], [13, "going"], [14, "interested"]], "Sunsets, terraces and anyone who will sing along."],
-  ["dev", "Dev", 28, "he/him", "Mussoorie Road", 3, ["Deep house", "Jazz"], [[12, "going"]], "Slow sets, small rooms, good conversation."],
+  ["dev", "Dev", 28, "he/him", "Mussoorie Road", 3, ["Deep house", "Jazz"], [[12, "going"]], "Slow sets, small rooms, good conversation.", true],
   ["aarav", "Aarav", 27, "he/him", "Ballupur", 3, ["Techno", "House"], [...going, [11, "going"]], "Sound engineer. I will tell you which speaker is slightly out of phase."],
   ["myra", "Myra", 24, "she/her", "Dalanwala", 4, ["Afro house", "Disco"], [...going, [14, "going"]], "Dance floor regular, usually with a water bottle and a plan.", true],
   ["arjun", "Arjun", 25, "he/him", "Rajpur Road", 3, ["Techno", "Drum and bass"], [...going, [13, "going"]], "Photography student. Finds the best corner of every venue.", true],
@@ -115,7 +115,7 @@ export const clubbers = [
   ["varun", "Varun", 27, "he/him", "Race Course", 3, ["Techno", "Melodic house"], [[11, "interested"]], "Still deciding on Boiler Room. Convince me."],
   ["ira", "Ira", 24, "she/her", "Rajpur Road", 3, ["Afro house", "Disco"], [[14, "going"]], "Sunset sets are the whole point of weekends."],
   // City: only at Dehradun parties the demo account is not on.
-  ["rhea", "Rhea", 25, "she/her", "Jakhan", 3, ["Hip-hop", "Bollywood nights"], [[13, "going"]], "Desi Bass every time. I know all the words."],
+  ["rhea", "Rhea", 25, "she/her", "Jakhan", 3, ["Hip-hop", "Bollywood nights"], [[13, "going"]], "Desi Bass every time. I know all the words.", true],
   ["kunal", "Kunal", 28, "he/him", "Vasant Vihar", 3, ["Deep house", "Jazz"], [[12, "interested"]], "Architect. Prefers small rooms with a good sound system."],
   ["neha", "Neha", 23, "she/her", "Dalanwala", 3, ["Pop", "Hip-hop"], [[13, "interested"]], "Thinking about Desi Bass if I can find a crew."],
   // City, last: in Dehradun with no plans yet.

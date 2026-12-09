@@ -1,11 +1,20 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ArrowLeft, ChevronRight, HeartOff, MessageCircle, Search, Send } from "lucide-react";
+import { ArrowLeft, ArrowUp, ChevronRight, HeartOff, MessageCircle, Search } from "lucide-react";
 import OverlayPortal from "./OverlayPortal";
 import { thumbOf } from "@/lib/thumb";
+import { threadItems } from "@/lib/chatThread.mjs";
+
+// A bubble inside a run keeps its outer corners round and flattens the ones that touch its neighbours.
+const joined = (mine, index, count) => [
+  index > 0 && (mine ? "rounded-tr-md" : "rounded-tl-md"),
+  index < count - 1 && (mine ? "rounded-br-md" : "rounded-bl-md"),
+].filter(Boolean).join(" ");
+
+const openers = () => ["What time are you heading there?", "Who are you most excited to see?", "Meet before the doors open?"];
 
 export default function ChatPanel({ chats, activeChatId, threadRequest, onSelectChat, onSendMessage, onUnvibe, isOpen, loading, error, onRetry }) {
   const [mobileThreadOpen, setMobileThreadOpen] = useState(false);
@@ -28,6 +37,20 @@ export default function ChatPanel({ chats, activeChatId, threadRequest, onSelect
   }, [threadRequest]);
 
   const [sending, setSending] = useState(false);
+  const scroller = useRef(null);
+  const composer = useRef(null);
+  const messageCount = activeChat?.messages.length || 0;
+  const items = useMemo(() => threadItems(activeChat?.messages || []), [activeChat?.messages]);
+
+  // Always land on the newest message: at once when changing chat, smoothly for new ones.
+  const shownChat = useRef(null);
+  useEffect(() => {
+    const box = scroller.current;
+    if (!box) return;
+    const switched = shownChat.current !== activeChat?.id;
+    shownChat.current = activeChat?.id;
+    box.scrollTo({ top: box.scrollHeight, behavior: switched || reducedMotion ? "auto" : "smooth" });
+  }, [activeChat?.id, messageCount, mobileThreadOpen, isOpen, reducedMotion]);
   // Unvibe asks first: it deletes the conversation. `confirming` holds the chat's id.
   const [confirming, setConfirming] = useState(null);
   const [removing, setRemoving] = useState(false);
@@ -135,10 +158,10 @@ export default function ChatPanel({ chats, activeChatId, threadRequest, onSelect
           <header className="h-[72px] shrink-0 border-b border-line">
             <div className="mx-auto flex h-full w-full max-w-[760px] items-center gap-3 px-5 md:px-8">
               {mobile && <button type="button" onClick={() => setMobileThreadOpen(false)} aria-label="Back to conversations" className="flex h-9 w-9 items-center justify-center rounded-full text-muted hover:bg-line hover:text-ink md:hidden"><ArrowLeft size={17} /></button>}
-              <span className="relative h-11 w-[33px] shrink-0 overflow-hidden rounded-lg"><Image src={thumbOf(activeChat.image)} alt="" fill sizes="40px" unoptimized={activeChat.image.startsWith("/api/profile/media/")} className="object-cover" /></span>
+              <span className="relative h-11 w-[33px] shrink-0 overflow-hidden rounded-lg ring-1 ring-silver/30"><Image src={thumbOf(activeChat.image)} alt="" fill sizes="40px" unoptimized={activeChat.image.startsWith("/api/profile/media/")} className="object-cover" /></span>
               <div className="min-w-0">
-                <p className="truncate text-sm font-semibold text-ink">{activeChat.name}</p>
-                <p className="mt-1 truncate text-xs text-silver">Matched for {activeChat.event}</p>
+                <p className="truncate text-[15px] font-semibold tracking-[-0.02em] text-ink">{activeChat.name}</p>
+                <p className="mt-0.5 truncate text-xs text-silver">Matched for {activeChat.event}</p>
               </div>
               <button type="button" onClick={() => { setRemoveError(""); setConfirming(activeChat.id); }} aria-label={`Unvibe with ${activeChat.name}`} className="ml-auto flex h-9 shrink-0 items-center gap-2 rounded-full px-3 text-xs font-semibold text-muted transition hover:bg-red-400/[0.08] hover:text-red-200 active:scale-[0.98]">
                 <HeartOff size={15} /> <span className="hidden sm:inline">Unvibe</span>
@@ -159,23 +182,49 @@ export default function ChatPanel({ chats, activeChatId, threadRequest, onSelect
             </div>
           )}
 
-          {/* Messages and the composer share one readable column on wide screens. */}
-          <div className="mx-auto flex min-h-0 w-full max-w-[760px] flex-1 flex-col justify-end gap-2 overflow-y-auto px-5 py-6 md:px-8">
-            {activeChat.messages.length ? activeChat.messages.map((message) => (
-              <p key={message.id} className={`max-w-[78%] rounded-2xl px-4 py-2.5 text-sm leading-6 ${message.from === "me" ? "ml-auto rounded-br-md bg-silver text-bg" : "mr-auto rounded-bl-md bg-surface text-ink"}`}>{message.text}</p>
-            )) : (
-              <div className="my-auto text-center">
-                <span className="relative mx-auto block h-20 w-[60px] overflow-hidden rounded-xl border border-line"><Image src={thumbOf(activeChat.image)} alt="" fill sizes="80px" unoptimized={activeChat.image.startsWith("/api/profile/media/")} className="object-cover" /></span>
-                <p className="mt-4 text-base font-semibold text-ink">You matched with {activeChat.name}</p>
-                <p className="mx-auto mt-2 max-w-[32ch] text-sm leading-6 text-muted">Start a conversation and make plans for {activeChat.event}.</p>
+          <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto">
+            {/* One readable column on wide screens. */}
+            <div className="mx-auto w-full max-w-[760px] px-5 pb-6 md:px-8">
+              <div className="flex flex-col items-center px-4 pb-6 pt-10 text-center">
+                <span className="relative block h-[116px] w-[87px] overflow-hidden rounded-2xl ring-1 ring-silver/30 shadow-[0_18px_44px_-14px_rgba(0,0,0,0.9)]">
+                  <Image src={thumbOf(activeChat.image)} alt="" fill sizes="96px" unoptimized={activeChat.image.startsWith("/api/profile/media/")} className="object-cover" />
+                </span>
+                <p className="mt-5 text-xl font-semibold tracking-[-0.035em] text-ink">You matched with {activeChat.name}</p>
+                <p className="mt-1.5 max-w-[34ch] text-sm leading-6 text-muted">
+                  {messageCount ? `Vibed for ${activeChat.event}` : `Start a conversation and make plans for ${activeChat.event}.`}
+                </p>
               </div>
-            )}
+
+              <div className="flex flex-col">
+                {items.map((item) => item.type === "day" ? (
+                  <p key={item.key} className="my-5 text-center text-xs text-muted">{item.label}</p>
+                ) : (
+                  <div key={item.key} className={`mt-3 flex flex-col first:mt-0 ${item.from === "me" ? "items-end" : "items-start"}`}>
+                    <div className={`flex max-w-[78%] flex-col gap-0.5 sm:max-w-[68%] ${item.from === "me" ? "items-end" : "items-start"}`}>
+                      {item.messages.map((message, index) => (
+                        <p key={message.id} className={`w-fit break-words whitespace-pre-wrap rounded-[20px] px-4 py-2.5 text-[15px] leading-[22px] ${joined(item.from === "me", index, item.messages.length)} ${item.from === "me" ? "bg-gradient-to-b from-[#d3dae6] to-[#b3bdcd] text-bg" : "border border-line bg-surface text-ink"}`}>{message.text}</p>
+                      ))}
+                    </div>
+                    <p className="mt-1.5 px-1 text-[11px] tabular-nums text-muted">{item.time}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
 
-          <form onSubmit={submit} className="mx-auto flex w-full max-w-[760px] shrink-0 gap-2 px-5 pb-5 pt-2 md:px-8 md:pb-6">
-            <input aria-label={`Message ${activeChat.name}`} value={draft} onChange={(event) => setDraft(event.target.value)} placeholder="Write a message" className="min-w-0 flex-1 rounded-full border border-line bg-transparent px-4 py-3 text-sm text-ink outline-none placeholder:text-muted focus:border-silver" />
-            <button type="submit" disabled={!draft.trim() || sending} aria-label="Send message" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-line bg-surface text-ink transition hover:border-silver active:scale-95 disabled:cursor-not-allowed disabled:opacity-30"><Send size={16} /></button>
-          </form>
+          <div className="mx-auto w-full max-w-[760px] shrink-0 px-5 pb-5 pt-2 md:px-8 md:pb-6">
+            {!draft && !activeChat.messages.some((message) => message.from === "me") && (
+              <div className="mb-3 flex gap-2 overflow-x-auto pb-0.5 [scrollbar-width:none] md:flex-wrap md:overflow-visible" aria-label="Ways to start">
+                {openers().map((line) => (
+                  <button key={line} type="button" onClick={() => { setDraft(line); composer.current?.focus(); }} className="shrink-0 rounded-full border border-line px-3.5 py-2 text-[13px] text-muted transition hover:border-silver hover:text-ink active:scale-[0.98]">{line}</button>
+                ))}
+              </div>
+            )}
+            <form onSubmit={submit} className="flex items-center gap-2 rounded-full border border-line bg-surface p-1.5 pl-5 transition focus-within:border-silver/70 focus-within:shadow-[0_0_0_4px_rgba(184,196,214,0.08)]">
+              <input ref={composer} aria-label={`Message ${activeChat.name}`} value={draft} onChange={(event) => setDraft(event.target.value)} placeholder={`Message ${activeChat.name}`} autoComplete="off" className="min-w-0 flex-1 bg-transparent py-2 text-base text-ink outline-none placeholder:text-muted md:text-[15px]" />
+              <button type="submit" disabled={!draft.trim() || sending} aria-label="Send message" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-silver text-bg transition hover:bg-white active:scale-95 disabled:cursor-not-allowed disabled:bg-line disabled:text-muted disabled:hover:bg-line"><ArrowUp size={18} strokeWidth={2.25} /></button>
+            </form>
+          </div>
         </>
       ) : (
         <div className="flex flex-1 flex-col items-center justify-center px-8 text-center">
