@@ -541,6 +541,11 @@ button.cl-walltile:hover img { transform: scale(1.03); }
 .dx-nightwhen { flex: none; font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-silver); }
 /* Door-verified line and its info panel (components/clubbers/NightsOut.js),
    used in the Discover side panel, the card's About tile and the full profile. */
+/* Chats: a page beside the rail and under the header, not a card. */
+.cl-chatpage { position: fixed; top: 80px; right: 0; bottom: 72px; left: 0; z-index: 45; background: var(--color-bg); color: var(--color-ink); }
+@media (min-width: 768px) { .cl-chatpage { bottom: 0; left: 72px; } }
+@media (min-width: 1440px) { .cl-chatpage { left: 88px; } }
+
 .no-wrap { width: 100%; }
 .no-line { display: flex; align-items: flex-start; gap: 8px; font-size: 14px; line-height: 20px; color: var(--color-ink); }
 .no-line > svg { flex: none; margin-top: 2px; color: var(--color-silver); }
