@@ -3,11 +3,11 @@
 import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ArrowLeft, ChevronRight, MessageCircle, Search, Send } from "lucide-react";
+import { ArrowLeft, ChevronRight, HeartOff, MessageCircle, Search, Send } from "lucide-react";
 import OverlayPortal from "./OverlayPortal";
 import { thumbOf } from "@/lib/thumb";
 
-export default function ChatPanel({ chats, activeChatId, threadRequest, onSelectChat, onSendMessage, isOpen, loading, error, onRetry }) {
+export default function ChatPanel({ chats, activeChatId, threadRequest, onSelectChat, onSendMessage, onUnvibe, isOpen, loading, error, onRetry }) {
   const [mobileThreadOpen, setMobileThreadOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [draft, setDraft] = useState("");
@@ -28,6 +28,22 @@ export default function ChatPanel({ chats, activeChatId, threadRequest, onSelect
   }, [threadRequest]);
 
   const [sending, setSending] = useState(false);
+  // Unvibe asks first: it deletes the conversation. `confirming` holds the chat's id.
+  const [confirming, setConfirming] = useState(null);
+  const [removing, setRemoving] = useState(false);
+  const [removeError, setRemoveError] = useState("");
+
+  const unvibe = async () => {
+    if (!activeChat || removing) return;
+    setRemoving(true);
+    setRemoveError("");
+    const removed = await onUnvibe(activeChat.profileId);
+    setRemoving(false);
+    if (removed) {
+      setConfirming(null);
+      setMobileThreadOpen(false);
+    } else setRemoveError(`Could not unvibe with ${activeChat.name}. Please try again.`);
+  };
 
   const submit = async (event) => {
     event.preventDefault();
@@ -124,8 +140,24 @@ export default function ChatPanel({ chats, activeChatId, threadRequest, onSelect
                 <p className="truncate text-sm font-semibold text-ink">{activeChat.name}</p>
                 <p className="mt-1 truncate text-xs text-silver">Matched for {activeChat.event}</p>
               </div>
+              <button type="button" onClick={() => { setRemoveError(""); setConfirming(activeChat.id); }} aria-label={`Unvibe with ${activeChat.name}`} className="ml-auto flex h-9 shrink-0 items-center gap-2 rounded-full px-3 text-xs font-semibold text-muted transition hover:bg-red-400/[0.08] hover:text-red-200 active:scale-[0.98]">
+                <HeartOff size={15} /> <span className="hidden sm:inline">Unvibe</span>
+              </button>
             </div>
           </header>
+          {confirming === activeChat.id && (
+            <div role="alertdialog" aria-label={`Unvibe with ${activeChat.name}`} className="shrink-0 border-b border-line bg-red-400/[0.06]">
+              <div className="mx-auto flex w-full max-w-[760px] flex-wrap items-center gap-x-4 gap-y-3 px-5 py-3 md:px-8">
+                <p className="min-w-0 flex-1 basis-60 text-[13px] leading-5 text-ink">
+                  {removeError || `Remove your vibe with ${activeChat.name}? This also deletes your chat history.`}
+                </p>
+                <div className="flex gap-2">
+                  <button type="button" onClick={() => setConfirming(null)} disabled={removing} className="min-h-10 rounded-full border border-line px-4 text-xs font-semibold text-ink transition hover:border-silver active:scale-[0.98] disabled:opacity-50">Cancel</button>
+                  <button type="button" onClick={unvibe} disabled={removing} className="min-h-10 rounded-full bg-red-200 px-4 text-xs font-semibold text-red-950 transition hover:bg-red-100 active:scale-[0.98] disabled:cursor-wait disabled:opacity-60">{removing ? "Removing" : "Unvibe"}</button>
+                </div>
+              </div>
+            </div>
+          )}
 
           {/* Messages and the composer share one readable column on wide screens. */}
           <div className="mx-auto flex min-h-0 w-full max-w-[760px] flex-1 flex-col justify-end gap-2 overflow-y-auto px-5 py-6 md:px-8">
@@ -166,7 +198,7 @@ export default function ChatPanel({ chats, activeChatId, threadRequest, onSelect
     <OverlayPortal>
       <AnimatePresence>
         {isOpen && (
-          <motion.div initial={reducedMotion ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="cl-chatpage">
+          <motion.div initial={reducedMotion ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="cl-page">
             {panel(true)}
           </motion.div>
         )}

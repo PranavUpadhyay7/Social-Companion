@@ -74,43 +74,38 @@ export default function ClubbersExperience({ initialLayout = "stage", initialEve
     return undefined;
   }, [loadChats]);
 
-  usePolling(checkForUpdates, 4000, activeView === "chats" || (activeView === "discover" && shown === "command"));
+  usePolling(checkForUpdates, 4000, activeView === "chats" || activeView === "vibes" || (activeView === "discover" && shown === "command"));
 
-  // The view, party and open chat stay in the address, so a refresh keeps them.
-  // Going into or out of Chats adds a history step, so Back returns from it.
-  const inChats = activeView === "chats";
-  const wasInChats = useRef(inChats);
+  // The view, party, page (Chats or Vibes) and open chat stay in the address, so a
+  // refresh keeps them. Moving between pages adds a history step, so Back returns.
+  const page = activeView === "chats" || activeView === "vibes" ? activeView : null;
+  const lastPage = useRef(page);
   useEffect(() => {
     const params = new URLSearchParams();
     if (layout !== "stage") {
       params.set("view", layout);
       if (eventId) params.set("event", String(eventId));
     }
-    if (inChats) {
-      params.set("tab", "chats");
-      if (activeChatId) params.set("chat", activeChatId);
-    }
+    if (page) params.set("tab", page);
+    if (page === "chats" && activeChatId) params.set("chat", activeChatId);
     const query = params.toString();
     const url = query ? `/clubbers?${query}` : "/clubbers";
-    const moved = wasInChats.current !== inChats;
-    wasInChats.current = inChats;
+    const moved = lastPage.current !== page;
+    lastPage.current = page;
     if (url === `${window.location.pathname}${window.location.search}`) return;
     if (moved) window.history.pushState(window.history.state, "", url);
     else window.history.replaceState(window.history.state, "", url);
-  }, [layout, eventId, inChats, activeChatId]);
+  }, [layout, eventId, page, activeChatId]);
 
-  // Back and Forward move in and out of Chats.
+  // Back and Forward move between Discover, Chats and Vibes.
   useEffect(() => {
     const onPop = () => {
       const params = new URLSearchParams(window.location.search);
-      const chats = params.get("tab") === "chats";
-      wasInChats.current = chats;
-      if (chats) {
-        if (params.get("chat")) setActiveChatId(params.get("chat"));
-        setActiveView("chats");
-      } else {
-        setActiveView((current) => (current === "chats" ? "discover" : current));
-      }
+      const tab = params.get("tab");
+      const next = tab === "chats" || tab === "vibes" ? tab : null;
+      lastPage.current = next;
+      if (next === "chats" && params.get("chat")) setActiveChatId(params.get("chat"));
+      setActiveView((current) => next || (current === "chats" || current === "vibes" ? "discover" : current));
     };
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
@@ -221,11 +216,12 @@ export default function ClubbersExperience({ initialLayout = "stage", initialEve
         onSelectChat={setActiveChatId}
         onSendMessage={sendMessage}
         isOpen={activeView === "chats"}
+        onUnvibe={removeVibe}
         loading={chatState.loading}
         error={chatState.error}
         onRetry={loadChats}
       />
-      <MatchesPanel open={activeView === "vibes"} onClose={showDiscover} chats={chats} onOpenChat={openThread} onUnvibe={removeVibe} />
+      <MatchesPanel open={activeView === "vibes"} chats={chats} onOpenChat={openThread} onUnvibe={removeVibe} />
       <ProfilePanel open={activeView === "profile"} onClose={showDiscover} />
     </div>
   );
