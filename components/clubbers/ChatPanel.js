@@ -13,6 +13,8 @@ export default function ChatPanel({ chats, activeChatId, threadRequest, onSelect
   const [draft, setDraft] = useState("");
   const reducedMotion = useReducedMotion();
   const activeChat = chats.find((chat) => chat.id === activeChatId) || chats[0];
+  // Matches you have not written to yet. Once you send a message they move out of this row.
+  const fresh = useMemo(() => chats.filter((chat) => !chat.messages.some((message) => message.from === "me")), [chats]);
   const filteredChats = useMemo(() => {
     const value = query.trim().toLowerCase();
     return value
@@ -55,22 +57,24 @@ export default function ChatPanel({ chats, activeChatId, threadRequest, onSelect
         <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search people or events" className="min-w-0 flex-1 bg-transparent text-sm text-ink outline-none placeholder:text-muted" />
       </label>
 
-      <div className="px-5 pb-2 pt-5 md:px-6">
-        <div className="mb-3 flex items-center justify-between">
-          <p className="text-xs font-semibold text-ink">Vibed with</p>
-          <p className="text-xs text-muted">{chats.length}</p>
+      {fresh.length > 0 && (
+        <div className="px-5 pb-2 pt-5 md:px-6">
+          <div className="mb-3 flex items-center justify-between">
+            <p className="text-xs font-semibold text-ink">New matches</p>
+            <p className="text-xs text-muted">{fresh.length}</p>
+          </div>
+          <div className="flex gap-3 overflow-x-auto pb-2 [scrollbar-width:none]">
+            {fresh.map((chat) => (
+              <button key={`match-${chat.id}`} type="button" onClick={() => selectChat(chat.id, mobile)} className="w-[54px] shrink-0 text-center text-muted transition hover:text-ink active:scale-[0.98]">
+                <span className="relative mx-auto block aspect-[3/4] w-[54px] overflow-hidden rounded-[10px] border border-line">
+                  <Image src={thumbOf(chat.image)} alt="" fill sizes="54px" unoptimized={chat.image.startsWith("/api/profile/media/")} className="object-cover" />
+                </span>
+                <span className="mt-2 block truncate text-xs">{chat.name}</span>
+              </button>
+            ))}
+          </div>
         </div>
-        <div className="flex gap-3 overflow-x-auto pb-2 [scrollbar-width:none]">
-          {chats.map((chat) => (
-            <button key={`match-${chat.id}`} type="button" onClick={() => selectChat(chat.id, mobile)} className="w-[54px] shrink-0 text-center text-muted transition hover:text-ink active:scale-[0.98]">
-              <span className="relative mx-auto block aspect-[3/4] w-[54px] overflow-hidden rounded-[10px] border border-line">
-                <Image src={thumbOf(chat.image)} alt="" fill sizes="54px" unoptimized={chat.image.startsWith("/api/profile/media/")} className="object-cover" />
-              </span>
-              <span className="mt-2 block truncate text-xs">{chat.name}</span>
-            </button>
-          ))}
-        </div>
-      </div>
+      )}
 
       <div className="flex items-center justify-between px-5 pb-2 pt-3 md:px-6">
         <p className="text-xs font-semibold text-ink">Conversations</p>
