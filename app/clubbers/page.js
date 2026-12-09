@@ -13,6 +13,9 @@ export default async function ClubbersPage({ searchParams }) {
   const params = await searchParams;
   const layout = LAYOUTS.includes(params?.view) ? params.view : "stage";
   const eventId = Number(params?.event) || null;
+  // Chats has its own address: /clubbers?tab=chats, and &chat=<id> for one conversation.
+  const chats = params?.tab === "chats";
+  const chatId = chats && typeof params?.chat === "string" ? params.chat : null;
 
-  return <ClubbersExperience initialLayout={layout} initialEventId={eventId} />;
+  return <ClubbersExperience initialLayout={layout} initialEventId={eventId} initialView={chats ? "chats" : "discover"} initialChatId={chatId} />;
 }

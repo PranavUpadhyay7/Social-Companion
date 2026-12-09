@@ -14,7 +14,7 @@ import { useMediaQuery } from "@/lib/useMediaQuery";
 import { applyChatUpdates, mergeMessages, sameConversations } from "@/lib/chatMessages.mjs";
 import { usePolling } from "@/lib/usePolling";
 
-export default function ClubbersExperience({ initialLayout = "stage", initialEventId = null }) {
+export default function ClubbersExperience({ initialLayout = "stage", initialEventId = null, initialView = "discover", initialChatId = null }) {
   const [layout, setLayout] = useState(initialLayout);
   const [eventId, setEventId] = useState(initialEventId);
   // The command centre and lineup have three columns, so they need a laptop.
@@ -24,9 +24,10 @@ export default function ClubbersExperience({ initialLayout = "stage", initialEve
   // Saves from every view queue here.
   const saving = useRef(Promise.resolve());
   const [chats, setChats] = useState([]);
-  const [activeChatId, setActiveChatId] = useState(null);
-  const [activeView, setActiveView] = useState("discover");
-  const [threadRequest, setThreadRequest] = useState(0);
+  const [activeChatId, setActiveChatId] = useState(initialChatId);
+  const [activeView, setActiveView] = useState(initialView);
+  // A link to one conversation opens it straight away on phones.
+  const [threadRequest, setThreadRequest] = useState(initialChatId ? 1 : 0);
   const [chatState, setChatState] = useState({ loading: true, error: "" });
 
   const cursorRef = useRef(null);
@@ -75,16 +76,45 @@ export default function ClubbersExperience({ initialLayout = "stage", initialEve
 
   usePolling(checkForUpdates, 4000, activeView === "chats" || (activeView === "discover" && shown === "command"));
 
-  // The view and party stay in the address, so a refresh keeps them.
+  // The view, party and open chat stay in the address, so a refresh keeps them.
+  // Going into or out of Chats adds a history step, so Back returns from it.
+  const inChats = activeView === "chats";
+  const wasInChats = useRef(inChats);
   useEffect(() => {
     const params = new URLSearchParams();
     if (layout !== "stage") {
       params.set("view", layout);
       if (eventId) params.set("event", String(eventId));
     }
+    if (inChats) {
+      params.set("tab", "chats");
+      if (activeChatId) params.set("chat", activeChatId);
+    }
     const query = params.toString();
-    window.history.replaceState(window.history.state, "", query ? `/clubbers?${query}` : "/clubbers");
-  }, [layout, eventId]);
+    const url = query ? `/clubbers?${query}` : "/clubbers";
+    const moved = wasInChats.current !== inChats;
+    wasInChats.current = inChats;
+    if (url === `${window.location.pathname}${window.location.search}`) return;
+    if (moved) window.history.pushState(window.history.state, "", url);
+    else window.history.replaceState(window.history.state, "", url);
+  }, [layout, eventId, inChats, activeChatId]);
+
+  // Back and Forward move in and out of Chats.
+  useEffect(() => {
+    const onPop = () => {
+      const params = new URLSearchParams(window.location.search);
+      const chats = params.get("tab") === "chats";
+      wasInChats.current = chats;
+      if (chats) {
+        if (params.get("chat")) setActiveChatId(params.get("chat"));
+        setActiveView("chats");
+      } else {
+        setActiveView((current) => (current === "chats" ? "discover" : current));
+      }
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
 
   const changeLayout = useCallback((next) => {
     setLayout(next);
@@ -191,7 +221,6 @@ export default function ClubbersExperience({ initialLayout = "stage", initialEve
         onSelectChat={setActiveChatId}
         onSendMessage={sendMessage}
         isOpen={activeView === "chats"}
-        onClose={showDiscover}
         loading={chatState.loading}
         error={chatState.error}
         onRetry={loadChats}

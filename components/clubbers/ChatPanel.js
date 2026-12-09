@@ -3,11 +3,11 @@
 import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ArrowLeft, ChevronRight, MessageCircle, Search, Send, X } from "lucide-react";
+import { ArrowLeft, ChevronRight, MessageCircle, Search, Send } from "lucide-react";
 import OverlayPortal from "./OverlayPortal";
 import { thumbOf } from "@/lib/thumb";
 
-export default function ChatPanel({ chats, activeChatId, threadRequest, onSelectChat, onSendMessage, isOpen, onClose, loading, error, onRetry }) {
+export default function ChatPanel({ chats, activeChatId, threadRequest, onSelectChat, onSendMessage, isOpen, loading, error, onRetry }) {
   const [mobileThreadOpen, setMobileThreadOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [draft, setDraft] = useState("");
@@ -24,15 +24,6 @@ export default function ChatPanel({ chats, activeChatId, threadRequest, onSelect
   useEffect(() => {
     if (threadRequest) setMobileThreadOpen(true);
   }, [threadRequest]);
-
-  useEffect(() => {
-    if (!isOpen) return undefined;
-    const closeOnEscape = (event) => {
-      if (event.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", closeOnEscape);
-    return () => window.removeEventListener("keydown", closeOnEscape);
-  }, [isOpen, onClose]);
 
   const [sending, setSending] = useState(false);
 
@@ -52,16 +43,9 @@ export default function ChatPanel({ chats, activeChatId, threadRequest, onSelect
 
   const renderInbox = (mobile = false) => (
     <div className={`${mobile && mobileThreadOpen ? "hidden" : "flex"} min-h-0 flex-col border-line md:flex md:border-r`}>
-      <div className="flex items-center justify-between px-5 pb-3 pt-5">
-        <div>
-          <h2 className="text-lg font-semibold tracking-[-0.035em] text-ink">Messages</h2>
-          <p className="mt-1 text-xs text-muted">Chats open after you vibe</p>
-        </div>
-        {mobile && (
-          <button type="button" onClick={onClose} aria-label="Close messages" className="flex h-9 w-9 items-center justify-center rounded-full text-muted hover:bg-line hover:text-ink md:hidden">
-            <X size={17} />
-          </button>
-        )}
+      <div className="px-5 pb-3 pt-5">
+        <h2 className="text-lg font-semibold tracking-[-0.035em] text-ink">Messages</h2>
+        <p className="mt-1 text-xs text-muted">Chats open after you vibe</p>
       </div>
 
       <label className="mx-4 flex items-center gap-2 rounded-xl bg-surface px-3.5 py-2.5 text-muted focus-within:ring-1 focus-within:ring-silver">
@@ -133,7 +117,6 @@ export default function ChatPanel({ chats, activeChatId, threadRequest, onSelect
               <p className="truncate text-sm font-semibold text-ink">{activeChat.name}</p>
               <p className="mt-1 truncate text-xs text-silver">Matched for {activeChat.event}</p>
             </div>
-            {mobile && <button type="button" onClick={onClose} aria-label="Close messages" className="ml-auto flex h-9 w-9 items-center justify-center rounded-full text-muted hover:bg-line hover:text-ink md:hidden"><X size={17} /></button>}
           </header>
 
           <div className="flex min-h-[320px] flex-1 flex-col justify-end gap-2 overflow-y-auto px-5 py-5">
@@ -164,7 +147,7 @@ export default function ChatPanel({ chats, activeChatId, threadRequest, onSelect
   );
 
   const panel = (mobile = false) => (
-    <section aria-label="Matched clubber chats" className="grid h-full min-h-0 overflow-hidden rounded-[22px] border border-line bg-surface md:grid-cols-[250px_minmax(0,1fr)]">
+    <section aria-label="Matched clubber chats" className="grid h-full min-h-0 grid-cols-1 overflow-hidden rounded-[22px] border border-line bg-surface md:grid-cols-[250px_minmax(0,1fr)]">
       {renderInbox(mobile)}
       {renderThread(mobile)}
     </section>
@@ -176,7 +159,6 @@ export default function ChatPanel({ chats, activeChatId, threadRequest, onSelect
         {isOpen && (
           <motion.div initial={reducedMotion ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-x-0 bottom-[72px] top-20 z-[45] bg-bg p-3 text-ink md:bottom-0 md:left-[72px] md:p-6 min-[1440px]:left-[88px]">
             <div className="relative mx-auto h-full max-w-[1160px]">
-              <button type="button" onClick={onClose} aria-label="Return to discover" className="absolute right-3 top-3 z-20 hidden h-9 w-9 items-center justify-center rounded-full border border-line bg-surface text-muted transition hover:text-ink md:flex"><X size={16} /></button>
               {panel(true)}
             </div>
           </motion.div>
