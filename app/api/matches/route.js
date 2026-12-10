@@ -24,7 +24,7 @@ export async function POST(request) {
   if (originError) return originError;
   const sizeError = rejectBodyOverLimit(request);
   if (sizeError) return sizeError;
-  const limited = await enforceRateLimit(request, 30);
+  const limited = await enforceRateLimit(request, 120);
   if (limited) return limited;
 
   const user = await getSessionUser();
