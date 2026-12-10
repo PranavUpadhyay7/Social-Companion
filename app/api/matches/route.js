@@ -1,3 +1,4 @@
+import { keepsTheirVibe } from "@/lib/demoPeople.mjs";
 import { NextResponse } from "next/server";
 import { connectMongo } from "@/lib/mongodb";
 import { seedTrialData, serializeConversations } from "@/lib/chat";
@@ -151,9 +152,11 @@ export async function DELETE(request) {
       await Conversation.deleteMany({ _id: { $in: conversationIds } });
     }
     await Match.deleteMany(pair);
-    // Their vibe goes. Mine becomes a pass that counts everywhere, so they come
+    // Their vibe goes (demo people keep theirs). Mine becomes a pass that counts everywhere, so they come
     // back as a second look after the cooldown, not straight away.
-    await Swipe.deleteOne({ fromProfileId: profileId, toProfileId: user.id });
+    if (!keepsTheirVibe(profileId, process.env.ENABLE_DEMO_DATA === "true")) {
+      await Swipe.deleteOne({ fromProfileId: profileId, toProfileId: user.id });
+    }
     await Swipe.findOneAndUpdate(
       { fromProfileId: user.id, toProfileId: profileId },
       { $set: { decision: "pass" }, $push: { passes: { $each: [passEntry({ event: null, tab: "" })], $slice: -PASSES_KEPT } } },
