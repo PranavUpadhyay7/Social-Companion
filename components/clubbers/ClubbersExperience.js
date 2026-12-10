@@ -24,6 +24,8 @@ export default function ClubbersExperience({ initialLayout = "stage", initialEve
   // Saves from every view queue here.
   const saving = useRef(Promise.resolve());
   const [chats, setChats] = useState([]);
+  // My parties, for sharing one or setting a meeting point in a chat.
+  const [nights, setNights] = useState([]);
   const [activeChatId, setActiveChatId] = useState(initialChatId);
   const [activeView, setActiveView] = useState(initialView);
   // A link to one conversation opens it straight away on phones.
@@ -43,6 +45,7 @@ export default function ClubbersExperience({ initialLayout = "stage", initialEve
 
       cursorRef.current = payload.cursor || null;
       setChats(payload.conversations || []);
+      setNights(payload.nights || []);
       setActiveChatId((current) =>
         payload.conversations?.some((chat) => chat.id === current)
           ? current
@@ -144,6 +147,12 @@ export default function ClubbersExperience({ initialLayout = "stage", initialEve
 
   const showDiscover = useCallback(() => setActiveView("discover"), []);
 
+  // A party card in a chat opens that party in Discover.
+  const openParty = useCallback((partyId) => {
+    setActiveView("discover");
+    window.dispatchEvent(new CustomEvent("scenemates:open-party", { detail: partyId }));
+  }, []);
+
   const removeVibe = useCallback(async (profileId) => {
     try {
       const response = await fetch("/api/matches", {
@@ -170,15 +179,16 @@ export default function ClubbersExperience({ initialLayout = "stage", initialEve
     }
   }, []);
 
-  const sendMessage = async (chatId, text) => {
-    const cleanText = text.trim();
-    if (!cleanText) return false;
+  // `content` is the text, or a party, meeting point or sticker: { kind, ... }.
+  const sendMessage = async (chatId, content) => {
+    const body = typeof content === "string" ? { text: content.trim() } : content;
+    if (typeof content === "string" && !body.text) return false;
 
     try {
       const response = await fetch(`/api/conversations/${chatId}/messages`, {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ text: cleanText }),
+        body: JSON.stringify(body),
       });
       const payload = await response.json();
       if (!response.ok) throw new Error(payload.error || "Message could not be sent.");
@@ -217,6 +227,8 @@ export default function ClubbersExperience({ initialLayout = "stage", initialEve
         onSendMessage={sendMessage}
         isOpen={activeView === "chats"}
         onUnvibe={removeVibe}
+        nights={nights}
+        onOpenParty={openParty}
         loading={chatState.loading}
         error={chatState.error}
         onRetry={loadChats}

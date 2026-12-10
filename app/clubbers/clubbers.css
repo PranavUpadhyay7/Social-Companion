@@ -6,6 +6,10 @@
   font-family: var(--font-club), ui-sans-serif, system-ui, sans-serif;
 }
 
+/* Clubbers is an app screen: only its own panels scroll. If the page itself
+   moved, Discover would slide up under the see-through site header. Short
+   screens keep page scrolling, since the shell has a 560px minimum height. */
+@media (min-height: 640px) { html:has(.cl-shell) { overflow: hidden; overscroll-behavior: none; } }
 .cl-shell { display: flex; flex-direction: column; height: calc(100dvh - 80px); min-height: 560px; overflow: hidden; background: var(--color-bg); color: var(--color-ink); }
 .cl-main { position: relative; display: flex; flex: 1; min-width: 0; min-height: 0; flex-direction: column; outline: none; }
 .cl-shell :is(button, a, [tabindex="0"]):focus-visible,

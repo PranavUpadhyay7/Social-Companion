@@ -42,10 +42,17 @@ export function useLineup({ active, saving, initialEventId, onEvent, onSwipeSave
 
   useEffect(() => {
     load();
+    // A party card in a chat: show that party.
+    const openParty = (event) => {
+      eventRef.current = event.detail;
+      load();
+    };
     window.addEventListener("scenemates:matches-updated", load);
+    window.addEventListener("scenemates:open-party", openParty);
     return () => {
       request.current += 1;
       window.removeEventListener("scenemates:matches-updated", load);
+      window.removeEventListener("scenemates:open-party", openParty);
     };
   }, [load]);
 

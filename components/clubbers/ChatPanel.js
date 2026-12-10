@@ -3,7 +3,8 @@
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ArrowLeft, ArrowUp, HeartOff, MessageCircle, Search } from "lucide-react";
+import { ArrowLeft, ArrowUp, HeartOff, MessageCircle, Plus, Search } from "lucide-react";
+import { AttachmentTray, MessageCard } from "./ChatAttachments";
 import OverlayPortal from "./OverlayPortal";
 import { thumbOf } from "@/lib/thumb";
 import { dayLabel, listTime, threadItems } from "@/lib/chatThread.mjs";
@@ -55,7 +56,7 @@ function NightCard({ chat }) {
 
 const openers = () => ["What time are you heading there?", "Who are you most excited to see?", "Meet before the doors open?"];
 
-export default function ChatPanel({ chats, activeChatId, threadRequest, onSelectChat, onSendMessage, onUnvibe, isOpen, loading, error, onRetry }) {
+export default function ChatPanel({ chats, activeChatId, threadRequest, onSelectChat, onSendMessage, onUnvibe, nights = [], onOpenParty, isOpen, loading, error, onRetry }) {
   const [mobileThreadOpen, setMobileThreadOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [draft, setDraft] = useState("");
@@ -82,7 +83,10 @@ export default function ChatPanel({ chats, activeChatId, threadRequest, onSelect
   const messageCount = activeChat?.messages.length || 0;
   const items = useMemo(() => threadItems(activeChat?.messages || []), [activeChat?.messages]);
 
-  // Always land on the newest message: at once when changing chat, smoothly for new ones.
+  // The "+" tray: null, "menu", or one of "party", "meet", "sticker".
+  const [tray, setTray] = useState(null);
+  // Always land on the newest message: at once when changing chat, smoothly for new ones,
+  // and again when the tray opens or closes and the space for messages changes.
   const shownChat = useRef(null);
   useEffect(() => {
     const box = scroller.current;
@@ -90,7 +94,7 @@ export default function ChatPanel({ chats, activeChatId, threadRequest, onSelect
     const switched = shownChat.current !== activeChat?.id;
     shownChat.current = activeChat?.id;
     box.scrollTo({ top: box.scrollHeight, behavior: switched || reducedMotion ? "auto" : "smooth" });
-  }, [activeChat?.id, messageCount, mobileThreadOpen, isOpen, reducedMotion]);
+  }, [activeChat?.id, messageCount, mobileThreadOpen, isOpen, reducedMotion, tray]);
   // Unvibe asks first: it deletes the conversation. `confirming` holds the chat's id.
   const [confirming, setConfirming] = useState(null);
   const [removing, setRemoving] = useState(false);
@@ -106,6 +110,22 @@ export default function ChatPanel({ chats, activeChatId, threadRequest, onSelect
       setConfirming(null);
       setMobileThreadOpen(false);
     } else setRemoveError(`Could not unvibe with ${activeChat.name}. Please try again.`);
+  };
+
+  useEffect(() => setTray(null), [activeChat?.id]);
+  useEffect(() => {
+    if (!tray) return undefined;
+    const onKey = (event) => event.key === "Escape" && setTray(null);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [tray]);
+
+  const sendAttachment = async (content) => {
+    if (!activeChat || sending) return;
+    setSending(true);
+    const sent = await onSendMessage(activeChat.id, content);
+    setSending(false);
+    if (sent) setTray(null);
   };
 
   const submit = async (event) => {
@@ -129,7 +149,7 @@ export default function ChatPanel({ chats, activeChatId, threadRequest, onSelect
         <h2 className="text-lg font-semibold tracking-[-0.035em] text-ink">Messages</h2>
       </div>
 
-      <div className="min-h-0 flex-1 overflow-y-auto pb-3">
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-3">
         <label className="mx-5 mt-4 flex items-center gap-2 rounded-xl bg-surface px-3.5 py-2.5 text-muted focus-within:ring-1 focus-within:ring-silver md:mx-6">
           <Search size={15} aria-hidden="true" />
           <span className="sr-only">Search chats</span>
@@ -235,7 +255,7 @@ export default function ChatPanel({ chats, activeChatId, threadRequest, onSelect
           )}
           <NightCard chat={activeChat} />
 
-          <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto">
+          <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
             {/* One readable column on wide screens. */}
             <div className="w-full px-5 pb-6 md:px-8">
               {messageCount ? (
@@ -258,7 +278,9 @@ export default function ChatPanel({ chats, activeChatId, threadRequest, onSelect
                 ) : (
                   <div key={item.key} className={`mt-3 flex flex-col first:mt-0 ${item.from === "me" ? "items-end" : "items-start"}`}>
                     <div className={`flex max-w-[78%] flex-col gap-0.5 sm:max-w-[68%] ${item.from === "me" ? "items-end" : "items-start"}`}>
-                      {item.messages.map((message, index) => (
+                      {item.messages.map((message, index) => message.kind && message.kind !== "text" ? (
+                        <div key={message.id} className="my-1"><MessageCard message={message} nights={nights} onOpenParty={onOpenParty} /></div>
+                      ) : (
                         <p key={message.id} className={`w-fit break-words whitespace-pre-wrap rounded-[20px] px-4 py-2.5 text-[15px] leading-[22px] ${joined(item.from === "me", index, item.messages.length)} ${item.from === "me" ? "bg-gradient-to-b from-[#d3dae6] to-[#b3bdcd] text-bg" : "border border-line bg-surface text-ink"}`}>{message.text}</p>
                       ))}
                     </div>
@@ -270,14 +292,18 @@ export default function ChatPanel({ chats, activeChatId, threadRequest, onSelect
           </div>
 
           <div className="w-full shrink-0 px-5 pb-5 pt-2 md:px-8 md:pb-6">
-            {!draft && !activeChat.messages.some((message) => message.from === "me") && (
+            {tray && <AttachmentTray view={tray} onView={setTray} nights={nights} onSend={sendAttachment} sending={sending} />}
+            {!tray && !draft && !activeChat.messages.some((message) => message.from === "me") && (
               <div className="mb-3 flex gap-2 overflow-x-auto pb-0.5 [scrollbar-width:none] md:flex-wrap md:overflow-visible" aria-label="Ways to start">
                 {openers().map((line) => (
                   <button key={line} type="button" onClick={() => { setDraft(line); composer.current?.focus(); }} className="shrink-0 rounded-full border border-line px-3.5 py-2 text-[13px] text-muted transition hover:border-silver hover:text-ink active:scale-[0.98]">{line}</button>
                 ))}
               </div>
             )}
-            <form onSubmit={submit} className="flex items-center gap-2 rounded-full border border-line bg-surface p-1.5 pl-5 transition focus-within:border-silver/70 focus-within:shadow-[0_0_0_4px_rgba(184,196,214,0.08)]">
+            <form onSubmit={submit} className="flex items-center gap-2 rounded-full border border-line bg-surface p-1.5 transition focus-within:border-silver/70 focus-within:shadow-[0_0_0_4px_rgba(184,196,214,0.08)]">
+              <button type="button" onClick={() => setTray((value) => (value ? null : "menu"))} aria-label={tray ? "Close" : "Share a party, meeting point or sticker"} aria-expanded={Boolean(tray)} className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition active:scale-95 ${tray ? "bg-line text-ink" : "text-muted hover:bg-line hover:text-ink"}`}>
+                <Plus size={19} strokeWidth={2} className={`transition-transform duration-200 ${tray ? "rotate-45" : ""}`} />
+              </button>
               <input ref={composer} aria-label={`Message ${activeChat.name}`} value={draft} onChange={(event) => setDraft(event.target.value)} placeholder={`Message ${activeChat.name}`} autoComplete="off" className="min-w-0 flex-1 bg-transparent py-2 text-base text-ink outline-none placeholder:text-muted md:text-[15px]" />
               <button type="submit" disabled={!draft.trim() || sending} aria-label="Send message" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-silver text-bg transition hover:bg-white active:scale-95 disabled:cursor-not-allowed disabled:bg-line disabled:text-muted disabled:hover:bg-line"><ArrowUp size={18} strokeWidth={2.25} /></button>
             </form>

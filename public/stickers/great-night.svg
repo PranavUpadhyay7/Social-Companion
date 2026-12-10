@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+<defs><filter id="s" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#000" flood-opacity="0.45"/></filter></defs>
+<g filter="url(#s)" transform="rotate(-5 100 100)"><polygon points="100.0,20.0 116.0,40.1 140.0,30.7 143.8,56.2 169.3,60.0 159.9,84.0 180.0,100.0 159.9,116.0 169.3,140.0 143.8,143.8 140.0,169.3 116.0,159.9 100.0,180.0 84.0,159.9 60.0,169.3 56.2,143.8 30.7,140.0 40.1,116.0 20.0,100.0 40.1,84.0 30.7,60.0 56.2,56.2 60.0,30.7 84.0,40.1" fill="#c2384f" stroke="#ffffff" stroke-width="8" stroke-linejoin="round" paint-order="stroke"/>
+<text x="100" y="98" text-anchor="middle" font-family="Arial Black, Helvetica Neue, Arial, sans-serif" font-weight="900" font-size="26" fill="#ffffff" textLength="92" lengthAdjust="spacingAndGlyphs">GREAT</text>
+<text x="100" y="128" text-anchor="middle" font-family="Arial Black, Helvetica Neue, Arial, sans-serif" font-weight="900" font-size="26" fill="#ffffff" textLength="88" lengthAdjust="spacingAndGlyphs">NIGHT</text>
+<path d="M100 54l2.5 6 6 2.5-6 2.5-2.5 6-2.5-6-6-2.5 6-2.5z" fill="#ffffff"/></g></svg>

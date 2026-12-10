@@ -33,7 +33,7 @@ export default function MatchesPanel({ open, chats, onOpenChat, onUnvibe }) {
     <OverlayPortal>
       <AnimatePresence>
         {open && (
-          <motion.main initial={reducedMotion ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} aria-labelledby="vibes-title" className="cl-page overflow-y-auto">
+          <motion.main initial={reducedMotion ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} aria-labelledby="vibes-title" className="cl-page overflow-y-auto overscroll-contain">
             <div className="w-full max-w-[1240px] px-5 pb-10 pt-8 md:px-10 md:pt-10">
               <h1 id="vibes-title" className="text-3xl font-medium tracking-[-0.045em] text-ink">Vibes</h1>
               <p className="mt-2 max-w-[52ch] text-sm leading-6 text-muted">Matches you haven&apos;t messaged yet. Say hello, or remove one you don&apos;t want.</p>

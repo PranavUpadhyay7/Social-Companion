@@ -91,10 +91,13 @@ export function useDeck({ active, saving, initialEventId, onEvent, onSwipeSave }
   useEffect(() => {
     load();
     const refresh = () => load();
+    const openParty = (event) => load(event.detail);
     window.addEventListener("scenemates:matches-updated", refresh);
+    window.addEventListener("scenemates:open-party", openParty);
     return () => {
       request.current += 1;
       window.removeEventListener("scenemates:matches-updated", refresh);
+      window.removeEventListener("scenemates:open-party", openParty);
     };
   }, [load]);
 

@@ -10,6 +10,9 @@ import { getSessionUser } from "@/lib/session";
 import Conversation from "@/models/Conversation";
 import Message from "@/models/Message";
 import { logServerError } from "@/lib/securityLog";
+import { serializeMessage } from "@/lib/chat";
+import { parseMessage } from "@/lib/chatAttachments.mjs";
+import { myNights } from "@/lib/clubbersData";
 
 export const runtime = "nodejs";
 
@@ -41,13 +44,7 @@ export async function GET(request, { params }) {
     .limit(50)
     .lean();
   return NextResponse.json({
-    messages: messages.reverse().map((message) => ({
-      id: message._id.toString(),
-      from: message.senderProfileId === user.id ? "me" : "them",
-      text: message.body,
-      createdAt: message.createdAt.toISOString(),
-      readAt: message.readAt?.toISOString() || null,
-    })),
+    messages: messages.reverse().map((message) => serializeMessage(message, user.id)),
   });
 }
 
@@ -67,34 +64,30 @@ export async function POST(request, { params }) {
   try {
     const { conversationId } = await params;
     const body = await request.json();
-    const text = typeof body.text === "string" ? body.text.trim() : "";
-    if (!text || text.length > 1200) {
-      return NextResponse.json({ error: "Messages must be 1-1200 characters." }, { status: 400 });
-    }
-
     await connectMongo();
+    // A party or meeting point can only use a party on my plans.
+    const nights = body?.kind === "party" || body?.kind === "meet" ? await myNights(user.id) : new Map();
+    const parsed = parseMessage(body, nights);
+    if (parsed.error) return NextResponse.json({ error: parsed.error }, { status: 400 });
+
     const conversation = await getConversation(conversationId, user.id);
     if (!conversation) return NextResponse.json({ error: "Conversation not found." }, { status: 404 });
 
     const message = await Message.create({
       conversationId: conversation._id,
       senderProfileId: user.id,
-      body: text,
+      body: parsed.text,
+      kind: parsed.kind,
+      data: parsed.data,
       readAt: new Date(),
     });
-    conversation.lastMessageText = text;
+    conversation.lastMessageText = parsed.text;
     conversation.lastMessageAt = message.createdAt;
     await conversation.save();
 
     return NextResponse.json(
       {
-        message: {
-          id: message._id.toString(),
-          from: "me",
-          text: message.body,
-          createdAt: message.createdAt.toISOString(),
-          readAt: message.readAt.toISOString(),
-        },
+        message: serializeMessage(message.toObject(), user.id),
       },
       { status: 201 },
     );
