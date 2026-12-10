@@ -36,6 +36,17 @@ export function useToast() {
   return [error, setError];
 }
 
+// "Vibe sent": the person I just vibed who hasn't vibed back yet. Clears itself.
+export function useSent() {
+  const [sent, setSent] = useState(null);
+  useEffect(() => {
+    if (!sent) return undefined;
+    const timer = setTimeout(() => setSent(null), 3200);
+    return () => clearTimeout(timer);
+  }, [sent]);
+  return [sent, setSent];
+}
+
 // "saving" is shared by every view: saves run one after another, so a reload
 // never misses one.
 export function useDeck({ active, saving, initialEventId, onEvent, onSwipeSave }) {
@@ -44,6 +55,7 @@ export function useDeck({ active, saving, initialEventId, onEvent, onSwipeSave }
   const [tab, setTab] = useState("same");
   const [status, setStatus] = useState("loading");
   const [error, setError] = useToast();
+  const [sent, setSent] = useSent();
   const [match, setMatch] = useState(null);
   const [viewing, setViewing] = useState(null);
   const [direction, setDirection] = useState(1);
@@ -120,10 +132,12 @@ export function useDeck({ active, saving, initialEventId, onEvent, onSwipeSave }
           setError(result.error);
         } else if (result.conversation) {
           setMatch({ person, conversation: result.conversation });
+        } else if (way > 0) {
+          setSent(person);
         }
       });
     },
-    [current, match, onSwipeSave, ready, saving, selected, setError, tab],
+    [current, match, onSwipeSave, ready, saving, selected, setError, setSent, tab],
   );
 
   const block = async (person) => {
@@ -163,5 +177,5 @@ export function useDeck({ active, saving, initialEventId, onEvent, onSwipeSave }
     swipe(event.key === "ArrowRight" ? 1 : -1);
   };
 
-  return { data, status, error, load, selected, tab, setTab, deck, current, counts, ready, swipe, block, onKeyDown, match, setMatch, viewing, setViewing, direction, returned, passedOpen, setPassedOpen, vibePassed, closePassed, resetDemo };
+  return { data, status, error, sent, load, selected, tab, setTab, deck, current, counts, ready, swipe, block, onKeyDown, match, setMatch, viewing, setViewing, direction, returned, passedOpen, setPassedOpen, vibePassed, closePassed, resetDemo };
 }

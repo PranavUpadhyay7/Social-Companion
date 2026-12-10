@@ -3,7 +3,7 @@
 // The parties of one city on one night, for the wall and the lineup.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { blockProfile, useToast } from "./useDeck";
+import { blockProfile, useSent, useToast } from "./useDeck";
 
 export function useLineup({ active, saving, initialEventId, onEvent, onSwipeSave }) {
   const [data, setData] = useState(null);
@@ -11,6 +11,7 @@ export function useLineup({ active, saving, initialEventId, onEvent, onSwipeSave
   const [eventId, setEventId] = useState(initialEventId);
   const [matched, setMatched] = useState(() => new Set());
   const [error, setError] = useToast();
+  const [sent, setSent] = useSent();
   const [match, setMatch] = useState(null);
   const [viewing, setViewing] = useState(null);
   const [direction, setDirection] = useState(1);
@@ -87,6 +88,8 @@ export function useLineup({ active, saving, initialEventId, onEvent, onSwipeSave
       } else if (result.conversation) {
         setMatched((current) => new Set(current).add(person.id));
         setMatch({ person, conversation: result.conversation });
+      } else if (way > 0) {
+        setSent(person);
       }
     });
   };
@@ -100,5 +103,5 @@ export function useLineup({ active, saving, initialEventId, onEvent, onSwipeSave
     await load();
   };
 
-  return { data, status, error, load, parties, party, total, select, swipe, block, match, setMatch, viewing, setViewing, direction };
+  return { data, status, error, sent, load, parties, party, total, select, swipe, block, match, setMatch, viewing, setViewing, direction };
 }

@@ -257,6 +257,13 @@ button.cl-walltile:hover img { transform: scale(1.03); }
 .cl-pulse { animation: cl-pulse 1.6s ease-in-out infinite; }
 @keyframes cl-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
 .cl-status { flex: none; margin-bottom: 8px; text-align: center; font-size: 12px; color: var(--color-muted); }
+.cl-sent { position: absolute; top: 16px; left: 50%; z-index: 20; display: flex; align-items: center; gap: 12px; width: max-content; max-width: min(92%, 380px); margin: 0; padding: 10px 18px 10px 10px; border: 1px solid var(--color-line-strong); border-radius: 999px; background: var(--color-surface); box-shadow: 0 10px 30px rgb(0 0 0 / 0.4); transform: translateX(-50%); animation: cl-sent-in 320ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
+.cl-sent b { display: block; font-size: 13px; font-weight: 600; }
+.cl-sent small { display: block; margin-top: 1px; color: var(--color-muted, #98a2b3); font-size: 12px; }
+.cl-sent-heart { display: grid; flex: none; width: 34px; height: 34px; place-items: center; border-radius: 50%; background: var(--color-wine, #7a1f3d); color: #fff; animation: cl-sent-pop 520ms 120ms cubic-bezier(0.2, 0.9, 0.3, 1.6) both; }
+@keyframes cl-sent-in { from { opacity: 0; transform: translate(-50%, -14px); } to { opacity: 1; transform: translate(-50%, 0); } }
+@keyframes cl-sent-pop { 0% { transform: scale(0.4); } 60% { transform: scale(1.25); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .cl-sent, .cl-sent-heart { animation: none; } }
 .cl-toast { position: absolute; bottom: 12px; left: 50%; z-index: 20; width: min(90%, 430px); transform: translateX(-50%); padding: 12px 16px; border: 1px solid var(--color-line-strong); border-radius: 14px; background: var(--color-surface); font-size: 13px; text-align: center; }
 
 .cl-dialog { position: fixed; inset: 0; z-index: 80; display: flex; overflow-y: auto; background: var(--color-bg); color: var(--color-ink); outline: none; }
