@@ -30,3 +30,11 @@ test("thread: groups runs from one person, splits on sender, gap and day", () =>
   );
   assert.deepEqual(threadItems([], now), []);
 });
+
+test("list times: clock today, then Yesterday, a weekday, a date", async () => {
+  const { listTime } = await import("../lib/chatThread.mjs");
+  assert.equal(listTime(new Date(2026, 11, 9, 15, 45), now), "15:45");
+  assert.equal(listTime(new Date(2026, 11, 8, 9, 0), now), "Yesterday");
+  assert.equal(listTime(new Date(2026, 11, 5, 9, 0), now), "Sat");
+  assert.equal(listTime(new Date(2026, 10, 20, 9, 0), now), "20 Nov");
+});
