@@ -2,7 +2,6 @@
 
 import Image from "next/image";
 import { useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { HeartOff, MessageCircle } from "lucide-react";
 import OverlayPortal from "./OverlayPortal";
 import { thumbOf } from "@/lib/thumb";
@@ -12,7 +11,6 @@ export default function MatchesPanel({ open, chats, onOpenChat, onUnvibe }) {
   const [confirmingId, setConfirmingId] = useState(null);
   const [unvibingId, setUnvibingId] = useState(null);
   const [error, setError] = useState("");
-  const reducedMotion = useReducedMotion();
 
   // Once you message someone they live in Chats.
   const fresh = chats.filter((chat) => !chat.messages.some((message) => message.from === "me"));
@@ -31,9 +29,8 @@ export default function MatchesPanel({ open, chats, onOpenChat, onUnvibe }) {
 
   return (
     <OverlayPortal>
-      <AnimatePresence>
-        {open && (
-          <motion.main initial={reducedMotion ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} aria-labelledby="vibes-title" className="cl-page overflow-y-auto overscroll-contain">
+      {open && (
+          <main aria-labelledby="vibes-title" className="cl-page overflow-y-auto overscroll-contain">
             <div className="w-full max-w-[1240px] px-5 pb-10 pt-8 md:px-10 md:pt-10">
               <h1 id="vibes-title" className="text-3xl font-medium tracking-[-0.045em] text-ink">Vibes</h1>
               <p className="mt-2 max-w-[52ch] text-sm leading-6 text-muted">Matches you haven&apos;t messaged yet. Say hello, or remove one you don&apos;t want.</p>
@@ -78,9 +75,8 @@ export default function MatchesPanel({ open, chats, onOpenChat, onUnvibe }) {
                 </div>
               )}
             </div>
-          </motion.main>
-        )}
-      </AnimatePresence>
+          </main>
+      )}
     </OverlayPortal>
   );
 }

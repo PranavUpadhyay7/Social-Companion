@@ -138,7 +138,7 @@ function StackCard({ person, depth, returnedFrom, onSwipe, onOpen, pull, control
     <motion.div
       className="dx-layer"
       style={{ zIndex: present ? 3 - depth : 5, pointerEvents: top ? "auto" : "none" }}
-      initial={reducedMotion || returnedFrom ? false : { opacity: 0, y: 90, scale: 0.86 }}
+      initial={false}
       animate={{ opacity: 1, ...POSES[depth] }}
       transition={reducedMotion ? { duration: 0 } : { ...SETTLE, delay: depth * 0.06 }}
       data-top={top}

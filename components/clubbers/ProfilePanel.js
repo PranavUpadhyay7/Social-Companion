@@ -338,23 +338,16 @@ export default function ProfilePanel({ open, onClose }) {
       <OverlayPortal>
         <AnimatePresence>
           {profileOpen && (
-          <motion.div
-            initial={reducedMotion ? false : { opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
+          <div
             className="fixed inset-0 z-[70] flex items-end justify-center bg-bg/90 p-0 sm:items-center sm:p-5"
             onMouseDown={(event) => {
               if (event.target === event.currentTarget) closeAll();
             }}
           >
-            <motion.section
+            <section
               role="dialog"
               aria-modal="true"
               aria-labelledby="your-profile-title"
-              initial={reducedMotion ? false : { opacity: 0, y: 24, scale: 0.985 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 16, scale: 0.99 }}
-              transition={{ duration: reducedMotion ? 0 : 0.22 }}
               className="relative max-h-[92dvh] w-full max-w-[880px] overflow-y-auto rounded-t-[22px] border border-line bg-surface p-4 sm:rounded-[22px] sm:p-6"
             >
               <button
@@ -481,8 +474,8 @@ export default function ProfilePanel({ open, onClose }) {
                   </nav>
                 </div>
               </div>
-            </motion.section>
-          </motion.div>
+            </section>
+          </div>
           )}
         </AnimatePresence>
       </OverlayPortal>

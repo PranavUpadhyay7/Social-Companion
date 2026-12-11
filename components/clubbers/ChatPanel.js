@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { useReducedMotion } from "framer-motion";
 import { ArrowLeft, ArrowUp, HeartOff, MessageCircle, Plus, Search } from "lucide-react";
 import { AttachmentTray, MessageCard } from "./ChatAttachments";
 import OverlayPortal from "./OverlayPortal";
@@ -329,13 +329,11 @@ export default function ChatPanel({ chats, activeChatId, threadRequest, onSelect
 
   return (
     <OverlayPortal>
-      <AnimatePresence>
-        {isOpen && (
-          <motion.div initial={reducedMotion ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="cl-page">
+      {isOpen && (
+          <div className="cl-page">
             {panel(true)}
-          </motion.div>
-        )}
-      </AnimatePresence>
+          </div>
+      )}
     </OverlayPortal>
   );
 }
