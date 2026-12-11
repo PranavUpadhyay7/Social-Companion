@@ -46,11 +46,8 @@ export default function ClubbersExperience({ initialLayout = "stage", initialEve
       cursorRef.current = payload.cursor || null;
       setChats(payload.conversations || []);
       setNights(payload.nights || []);
-      setActiveChatId((current) =>
-        payload.conversations?.some((chat) => chat.id === current)
-          ? current
-          : payload.conversations?.[0]?.id || null,
-      );
+      // No chat opens by itself: the person picks one from the list.
+      setActiveChatId((current) => (payload.conversations?.some((chat) => chat.id === current) ? current : null));
       setChatState({ loading: false, error: "" });
     } catch (error) {
       setChatState({ loading: false, error: error.message });
@@ -76,6 +73,19 @@ export default function ClubbersExperience({ initialLayout = "stage", initialEve
     setChatState((current) => (current.error ? { loading: false, error: "" } : current));
     return undefined;
   }, [loadChats]);
+
+  // Opening a chat reads it, and so does a message that arrives while it is open.
+  const unreadInOpenChat = activeView === "chats" && chats.find((chat) => chat.id === activeChatId)?.messages.some((message) => message.from === "them" && !message.readAt);
+  useEffect(() => {
+    if (!unreadInOpenChat) return;
+    const readAt = new Date().toISOString();
+    setChats((current) =>
+      current.map((chat) =>
+        chat.id === activeChatId ? { ...chat, messages: chat.messages.map((message) => (message.from === "them" && !message.readAt ? { ...message, readAt } : message)) } : chat,
+      ),
+    );
+    fetch(`/api/conversations/${activeChatId}/read`, { method: "POST" }).catch(() => {});
+  }, [unreadInOpenChat, activeChatId, chats]);
 
   usePolling(checkForUpdates, 4000, activeView === "chats" || activeView === "vibes" || (activeView === "discover" && shown === "command"));
 
@@ -165,11 +175,7 @@ export default function ClubbersExperience({ initialLayout = "stage", initialEve
 
       const conversations = payload.conversations || [];
       setChats(conversations);
-      setActiveChatId((current) =>
-        conversations.some((chat) => chat.id === current)
-          ? current
-          : conversations[0]?.id || null,
-      );
+      setActiveChatId((current) => (conversations.some((chat) => chat.id === current) ? current : null));
       setChatState({ loading: false, error: "" });
       window.dispatchEvent(new Event("scenemates:matches-updated"));
       return true;

@@ -59,7 +59,7 @@ export default function ChatPanel({ chats, activeChatId, threadRequest, onSelect
   const [mobileThreadOpen, setMobileThreadOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [draft, setDraft] = useState("");
-  const activeChat = chats.find((chat) => chat.id === activeChatId) || chats[0];
+  const activeChat = chats.find((chat) => chat.id === activeChatId);
   // New matches: nobody has written yet. Conversations: someone has, so a
   // person is only ever in one of the two.
   const fresh = useMemo(() => chats.filter((chat) => !chat.messages.length), [chats]);
@@ -307,7 +307,7 @@ export default function ChatPanel({ chats, activeChatId, threadRequest, onSelect
         <div className="flex flex-1 flex-col items-center justify-center px-8 text-center">
           <span className="flex h-20 w-20 items-center justify-center rounded-full border border-line"><MessageCircle size={30} strokeWidth={1.4} className="text-ink" /></span>
           <p className="mt-5 text-lg font-semibold text-ink">Your messages</p>
-          <p className="mt-2 max-w-[32ch] text-sm leading-6 text-muted">Match with someone to unlock a new conversation.</p>
+          <p className="mt-2 max-w-[32ch] text-sm leading-6 text-muted">{chats.length ? "Choose a chat from the list to open it." : "Match with someone to unlock a new conversation."}</p>
         </div>
       )}
       </div>
