@@ -1,8 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useMemo, useRef, useState } from "react";
-import { useReducedMotion } from "framer-motion";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, ArrowUp, HeartOff, MessageCircle, Plus, Search } from "lucide-react";
 import { AttachmentTray, MessageCard } from "./ChatAttachments";
 import OverlayPortal from "./OverlayPortal";
@@ -60,7 +59,6 @@ export default function ChatPanel({ chats, activeChatId, threadRequest, onSelect
   const [mobileThreadOpen, setMobileThreadOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [draft, setDraft] = useState("");
-  const reducedMotion = useReducedMotion();
   const activeChat = chats.find((chat) => chat.id === activeChatId) || chats[0];
   // New matches: nobody has written yet. Conversations: someone has, so a
   // person is only ever in one of the two.
@@ -85,16 +83,12 @@ export default function ChatPanel({ chats, activeChatId, threadRequest, onSelect
 
   // The "+" tray: null, "menu", or one of "party", "meet", "sticker".
   const [tray, setTray] = useState(null);
-  // Always land on the newest message: at once when changing chat, smoothly for new ones,
-  // and again when the tray opens or closes and the space for messages changes.
-  const shownChat = useRef(null);
-  useEffect(() => {
+  // Always land on the newest message, with no scrolling animation. A layout effect
+  // places it before the browser paints, so the thread opens already at the bottom.
+  useLayoutEffect(() => {
     const box = scroller.current;
-    if (!box) return;
-    const switched = shownChat.current !== activeChat?.id;
-    shownChat.current = activeChat?.id;
-    box.scrollTo({ top: box.scrollHeight, behavior: switched || reducedMotion ? "auto" : "smooth" });
-  }, [activeChat?.id, messageCount, mobileThreadOpen, isOpen, reducedMotion, tray]);
+    if (box) box.scrollTop = box.scrollHeight;
+  }, [activeChat?.id, messageCount, mobileThreadOpen, isOpen, tray]);
   // Unvibe asks first: it deletes the conversation. `confirming` holds the chat's id.
   const [confirming, setConfirming] = useState(null);
   const [removing, setRemoving] = useState(false);
